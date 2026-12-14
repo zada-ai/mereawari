@@ -1,0 +1,210 @@
+<?php
+
+namespace App\Models\Admin;
+
+use Carbon\Carbon;
+use App\Models\User;
+use App\Base\Uuid\UuidModel;
+use App\Models\Traits\HasActive;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Traits\HasActiveCompanyKey;
+use Nicolaslopezj\Searchable\SearchableTrait;
+use App\Models\Admin\Subscription;
+use App\Models\Admin\ZoneTranslations;
+use MatanYadaev\EloquentSpatial\Traits\HasSpatial;
+use MatanYadaev\EloquentSpatial\Objects\MultiPolygon;
+
+
+class Zone extends Model
+{
+    use HasActive, UuidModel, SearchableTrait, HasActiveCompanyKey;
+    use HasSpatial;
+
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'zones';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'service_location_id',
+        'name',
+        'unit',
+        'active',
+        'coordinates',
+        'default_vehicle_type',
+        'company_key',
+        'lat',
+        'lng',
+        'default_vehicle_type_for_delivery',
+        'for_delivery',
+        'maximum_outstation_distance',
+        'maximum_distance',
+        'peak_zone_radius',
+        'peak_zone_duration',
+        'peak_zone_history_duration',
+        'peak_zone_ride_count',
+        'distance_price_percentage',
+    ];
+    protected $spatialFields = [
+        'coordinates'
+    ];
+
+    protected $casts = [
+        'coordinates' => MultiPolygon::class,
+    ];
+
+    /**
+     * The relationships that can be loaded with query string filtering includes.
+     *
+     * @var array
+     */
+    public $includes = [
+        'admin'
+    ];
+
+    /**
+     * The admin that the uploaded image belongs to.
+     * @tested
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\belongsTo
+     */
+    public function admin()
+    {
+        return $this->belongsTo(User::class, 'admin_id', 'id')->withTrashed();
+    }
+
+    public function scopeForMobileServiceLocation($query, $serviceLocationId)
+    {
+        return $query->companyKey()
+            ->where('service_location_id', $serviceLocationId)
+            ->where('active', true)
+            ->orderBy('name');
+    }
+
+    public static function filterDriverBuilder($builder, $zoneId): void
+    {
+        \App\Models\Admin\Driver::applyZoneFilter($builder, $zoneId);
+    }
+
+    public static function registrationFieldName(): string
+    {
+        return 'zone_id';
+    }
+
+    public static function flattenExistingCoordinates(): array
+    {
+        $existing_coordinates = [];
+        self::companyKey()->select(['id', 'coordinates'])->chunk(50, function ($chunk) use (&$existing_coordinates) {
+            foreach ($chunk as $zone) {
+                $multiPolygon = $zone->coordinates;
+                if (! $multiPolygon instanceof \MatanYadaev\EloquentSpatial\Objects\MultiPolygon) {
+                    continue;
+                }
+                foreach ($multiPolygon->getCoordinates() as $polygon) {
+                    foreach ($polygon as $ring) {
+                        $polygonPoints = [];
+                        foreach ($ring as $point) {
+                            $polygonPoints[] = ['lat' => $point[1], 'lng' => $point[0]];
+                        }
+                        $existing_coordinates[] = $polygonPoints;
+                    }
+                }
+            }
+        });
+        return $existing_coordinates;
+    }
+
+    /**
+     * The Zone has many bounds.
+     * @tested
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\hasMany
+     */
+    // public function zoneBound()
+    // {
+    //     return $this->hasOne(ZoneBound::class, 'zone_id', 'id');
+    // }
+
+
+    /**
+     * The Zone has many Types.
+     * @tested
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\hasMany
+     */
+    public function zoneType()
+    {
+        return $this->hasMany(ZoneType::class, 'zone_id', 'id')->orderBy('order_number');
+    }
+    /**
+     * The Zone has many Types.
+     * @tested
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\hasMany
+     */
+    public function subscription()
+    {
+        return $this->hasMany(Subscription::class, 'zone_id', 'id');
+    }
+
+
+    public function zoneTranslationWords()
+    {
+        return $this->hasMany(ZoneTranslations::class, 'zone_id', 'id');
+    }
+    public function serviceLocation()
+    {
+        return $this->belongsTo(ServiceLocation::class, 'service_location_id', 'id');
+    }
+    public function zoneRewardPoint()
+    {
+        return $this->hasMany(ZoneRewardPoint::class, 'zone_id', 'id');
+    }
+
+
+    /**
+     * Get formated and converted timezone of user's created at.
+     *
+     * @param string $value
+     * @return string
+     */
+    public function getConvertedCreatedAtAttribute()
+    {
+        if ($this->created_at == null || !auth()->user()) {
+            return null;
+        }
+        $timezone = auth()->user()->timezone ?: config('app.timezone');
+        return Carbon::parse($this->created_at)->setTimezone($timezone)->format('jS M h:i A');
+    }
+    /**
+     * Get formated and converted timezone of user's created at.
+     *
+     * @param string $value
+     * @return string
+     */
+    public function getConvertedUpdatedAtAttribute()
+    {
+        if ($this->updated_at == null || !auth()->user()) {
+            return null;
+        }
+        $timezone = auth()->user()->timezone ?: config('app.timezone');
+        return Carbon::parse($this->updated_at)->setTimezone($timezone)->format('jS M h:i A');
+    }
+
+    protected $searchable = [
+        'columns' => [
+            'zones.name' => 20,
+            'service_locations.name' => 20,
+        ],
+        'joins' => [
+            'service_locations' => ['zones.service_location_id', 'service_locations.id'],
+        ],
+    ];
+}
