@@ -15,33 +15,39 @@ const files = import.meta.glob('/lang/*/*.json', { eager: false });
  * @param {string} locale - The locale to load messages for.
  */
 
+async function fetchLocaleBundle(locale) {
+  const [errorMessages, pagesNames, successMessages, viewPages_1, viewPages_2, viewPages_3] =
+    await Promise.all([
+      fetch(`/lang/${locale}/error_messages.json`).then((r) => r.json()),
+      fetch(`/lang/${locale}/pages_names.json`).then((r) => r.json()),
+      fetch(`/lang/${locale}/success_messages.json`).then((r) => r.json()),
+      fetch(`/lang/${locale}/view_pages_1.json`).then((r) => r.json()),
+      fetch(`/lang/${locale}/view_pages_2.json`).then((r) => r.json()),
+      fetch(`/lang/${locale}/view_pages_3.json`).then((r) => r.json()),
+    ]);
+
+  return {
+    ...errorMessages,
+    ...pagesNames,
+    ...successMessages,
+    ...viewPages_1,
+    ...viewPages_2,
+    ...viewPages_3,
+  };
+}
+
 async function loadLocaleMessages(locale) {
   try {
-    const errorMessagesResponse = await fetch(`/lang/${locale}/error_messages.json`);
-    const errorMessages = await errorMessagesResponse.json();
-    const pagesNamesResponse = await fetch(`/lang/${locale}/pages_names.json`);
-    const pagesNames = await pagesNamesResponse.json();
-    const successMessagesResponse = await fetch(`/lang/${locale}/success_messages.json`);
-    const successMessages = await successMessagesResponse.json();
-    const viewPages_1Response = await fetch(`/lang/${locale}/view_pages_1.json`);
-    const viewPages_1 = await viewPages_1Response.json();
-    const viewPages_2Response = await fetch(`/lang/${locale}/view_pages_2.json`);
-    const viewPages_2 = await viewPages_2Response.json();
-    const viewPages_3Response = await fetch(`/lang/${locale}/view_pages_3.json`);
-    const viewPages_3 = await viewPages_3Response.json();
+    // Always keep English loaded so fallbackLocale can resolve new keys
+    // (e.g. gods_eye_*) when a non-en locale file is older/incomplete.
+    if (locale !== 'en') {
+      const enMessages = i18n.global.getLocaleMessage('en');
+      if (!enMessages || !Object.keys(enMessages).length) {
+        i18n.global.setLocaleMessage('en', await fetchLocaleBundle('en'));
+      }
+    }
 
-    // ... fetch other files similarly
-
-    const combinedMessages = {
-      ...errorMessages,
-      ...pagesNames,
-      ...successMessages,
-      ...viewPages_1,
-      ...viewPages_2,
-      ...viewPages_3,
-
-    };
-
+    const combinedMessages = await fetchLocaleBundle(locale);
     i18n.global.setLocaleMessage(locale, combinedMessages);
   } catch (error) {
     console.error(`Error loading messages for locale "${locale}":`, error);

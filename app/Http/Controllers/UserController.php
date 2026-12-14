@@ -550,6 +550,11 @@ class UserController extends BaseController
         if(env('APP_FOR') == 'demo') {
             return response()->json(['message' => "You are not authorized"],403);
         }
+        $request->validate([
+            'password' => 'required|string|min:6|max:100',
+            'confirm_password' => 'required|same:password',
+        ]);
+
         $password = Hash::make($request->password);
 
         $user = auth()->user()->update(['password'=>$password]);

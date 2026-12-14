@@ -77,6 +77,8 @@ export default {
         flutter_wave_environment: props.settings.flutter_wave_environment ?? '',
         flutter_wave_test_secret_key: props.settings.flutter_wave_test_secret_key ?? '',
         flutter_wave_production_secret_key: props.settings.flutter_wave_production_secret_key ?? '',
+        flutter_wave_test_server_secret_key: props.settings.flutter_wave_test_server_secret_key ?? '',
+        flutter_wave_production_server_secret_key: props.settings.flutter_wave_production_server_secret_key ?? '',
 
         enable_razorpay: props.settings.enable_razorpay ?? false,
         razor_pay_environment: props.settings.razor_pay_environment ?? '',
@@ -89,6 +91,8 @@ export default {
         khalti_pay_environment: props.settings.khalti_pay_environment ?? '',
         khalti_pay_test_api_key: props.settings.khalti_pay_test_api_key ?? '',
         khalti_pay_live_api_key: props.settings.khalti_pay_live_api_key ?? '',
+        khalti_pay_test_server_secret_key: props.settings.khalti_pay_test_server_secret_key ?? '',
+        khalti_pay_live_server_secret_key: props.settings.khalti_pay_live_server_secret_key ?? '',
 
         enable_xendit: props.settings.enable_xendit ?? false,
         xendi_pay_environment: props.settings.xendi_pay_environment ?? '',
@@ -159,27 +163,16 @@ export default {
         pawapay_correspondent: props.settings.pawapay_correspondent ?? '',
         pawapay_webhook_secret: props.settings.pawapay_webhook_secret ?? '',
 
-        enable_jazzcash: props.settings.enable_jazzcash ?? false,
-        jazzcash_name: props.settings.jazzcash_name ?? '',
-        jazzcash_acc_no: props.settings.jazzcash_acc_no ?? '',
-
-        enable_easypaisa: props.settings.enable_easypaisa ?? false,
-        easypaisa_name: props.settings.easypaisa_name ?? '',
-        easypaisa_acc_no: props.settings.easypaisa_acc_no ?? '',
-
-        enable_manual_bank_transfer: props.settings.enable_manual_bank_transfer ?? false,
-        manual_bank_transfer_name: props.settings.manual_bank_transfer_name ?? '',
-        manual_bank_transfer_acc_no: props.settings.manual_bank_transfer_acc_no ?? '',
-
-        enable_other_bank: props.settings.enable_other_bank ?? false,
-        other_bank_name: props.settings.other_bank_name ?? '',
-        other_bank_acc_no: props.settings.other_bank_acc_no ?? '',
 
     });
 
         const successMessage = ref(props.successMessage || '');
         const alertMessage = ref(props.alertMessage || '');
         const pixWebhookUrl = ref(props.settings.openpix_webhook_url ?? '');
+        const mercadopagoWebhookUrl = ref(props.settings.mercadopago_webhook_url ?? '');
+        const stripeWebhookUrl = ref(props.settings.stripe_webhook_url ?? '');
+        const sslcommerzIpnUrl = ref(props.settings.sslcommerz_ipn_url ?? '');
+        const pawapayWebhookUrl = ref(props.settings.pawapay_webhook_url ?? '');
 
         const dismissMessage = () => {
             successMessage.value = "";
@@ -205,15 +198,15 @@ export default {
                 form.enable_stripe_authorization = false;
             }
             try {
-                const data = form.data();
+                // let formData = form.data();
                 let formData = new FormData();
-                Object.keys(data).forEach((key) => {
-                    if (key.startsWith('enable')) {
-                        formData.append(key, data[key] ? 1 : 0);
-                    } else {
-                        formData.append(key, data[key] ?? '');
+                for (let key in form) {
+                    if(key.startsWith('enable')){
+                        formData.append(key, form[key] ? 1 : 0);
+                    }else{
+                        formData.append(key, form[key]);
                     }
-                });
+                }
                 let response = await axios.post('/payment-gateway/update', formData);
 
                 if (response.status === 201) {
@@ -237,6 +230,10 @@ export default {
             handleSubmit,
             handleCheckboxChange,
             pixWebhookUrl,
+            mercadopagoWebhookUrl,
+            stripeWebhookUrl,
+            sslcommerzIpnUrl,
+            pawapayWebhookUrl,
 
 
         };
@@ -410,6 +407,10 @@ export default {
                                                 <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_mercadopago_production_access_token')"  id="mercadopago_live_access_token" v-model="form.mercadopago_live_access_token" />
                                             </div>
 
+                                        <div class="alert bg-warning border-warning text-white" role="alert">
+                                            <strong>Note:</strong> <b>Update the following Webhook URL in your Mercado Pago dashboard (Your integrations &rarr; Webhooks, event: Payments)</b><br>
+                                            <em><b class="fs-14">{{ mercadopagoWebhookUrl }}</b></em>
+                                        </div>
                                             <div class="col-lg-12">
                                                 <div class="text-end">
                                                 <button type="submit" class="btn btn-primary"> {{ serviceLocation ? $t('update') : $t('save') }}</button>
@@ -471,6 +472,10 @@ export default {
                                             <label for="stripe_live_publishable_key" class="form-label">{{$t("stripe_production_publish_key")}}</label>
                                             <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_stripe_production_publish_key')" id="stripe_live_publishable_key" v-model="form.stripe_live_publishable_key" />
                                         </div>
+                                        <div class="alert bg-warning border-warning text-white" role="alert">
+                                            <strong>Note:</strong> <b>Update the following Webhook URL in your Stripe dashboard (Developers &rarr; Webhooks, event: charge.succeeded) and save its signing secret in .env as STRIPE_WEBHOOK_SECRET. It is used for cards charged from the mobile app</b><br>
+                                            <em><b class="fs-14">{{ stripeWebhookUrl }}</b></em>
+                                        </div>
                                             <div class="col-lg-12">
                                                 <div class="text-end">
                                                 <button type="submit" class="btn btn-primary"> {{ serviceLocation ? $t('update') : $t('save') }}</button>
@@ -517,6 +522,14 @@ export default {
                                             <label for="flutter_wave_production_secret_key" class="form-label">{{$t("flutter_wave_live_secret_key")}}</label>
                                             <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_flutter_wave_live_secret_key')" id="flutter_wave_production_secret_key" v-model="form.flutter_wave_production_secret_key" />
                                         </div>
+                                        <div class="mb-3">
+                                            <label for="flutter_wave_test_server_secret_key" class="form-label">Flutterwave Test Server Secret Key (FLWSECK_TEST-..., used only to verify payments on the server)</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Flutterwave test server secret key" id="flutter_wave_test_server_secret_key" v-model="form.flutter_wave_test_server_secret_key" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="flutter_wave_production_server_secret_key" class="form-label">Flutterwave Live Server Secret Key (FLWSECK-..., used only to verify payments on the server)</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Flutterwave live server secret key" id="flutter_wave_production_server_secret_key" v-model="form.flutter_wave_production_server_secret_key" />
+                                        </div>
                                         <div class="col-lg-12">
                                             <div class="text-end">
                                             <button type="submit" class="btn btn-primary"> {{ serviceLocation ? $t('update') : $t('save') }}</button>
@@ -558,6 +571,14 @@ export default {
                                         <div class="mb-3">
                                             <label for="khalti_pay_live_api_key" class="form-label">{{$t("khalti_pay_live_secret_key")}}</label>
                                             <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_khalti_pay_live_secret_key')" id="khalti_pay_live_api_key" v-model="form.khalti_pay_live_api_key" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="khalti_pay_test_server_secret_key" class="form-label">Khalti Test Server Secret Key (used only to verify payments on the server)</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Khalti test server secret key" id="khalti_pay_test_server_secret_key" v-model="form.khalti_pay_test_server_secret_key" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="khalti_pay_live_server_secret_key" class="form-label">Khalti Live Server Secret Key (used only to verify payments on the server)</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Khalti live server secret key" id="khalti_pay_live_server_secret_key" v-model="form.khalti_pay_live_server_secret_key" />
                                         </div>
                                         <div class="col-lg-12">
                                             <div class="text-end">
@@ -1006,19 +1027,19 @@ export default {
                                     <BCardHeader class="border-0">
                                         <div class="row border-bottom p-2">
                                             <div class="col-6 ">
-                                                <h5 class="mt-1">SSLCOMMERZ</h5>
+                                                <h5 class="mt-1">SSLCOMMERZ</h5>                                                           
                                             </div>
                                             <div class="col-6">
                                                 <div class="form-check form-switch form-switch-lg float-end me-3">
                                                     <input v-model="form.enable_sslcommerz" class="form-check-input" type="checkbox" role="switch" id="enable_sslcommerz" @change="handleCheckboxChange('enable_sslcommerz')" />
-                                                </div>
+                                                </div>                                                              
                                             </div>
                                         </div>
                                     </BCardHeader>
                                     <BCardBody >
                                         <div  class="text-center mb-4">
                                             <img src="@assets/images/sslcommerz.png"  style="width: 200px;" >
-                                        </div>
+                                        </div> 
                                         <div class="mb-3">
                                             <label for="sslcommerz_environment" class="form-label">SSLCOMMERZ Environment</label>
                                             <select :disabled="app_for === 'demo'" id="sslcommerz_environment" class="form-select" v-model="form.sslcommerz_environment">
@@ -1035,149 +1056,17 @@ export default {
                                             <label for="sslcommerz_store_password" class="form-label">Store Password</label>
                                             <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Store Password" id="sslcommerz_store_password" v-model="form.sslcommerz_store_password" />
                                         </div>
+                                        <div class="alert bg-warning border-warning text-white" role="alert">
+                                            <strong>Note:</strong> <b>Update the following IPN URL in your SSLCommerz merchant panel (IPN Settings)</b><br>
+                                            <em><b class="fs-14">{{ sslcommerzIpnUrl }}</b></em>
+                                        </div>
                                         <div class="col-lg-12">
                                             <div class="text-end">
                                             <button type="submit" class="btn btn-primary"> {{ serviceLocation ? $t('update') : $t('save') }}</button>
                                             </div>
                                         </div>
-                                    </BCardBody>
-                                </BCard>
-                            </BCol>
-                            <BCol lg="6">
-                                <BCard no-body id="tasksList" class="border">
-                                    <BCardHeader class="border-0">
-                                        <div class="row border-bottom p-2">
-                                            <div class="col-6">
-                                                <h5 class="mt-1">JazzCash</h5>
-                                            </div>
-                                            <div class="col-6">
-                                                <div class="form-check form-switch form-switch-lg float-end me-3">
-                                                    <input v-model="form.enable_jazzcash" class="form-check-input" type="checkbox" role="switch" id="enable_jazzcash" @change="handleCheckboxChange('enable_jazzcash')" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </BCardHeader>
-                                    <BCardBody>
-                                        <div class="mb-3 text-center">
-                                            <img src="@assets/images/jazzcash.jpg" style="width: 200px;" />
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="jazzcash_name" class="form-label">Account Name</label>
-                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter JazzCash Account Name" id="jazzcash_name" v-model="form.jazzcash_name" />
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="jazzcash_acc_no" class="form-label">Account Number</label>
-                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter JazzCash Account Number" id="jazzcash_acc_no" v-model="form.jazzcash_acc_no" />
-                                        </div>
-                                        <div class="col-lg-12">
-                                            <div class="text-end">
-                                                <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
-                                            </div>
-                                        </div>
-                                    </BCardBody>
-                                </BCard>
-                            </BCol>
-                            <BCol lg="6">
-                                <BCard no-body id="tasksList" class="border">
-                                    <BCardHeader class="border-0">
-                                        <div class="row border-bottom p-2">
-                                            <div class="col-6">
-                                                <h5 class="mt-1">EasyPaisa</h5>
-                                            </div>
-                                            <div class="col-6">
-                                                <div class="form-check form-switch form-switch-lg float-end me-3">
-                                                    <input v-model="form.enable_easypaisa" class="form-check-input" type="checkbox" role="switch" id="enable_easypaisa" @change="handleCheckboxChange('enable_easypaisa')" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </BCardHeader>
-                                    <BCardBody>
-                                        <div class="mb-3 text-center">
-                                            <img src="@assets/images/easypaisa.jpg" style="width: 200px;" />
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="easypaisa_name" class="form-label">Account Name</label>
-                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter EasyPaisa Account Name" id="easypaisa_name" v-model="form.easypaisa_name" />
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="easypaisa_acc_no" class="form-label">Account Number</label>
-                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter EasyPaisa Account Number" id="easypaisa_acc_no" v-model="form.easypaisa_acc_no" />
-                                        </div>
-                                        <div class="col-lg-12">
-                                            <div class="text-end">
-                                                <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
-                                            </div>
-                                        </div>
-                                    </BCardBody>
-                                </BCard>
-                            </BCol>
-                            <BCol lg="6">
-                                <BCard no-body id="tasksList" class="border">
-                                    <BCardHeader class="border-0">
-                                        <div class="row border-bottom p-2">
-                                            <div class="col-6">
-                                                <h5 class="mt-1">Manual Bank Transfer</h5>
-                                            </div>
-                                            <div class="col-6">
-                                                <div class="form-check form-switch form-switch-lg float-end me-3">
-                                                    <input v-model="form.enable_manual_bank_transfer" class="form-check-input" type="checkbox" role="switch" id="enable_manual_bank_transfer" @change="handleCheckboxChange('enable_manual_bank_transfer')" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </BCardHeader>
-                                    <BCardBody>
-                                        <div class="mb-3 text-center">
-                                            <img src="@assets/images/manual_bank.jpg" style="width: 200px;" />
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="manual_bank_transfer_name" class="form-label">Bank Name</label>
-                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Bank Name" id="manual_bank_transfer_name" v-model="form.manual_bank_transfer_name" />
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="manual_bank_transfer_acc_no" class="form-label">Account Number</label>
-                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Account Number" id="manual_bank_transfer_acc_no" v-model="form.manual_bank_transfer_acc_no" />
-                                        </div>
-                                        <div class="col-lg-12">
-                                            <div class="text-end">
-                                                <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
-                                            </div>
-                                        </div>
-                                    </BCardBody>
-                                </BCard>
-                            </BCol>
-                            <BCol lg="6">
-                                <BCard no-body id="tasksList" class="border">
-                                    <BCardHeader class="border-0">
-                                        <div class="row border-bottom p-2">
-                                            <div class="col-6">
-                                                <h5 class="mt-1">Other Bank</h5>
-                                            </div>
-                                            <div class="col-6">
-                                                <div class="form-check form-switch form-switch-lg float-end me-3">
-                                                    <input v-model="form.enable_other_bank" class="form-check-input" type="checkbox" role="switch" id="enable_other_bank" @change="handleCheckboxChange('enable_other_bank')" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </BCardHeader>
-                                    <BCardBody>
-                                        <div class="mb-3 text-center">
-                                            <img src="@assets/images/other_bank.jpg" style="width: 200px;" />
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="other_bank_name" class="form-label">Bank Name</label>
-                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Bank Name" id="other_bank_name" v-model="form.other_bank_name" />
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="other_bank_acc_no" class="form-label">Account Number</label>
-                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Account Number" id="other_bank_acc_no" v-model="form.other_bank_acc_no" />
-                                        </div>
-                                        <div class="col-lg-12">
-                                            <div class="text-end">
-                                                <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
-                                            </div>
-                                        </div>
-                                    </BCardBody>
-                                </BCard>
+                                    </BCardBody>    
+                                </BCard>        
                             </BCol>
                             <BCol lg="6">
                                 <BCard no-body id="tasksList" class="border" >
@@ -1226,8 +1115,12 @@ export default {
                                             <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="e.g. MTN_MOMO_ZMB" id="pawapay_correspondent" v-model="form.pawapay_correspondent" />
                                         </div>
                                         <div class="mb-3">
-                                            <label for="pawapay_webhook_secret" class="form-label">Webhook Secret (optional)</label>
+                                            <label for="pawapay_webhook_secret" class="form-label">Webhook Secret (recommended - makes the signature mandatory)</label>
                                             <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Webhook Secret" id="pawapay_webhook_secret" v-model="form.pawapay_webhook_secret" />
+                                        </div>
+                                        <div class="alert bg-warning border-warning text-white" role="alert">
+                                            <strong>Note:</strong> <b>Update the following Callback URL in your PawaPay dashboard. When a Webhook Secret is set above, PawaPay must sign the callback (x-pawapay-signature header); unsigned calls are rejected</b><br>
+                                            <em><b class="fs-14">{{ pawapayWebhookUrl }}</b></em>
                                         </div>
                                         <div class="col-lg-12">
                                             <div class="text-end">

@@ -28,6 +28,7 @@ use App\Jobs\Mails\SendMailNotification;
 use App\Models\Admin\DriverVehicleType;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Admin\Owner;
+use App\Services\Auth\OtpVerificationService;
 /**
  * @group SignUp-And-Otp-Validation
  *
@@ -82,10 +83,7 @@ class DriverSignupController extends LoginController
     public function register(DriverRegistrationRequest $request)
     {
 
-        $created_params = array_merge(
-            $request->only(['name','mobile','email','country','gender']),
-            \App\Models\Admin\Driver::pickPickerFields($request)
-        );
+        $created_params = $request->only(['name','mobile','email','country','gender']);
 
         $mobile = $request->mobile;
 
@@ -115,6 +113,10 @@ class DriverSignupController extends LoginController
             $this->throwCustomException('Provided mobile has already been taken');
         }
 
+        // Server-side proof that the caller owns the mobile number being registered.
+        if (!app(OtpVerificationService::class)->verifyMobileForRequest($request, (string) $mobile)) {
+            $this->throwCustomException('Mobile number is not verified. Please verify the OTP first.');
+        }
 
         if(str_contains($request->country, '+')){
             $country_data = $this->country->where('active',true)->where('dial_code',$request->country)->first();
@@ -478,7 +480,7 @@ if ($request->has('mobile') && $request->has('email')) {
 
         if($request->has('transport_type'))
         {
-         $created_params['transport_type'] = $request->transport_type;
+         $created_params['transport_type'] = strtolower(trim((string) $request->transport_type));
             
         }
          $created_params['approve'] = false;
@@ -515,6 +517,11 @@ if ($request->has('mobile') && $request->has('email')) {
 
         if ($validate_exists_mobile) {
             $this->throwCustomException('Provided mobile has already been taken');
+        }
+
+        // Server-side proof that the caller owns the mobile number being registered.
+        if (!app(OtpVerificationService::class)->verifyMobileForRequest($request, (string) $mobile)) {
+            $this->throwCustomException('Mobile number is not verified. Please verify the OTP first.');
         }
 
         if(str_contains($request->country, '+')){
@@ -597,83 +604,48 @@ if ($request->has('mobile') && $request->has('email')) {
      */
     public function updatePassword(Request $request)
     {
+        $request->validate([
+            'role' => 'sometimes|nullable|in:driver,owner',
+            'password' => 'required|string|min:6|max:100',
+            'email' => 'required_without:mobile|nullable|email',
+            'mobile' => 'required_without:email|nullable|string|max:18',
+        ]);
 
-if($request->has('role') && $request->role=='driver'){
-/*Email*/
-        if($request->has('email')) {
-            $driver = Driver::where('email', $request->email)->first();
+        $otpService = app(OtpVerificationService::class);
+        $mobile = $request->filled('mobile') ? (string) $request->mobile : null;
+        $email = $request->filled('email') ? (string) $request->email : null;
 
-            if($driver) {
-                $password = $request->password;
+        // Only the real owner of the mobile / e-mail (OTP confirmed server-side) may set a password.
+        $proved = $mobile
+            ? $otpService->verifyMobileForRequest($request, $mobile)
+            : $otpService->consumeVerifiedEmail($email);
 
-                // Hash the password
-                $hashedPassword = Hash::make($password);
+        if (!$proved) {
+            return response()->json([
+                'success' => false,
+                'message' => custom_api_trans('invalid_otp_provided')
+            ], 422);
+        }
 
-                // Update the password
-                $driver->user->update(['password' => $hashedPassword]);
+        $isDriver = $request->input('role') === 'driver';
+        $model = $isDriver ? Driver::class : Owner::class;
 
-            return response()->json(['success'=>true,'message'=>'success','message'=>'password_updated_successfuly']);
+        $account = $model::query()
+            ->when($mobile, fn ($q) => $q->where('mobile', $mobile), fn ($q) => $q->where('email', $email))
+            ->first();
 
-            }
-         }
-/*mobile*/
-        if($request->has('mobile')) {
-            $driver = Driver::where('mobile', $request->mobile)->first();
+        if (!$account || !$account->user) {
+            return response()->json([
+                'success' => false,
+                'message' => custom_api_trans('user_not_found')
+            ], 404);
+        }
 
-            if($driver) {
-                $password = $request->password;
+        $account->user->update(['password' => Hash::make($request->password)]);
 
-                // Hash the password
-                $hashedPassword = Hash::make($password);
+        // Sign out every existing session of the account.
+        $account->user->tokens()->delete();
 
-                // Update the password
-                $driver->user->update(['password' => $hashedPassword]);
-
-             return response()->json(['success'=>true,'message'=>'success','message'=>'password_updated_successfuly']);
-
-            }
-          }
-/*mobile Ends*/
-  }else{
-
-/*Owner*/
-/*Email*/
-        if($request->has('email')) {
-            $owner = Owner::where('email', $request->email)->first();
-
-            if($owner) {
-                $password = $request->password;
-
-                // Hash the password
-                $hashedPassword = Hash::make($password);
-
-                // Update the password
-                $owner->user->update(['password' => $hashedPassword]);
-
-            return response()->json(['success'=>true,'message'=>'success','message'=>'password_updated_successfuly']);
-
-            }
-         }
-/*mobile*/
-        if($request->has('mobile')) {
-            $owner = Owner::where('mobile', $request->mobile)->first();
-
-            if($owner) {
-                $password = $request->password;
-
-                // Hash the password
-                $hashedPassword = Hash::make($password);
-
-                // Update the password
-                $owner->user->update(['password' => $hashedPassword]);
-
-             return response()->json(['success'=>true,'message'=>'success','message'=>'password_updated_successfuly']);
-
-            }
-          }
-/*mobile Ends*/
-
+        return response()->json(['success'=>true,'message'=>custom_api_trans('password_updated_successfuly')]);
     }
-  }//function ends
-
 }

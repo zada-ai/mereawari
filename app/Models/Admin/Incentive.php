@@ -83,58 +83,5 @@ class Incentive extends Model
     public function zoneTypeDetail()
     {
         return $this->belongsTo(ZoneType::class, 'zone_type_id', 'id');
-    }
-
-    public static function activeUserPlanForMode(int $userId, string $mode): ?object
-    {
-        return \Illuminate\Support\Facades\DB::table('user_incentive_plans')
-            ->join('incentives', function ($join) {
-                $join->on(
-                    \Illuminate\Support\Facades\DB::raw('user_incentive_plans.incentive_id COLLATE utf8mb4_unicode_ci'),
-                    '=',
-                    \Illuminate\Support\Facades\DB::raw('incentives.id COLLATE utf8mb4_unicode_ci')
-                );
-            })
-            ->where('user_incentive_plans.user_id', $userId)
-            ->where('user_incentive_plans.status', 'active')
-            ->where('incentives.mode', $mode)
-            ->select('user_incentive_plans.*')
-            ->first();
-    }
-
-    public static function latestCancelledUserPlan(int $userId, $incentiveId): ?object
-    {
-        return \Illuminate\Support\Facades\DB::table('user_incentive_plans')
-            ->where('user_id', $userId)
-            ->where('incentive_id', $incentiveId)
-            ->where('status', 'cancelled')
-            ->orderByDesc('updated_at')
-            ->first();
-    }
-
-    public static function transitionUserPlan(int $activeId, string $status): void
-    {
-        \Illuminate\Support\Facades\DB::table('user_incentive_plans')
-            ->where('id', $activeId)
-            ->update(['status' => $status, 'updated_at' => now()]);
-    }
-
-    public static function planEndDateFor(string $mode)
-    {
-        return $mode === 'daily' ? now()->endOfDay() : now()->endOfWeek();
-    }
-
-    public static function createUserPlan(int $userId, $incentiveId, string $mode): ?object
-    {
-        $newId = \Illuminate\Support\Facades\DB::table('user_incentive_plans')->insertGetId([
-            'user_id'      => $userId,
-            'incentive_id' => $incentiveId,
-            'status'       => 'active',
-            'start_date'   => now(),
-            'end_date'     => self::planEndDateFor($mode),
-            'created_at'   => now(),
-            'updated_at'   => now(),
-        ]);
-        return \Illuminate\Support\Facades\DB::table('user_incentive_plans')->where('id', $newId)->first();
-    }
+    } 
 }

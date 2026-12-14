@@ -27,7 +27,6 @@ export default {
         const form = useForm({
             name: "",
             description: "",
-            banner_promotion_plan: "",
         });
         const filter = useForm({
             all: "",
@@ -316,18 +315,6 @@ export default {
                                         <option  value="both">Both</option>
                                     </select>
                                     <span v-for="(error, index) in errors.country" :key="index" class="text-danger">{{ error }}</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="mb-3">
-                                    <label for="banner_promotion_plan" class="form-label">Banner Promotion Plan</label>
-                                    <select id="banner_promotion_plan" class="form-select" v-model="form.banner_promotion_plan">
-                                        <option disabled value="">Select Plan</option>
-                                        <option value="">None</option>
-                                        <option value="weekly">Weekly</option>
-                                        <option value="monthly">Monthly</option>
-                                    </select>
-                                    <span v-for="(error, index) in errors.banner_promotion_plan" :key="index" class="text-danger">{{ error }}</span>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">

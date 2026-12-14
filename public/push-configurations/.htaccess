@@ -1,0 +1,11 @@
+# The Firebase Admin key must never be served. It now lives in storage/app/firebase/ (outside the web root);
+# this rule is a second line of defence if an old copy is ever left here. (nginx: see docs/FIREBASE_CREDENTIALS.md)
+<FilesMatch "^firebase\.json$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

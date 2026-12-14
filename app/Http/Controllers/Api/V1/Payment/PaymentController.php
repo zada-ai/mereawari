@@ -31,8 +31,6 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\WalletAmountTransferMail;
 use App\Jobs\Mails\SendAmountTransferMailNotification;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\DB;
-use App\Models\ThirdPartySetting;
 
 /**
  * @group Payment
@@ -260,15 +258,13 @@ class PaymentController extends BaseController
             'enable_fedapay' => get_payment_settings('enable_fedapay'),
             'enable_sslcommerz' => get_payment_settings('enable_sslcommerz'),
             'enable_pawapay' => get_payment_settings('enable_pawapay'),
-            'enable_manual_bank_transfer' => get_payment_settings('enable_manual_bank_transfer'),
-            'enable_jazzcash' => get_payment_settings('enable_jazzcash'),
-            'enable_easypaisa' => get_payment_settings('enable_easypaisa'),
-            'enable_other_bank' => get_payment_settings('enable_other_bank'),
         ];
 
         $flags = [];
 
         foreach ($settings as $flag => $settingKey) {
+            // dd($flag);
+
             $flags[$flag] = get_payment_settings($flag) == '1';
         }
 
@@ -290,17 +286,12 @@ class PaymentController extends BaseController
             'fedapay' => asset('assets/img/fedapay.svg'),
             'sslcommerz' => asset('assets/img/sslcommerz.png'),
             'pawapay' => asset('assets/img/pawapay.png'),
-            'manual_bank_transfer' => asset('assets/img/manual_bank.png'),
-            'jazzcash' => asset('assets/img/jazzcash.png'),
-            'easypaisa' => asset('assets/img/easypaisa.png'),
-            'other_bank' => asset('assets/img/other_bank.png'),
         ];
 
         $url = env('APP_URL');
 
         $payment_gateways = [];
 
-        $manual_gateways = ['manual_bank_transfer', 'jazzcash', 'easypaisa', 'other_bank'];
 
         $car_details = auth()->user()->userCards;
 
@@ -322,28 +313,12 @@ class PaymentController extends BaseController
         }
 
         foreach ($images as $gateway => $image) {
-            if (in_array($gateway, $manual_gateways)) {
-                $route = '';
-                $bank_detail = [
-                    'acc_name' => ThirdPartySetting::where('module', 'payment')
-                        ->where('name', $gateway . '_name')
-                        ->value('value'),
-                    'acc_no' => ThirdPartySetting::where('module', 'payment')
-                        ->where('name', $gateway . '_acc_no')
-                        ->value('value'),
-                ];
-            } else {
-                $route = route($gateway);
-                $bank_detail = [];
-            }
-
             $payment_gateways[] = [
                 'is_card' => false,
                 'gateway' => $this->toCamelCase($gateway),
                 'enabled' => $flags["enable_{$gateway}"] ?? false,
                 'image' => $image,
-                'url' => $route,
-                'bank_detail' => $bank_detail,
+                'url' => route($gateway),
             ];
         }
 
@@ -517,12 +492,12 @@ class PaymentController extends BaseController
 
             $minimum_wallet_withdrawal_amount = get_settings(Settings::MINIMUM_WALLET_AMOUNT_FOR_WITHDRAWAL);
 
-            if ($request->requested_amount < $minimum_wallet_withdrawal_amount) {
+            if ($wallet_balance < $minimum_wallet_withdrawal_amount) {
 
                 //Throw exception
-
+                
                $this->throwCustomException(
-                    'Minimum withdrawal amount is ' . $minimum_wallet_withdrawal_amount
+                    'Minimum Wallet amount is ' . $minimum_wallet_withdrawal_amount
                 );
 
             }
@@ -563,11 +538,11 @@ class PaymentController extends BaseController
 
             $minimum_wallet_withdrawal_amount = get_settings(Settings::MINIMUM_WALLET_AMOUNT_FOR_WITHDRAWAL);
 
-            if ($request->requested_amount < $minimum_wallet_withdrawal_amount) {
+            if ($wallet_balance < $minimum_wallet_withdrawal_amount) {
                 //Throw exception
-
+                
                $this->throwCustomException(
-                    'Minimum withdrawal amount is ' . $minimum_wallet_withdrawal_amount
+                    'Minimum Wallet amount is ' . $minimum_wallet_withdrawal_amount
                 );
 
             }
@@ -612,11 +587,11 @@ class PaymentController extends BaseController
 
             $minimum_wallet_withdrawal_amount = get_settings(Settings::MINIMUM_WALLET_AMOUNT_FOR_WITHDRAWAL);
 
-            if ($request->requested_amount < $minimum_wallet_withdrawal_amount) {
+            if ($wallet_balance < $minimum_wallet_withdrawal_amount) {
 
                 //Throw exception
                $this->throwCustomException(
-                    'Minimum withdrawal amount is ' . $minimum_wallet_withdrawal_amount
+                    'Minimum Wallet amount is ' . $minimum_wallet_withdrawal_amount
                 );
 
             }
@@ -1041,175 +1016,9 @@ class PaymentController extends BaseController
 
     public function paymentGateways()
     {
-
-
-        $settings = [
-            'enable_paystack' => get_payment_settings('enable_paystack'),
-            'enable_cashfree' => get_payment_settings('enable_cashfree'),
-            'enable_mercadopago' => get_payment_settings('enable_mercadopago'),
-            'enable_stripe' => get_payment_settings('enable_stripe'),
-            'enable_flutterwave' => get_payment_settings('enable_flutterwave'),
-            'enable_razorpay' => get_payment_settings('enable_razorpay'),
-            'enable_khalti' => get_payment_settings('enable_khalti'),
-            'enable_xendit' => get_payment_settings('enable_xendit'),
-            'enable_flexpaie' => get_payment_settings('enable_flexpaie'),
-            'enable_openpix' => get_payment_settings('enable_openpix'),
-            'enable_myfatoora' => get_payment_settings('enable_myfatoora'),
-            'enable_paymongo' => get_payment_settings('enable_paymongo'),
-            'enable_paypal' => get_payment_settings('enable_paypal'),
-            'enable_fedapay' => get_payment_settings('enable_fedapay'),
-            'enable_sslcommerz' => get_payment_settings('enable_sslcommerz'),
-            'enable_pawapay' => get_payment_settings('enable_pawapay'),
-            'enable_manual_bank_transfer' => get_payment_settings('enable_manual_bank_transfer'),
-            'enable_jazzcash' => get_payment_settings('enable_jazzcash'),
-            'enable_easypaisa' => get_payment_settings('enable_easypaisa'),
-            'enable_other_bank' => get_payment_settings('enable_other_bank'),
-        ];
-
-        $flags = [];
-
-        foreach ($settings as $flag => $settingKey) {
-            $flags[$flag] = get_payment_settings($flag) == '1';
-        }
-
-
-
-
-        $images = [
-            'flutterwave' => asset('assets/img/flutterwave.png'),
-            'mercadopago' => asset('assets/img/mercadepago.png'),
-            'cashfree' => asset('assets/img/cashfree.png'),
-            'paystack' => asset('assets/img/paystack.png'),
-            'razorpay' => asset('assets/img/razor.png'),
-            'stripe' => asset('assets/img/stripe.png'),
-            'khalti' => asset('assets/img/khalti.png'),
-            'xendit' => asset('assets/img/xendit-logo.jpg'),
-            'openpix' => asset('assets/img/openpix.png'),
-            'myfatoora' => asset('assets/img/myfatoora.png'),
-            'paymongo' => asset('assets/img/paymongo.png'),
-            'paypal' => asset('assets/img/paypal.png'),
-            'fedapay' => asset('assets/img/fedapay.svg'),
-            'sslcommerz' => asset('assets/img/sslcommerz.png'),
-            'pawapay' => asset('assets/img/pawapay.png'),
-            'manual_bank_transfer' => asset('assets/img/manual_bank.png'),
-            'jazzcash' => asset('assets/img/jazzcash.png'),
-            'easypaisa' => asset('assets/img/easypaisa.png'),
-            'other_bank' => asset('assets/img/other_bank.png'),
-        ];
-
-        $manual_gateways = ['manual_bank_transfer', 'jazzcash', 'easypaisa', 'other_bank'];
-
-        $payment_gateways = [];
-
-
-        $car_details = auth()->user()->userCards;
-
-        if ($car_details) {
-
-            foreach ($car_details as $key => $car_detail) {
-
-                $payment_gateways[] = [
-                    'is_card' => true,
-                    'gateway' => $car_detail->last_number,
-                    'enabled' => true,
-                    'image' => $car_detail->card_type,
-                    'url' => $car_detail->card_token
-                ];
-
-
-            }
-
-        }
-
-        foreach ($images as $gateway => $image) {
-            if (in_array($gateway, $manual_gateways)) {
-                $route = '';
-                $bank_detail = [
-                    'acc_name' => ThirdPartySetting::where('module', 'payment')
-                        ->where('name', $gateway . '_name')
-                        ->value('value'),
-                    'acc_no' => ThirdPartySetting::where('module', 'payment')
-                        ->where('name', $gateway . '_acc_no')
-                        ->value('value'),
-                ];
-            } else {
-                $route = route($gateway);
-                $bank_detail = [];
-            }
-
-            $payment_gateways[] = [
-                'is_card' => false,
-                'gateway' => $this->toCamelCase($gateway),
-                'enabled' => $flags["enable_{$gateway}"] ?? false,
-                'image' => $image,
-                'url' => $route,
-                'bank_detail' => $bank_detail,
-            ];
-        }
-
-        return $this->respondSuccess($payment_gateways, 'Payment_gateways_listed');
-    }
-
-    public function rechargeRequest(Request $request){
-
-        Log::info('Recharge Request Initiated', ['request' => $request->all()]);
-        // Validate input
-        $request->validate([
-            'payment_receipt'    => 'required|file|mimes:jpg,jpeg,png,pdf', // allow image/pdf
-            'amount'             => 'required|numeric|min:1',
-            'type'             => 'nullable',
-            'user_id'             => 'required',
-        ]);
-
-        $minimum_amount_added_to_wallet = minimum_wallet_amount_for_recharge();
-        if ($minimum_amount_added_to_wallet && $request->amount < $minimum_amount_added_to_wallet) {
-            $this->throwCustomException('Minimum recharge amount is ' . $minimum_amount_added_to_wallet);
-        }
-
-        // if empty type then check from the role
-        if (empty($request->type)) {
-            if (access()->hasRole(Role::USER)) {
-                $request->type = 'user';
-            } elseif (access()->hasRole(Role::DRIVER)) {
-                $request->type = 'driver';
-            } else {
-                $request->type = 'owners';
-            }
-
-            Log::info('Recharge Request Type Determined', ['type' => $request->type]);
-        }
-
-        // Handle file upload
-        $uploadPath = public_path('assets/payment_request_receipt');
-
-        // Create folder if it doesn't exist
-        if (!file_exists($uploadPath)) {
-            mkdir($uploadPath, 0777, true);
-        }
-
-        // Generate file name
-        $fileName = time() . '_' . $request->file('payment_receipt')->getClientOriginalName();
-
-        // Move file
-        $request->file('payment_receipt')->move($uploadPath, $fileName);
-
-        // Insert into table
-        $id = DB::table('recharge_requests')->insertGetId([
-            'payment_receipt'    => 'assets/payment_request_receipt/' . $fileName, // relative path
-            'amount'             => $request->amount,
-            'type'             => $request->type,
-            'requested_by'       => $request->user_id,
-            'additional_comment' => $request->additional_comment,
-            'status'             => 'pending',
-            'created_at'         => now(),
-            'updated_at'         => now(),
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Recharge request submitted successfully.',
-            'id'      => $id,
-            'receipt' => url('assets/payment_request_receipt/' . $fileName), // full URL for API response
-        ], 201);
+        return $this->respondSuccess(
+            app(\App\Services\PaymentGatewayListService::class)->listForApi(),
+            'Payment_gateways_listed'
+        );
     }
 }

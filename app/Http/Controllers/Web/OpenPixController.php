@@ -98,45 +98,34 @@ class OpenPixController extends PaymentGatewayController
 
     public function webhook(Request $request)
     {
-        Log::info($request->all());
+        // The webhook body is never trusted: it only says WHICH charge to look at. The charge is
+        // read back from OpenPix with the server's API key and must be COMPLETED for the right amount.
+        $correlationId = $request->input('charge.correlationID')
+            ?? $request->input('pix.charge.correlationID')
+            ?? null;
 
-        if(count($request->all()) == 4 && $request->input('authorization') == null){
+        if (!$correlationId) {
+            // OpenPix sends a configuration ping when the webhook is registered.
             return response()->json(['success' => true]);
         }
 
-        $exploded_reference = explode('----', $request->charge['comment']);
+        $payment = $this->getPaymentDetail((string) $correlationId);
 
-        \Log::info($exploded_reference);
+        if (!$payment) {
+            Log::info('OpenPix webhook for unknown payment', ['correlationID' => $correlationId]);
 
-        $web_booking_value = 0;
-        $transaction_id = $exploded_reference[1];
-
-        $payment = $this->getPaymentDetail($transaction_id);
-
-        if(!$payment){
-            Log::info("FlexPaie checkout Fail");
-            $requestBody = $request->all();
-            Log::info($requestBody);
-            return $this->respondSuccess($requestBody,'Could not find Payment');
-        }elseif($payment->status == "S"){
-
-            $request_id = $payment->request_id;
-            $request_detail = RequestModel::where('id', $request_id)->first();
-            $web_booking_value = $request_detail->web_booking ?? 0;
-
-            return view('success',['success'],compact('web_booking_value','request_id'));
-        }elseif($payment->status == "F"){
-            return view('failure',['failure']);
+            return response()->json(['success' => true]);
         }
-        
-        $this->payNow($transaction_id,$this->database);
 
+        if ($payment->status === 'S') {
+            return response()->json(['success' => true]);
+        }
+
+        if (!$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\OpenPixVerifier::class, [])) {
+            // 4xx so a real provider retries later; a forged call simply gets nothing.
+            return response()->json(['success' => false], 422);
+        }
 
         return response()->json(['success' => true]);
-
     }
-
-
-
-   
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\OwnerDashBoardController;
 use App\Http\Controllers\DashBoardController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\FranchiseOwnerDashBoardController;
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
 
@@ -20,7 +21,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
   Route::get('/dashboard/cancel-chart', [DashBoardController::class, 'cancelChart'])->name('dashboard-cancelChart');
   Route::get('/dashboard/agent-earnings', [DashBoardController::class, 'agentEarnings'])->name('dashboard-agentEarnings');
   Route::get('/dashboard/franchise-earnings', [DashBoardController::class, 'franchiseEarnings'])->name('dashboard-franchiseEarnings');
-  Route::get('/franchiseowner-dashboard', [OwnerDashBoardController::class, 'index'])->name('franchiseowner.dashboard');
+  Route::get('/dashboard/driver-status', [DashBoardController::class, 'driverStatus'])->name('dashboard-driverStatus');
+  Route::get('/dashboard/recent-trips', [DashBoardController::class, 'recentTrips'])->name('dashboard-recentTrips');
+  Route::get('/dashboard/trip-status-counts', [DashBoardController::class, 'tripStatusCounts'])->name('dashboard-tripStatusCounts');
+  Route::get('/dashboard/recent-activity', [DashBoardController::class, 'recentActivity'])->name('dashboard-recentActivity');
+  Route::get('/franchiseowner-dashboard', [FranchiseOwnerDashBoardController::class, 'index'])->name('franchiseowner.dashboard');
 
 
   Route::get('/owner-dashboard/data', [OwnerDashBoardController::class, 'ownersData'])->name('owner-dashboard-data');

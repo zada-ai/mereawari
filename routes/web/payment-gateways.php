@@ -60,7 +60,7 @@ Route::get('paystack', [PaystackController::class , 'paystack'])->name('paystack
 Route::get('paystack/payment/success', [PaystackController::class , 'paystackCheckout'])->name('paystack.checkout');
 //khalti
 Route::get('khalti', [KhaltiController::class , 'khalti'])->name('khalti');
-Route::post('khalti/checkout', [KhaltiController::class , 'khaltiCheckoutsuccess'])->name('khalti.success');
+Route::match(['get', 'post'], 'khalti/checkout', [KhaltiController::class , 'khaltiCheckoutsuccess'])->name('khalti.success');
 //razorpay
 Route::get('/razorpay', [RazorPayController::class , 'razorpay'])->name('razorpay');
 Route::get('/payment-success', [RazorPayController::class , 'razorpay_success'])->name('razorpay.success');

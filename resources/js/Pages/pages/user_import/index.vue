@@ -223,7 +223,6 @@ export default {
       userFileError.value = false;
       form.user_file = file;
       try{        
-        console.log("form.user_file",form.user_file);
          const formData = new FormData();
         formData.append("file", form.user_file);
 
@@ -232,9 +231,7 @@ export default {
             "Content-Type": "multipart/form-data",
           },
         });
-        console.log("response",response);
         if(response.status === 201){
-          console.log("success");
         }
       }catch (error) {
             console.error(t('error_updating_firebase'), error);
@@ -255,7 +252,6 @@ export default {
 
         // Create a Blob from the response
         const url = window.URL.createObjectURL(new Blob([response.data]));
-        console.log("url",url);
 
         // Create a temporary link and trigger download
         const link = document.createElement('a');
@@ -267,7 +263,6 @@ export default {
         // Clean up
         link.remove();
         window.URL.revokeObjectURL(url);
-        console.log("response",response);
     }
 
     const sampleFileDownload = async() => {
@@ -290,7 +285,6 @@ export default {
         // Clean up
         link.remove();
         window.URL.revokeObjectURL(url);
-        console.log("response",response);
 
     }
 

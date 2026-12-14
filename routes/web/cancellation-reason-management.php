@@ -4,7 +4,7 @@ use App\Http\Controllers\CancellationController;
 use Illuminate\Support\Facades\Route;
 
 
-Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'taxi_delivery_addon'])->group(function () {
 
 
     //cancellation

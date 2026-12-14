@@ -6,6 +6,7 @@ use App\Base\Services\ImageUploader\ImageUploaderContract;
 use Illuminate\Http\Request;
 use App\Models\Admin\Setting;
 use Illuminate\Support\Facades\File;
+use App\Support\FirebaseCredentials;
 use App\Models\ThirdPartySetting;
 use Kreait\Firebase\Contract\Database;
 
@@ -28,13 +29,13 @@ class FirebaseController  extends Controller
     {
         $settings = ThirdPartySetting::where('module', 'firebase')->pluck('value', 'name')->toArray(); // firebase data
         
-        $existingJsonFile = file_exists(public_path('push-configurations/firebase.json')) ? 'firebase.json' : null;
-         // Check if the `firebase.json` file exists
-            $jsonFilePath = public_path('push-configurations/firebase.json');
+        $existingJsonFile = FirebaseCredentials::isConfigured() ? 'firebase.json' : null;
+         // The key is read from private storage (never from public/)
+            $jsonFilePath = FirebaseCredentials::isConfigured() ? FirebaseCredentials::path() : null;
 
             $firebase_json_validation = false;
 
-            if (file_exists($jsonFilePath)) {
+            if ($jsonFilePath && file_exists($jsonFilePath)) {
                 // Read and decode the JSON file
                 $jsonContent = json_decode(file_get_contents($jsonFilePath), true);
 
@@ -101,27 +102,13 @@ class FirebaseController  extends Controller
             ]);
         }
     
-// Handle the JSON file upload
+// Handle the JSON file upload. The key is validated and stored in PRIVATE storage (0600), never in public/.
 if ($request->hasFile('firebase_json')) {
-    $uploadedFile = $request->file('firebase_json');
+    $request->validate(['firebase_json' => 'file|max:256']);
 
-    // Define the file name and destination path
-    $fileName = 'firebase.json';
-    $destinationPath = public_path('push-configurations');
-
-    // Check if the directory exists, create it if not
-    if (!File::isDirectory($destinationPath)) {
-        File::makeDirectory($destinationPath, 0755, true, true);
+    if ($error = FirebaseCredentials::store($request->file('firebase_json'))) {
+        return response()->json(['message' => $error, 'errors' => ['firebase_json' => [$error]]], 422);
     }
-
-    // Delete the old file if it exists
-    $oldFilePath = $destinationPath . '/' . $fileName;
-    if (File::exists($oldFilePath)) {
-        File::delete($oldFilePath);
-    }
-
-    // Move the uploaded file to the destination path
-    $uploadedFile->move($destinationPath, $fileName);
 }
 
     

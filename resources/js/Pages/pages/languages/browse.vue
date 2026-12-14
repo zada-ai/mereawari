@@ -21,6 +21,7 @@ const TRANSLATION_GROUPS = [
   { value: 'invoice_translation', labelKey: 'invoice_translation', kind: 'admin' },
   { value: 'user_app', labelKey: 'user_app', kind: 'mobile' },
   { value: 'driver_app', labelKey: 'driver_app', kind: 'mobile' },
+  { value: 'store_app', labelKey: 'store_app', kind: 'mobile' },
 ];
 
 export default {
@@ -106,7 +107,7 @@ export default {
     };
 
     const isMobileGroup = computed(
-      () => form.group === 'user_app' || form.group === 'driver_app',
+      () => TRANSLATION_GROUPS.some((group) => group.value === form.group && group.kind === 'mobile'),
     );
 
     const selectedGroupMeta = computed(
@@ -331,7 +332,7 @@ export default {
         });
         const url = window.URL.createObjectURL(new Blob([response.data]));
         const fileName =
-          form.group === 'user_app' || form.group === 'driver_app'
+          isMobileGroup.value
             ? `${form.group}.arb`
             : `${form.group}.json`;
         const link = document.createElement('a');
@@ -434,7 +435,7 @@ export default {
         <div class="col-lg-4">
           <div class="lang-guide__card lang-guide__card--mobile">
             <div class="lang-guide__step">3</div>
-            <h6 class="mb-2">Mobile apps (User App / Driver App)</h6>
+            <h6 class="mb-2">Mobile apps (User App / Driver App / Store App)</h6>
             <p class="small mb-2">
               <span class="badge bg-warning-subtle text-warning">Not live on phones until rebuild</span>
             </p>
@@ -453,10 +454,10 @@ export default {
         </h6>
         <ol class="small mb-3 ps-3">
           <li>
-            Select group <strong>User App</strong> or <strong>Driver App</strong>, edit words, click <strong>Update</strong> (or Auto Translate).
+            Select group <strong>User App</strong>, <strong>Driver App</strong>, or <strong>Store App</strong>, edit words, click <strong>Update</strong> (or Auto Translate).
           </li>
           <li>
-            Click <strong>Download Translations</strong> — you get a <code>.arb</code> file (e.g. <code>user_app.arb</code> / <code>driver_app.arb</code>).
+            Click <strong>Download Translations</strong> — you get a <code>.arb</code> file (e.g. <code>user_app.arb</code> / <code>driver_app.arb</code> / <code>store_app.arb</code>).
           </li>
           <li>
             Rename the file to <code>intl_(language_code).arb</code>.
@@ -466,7 +467,7 @@ export default {
           <li>
             Place the file in the Flutter project at
             <code>project/lib/l10/</code>
-            (User app project for User App group; Driver app project for Driver App group).
+            (User app project for User App group; Driver app project for Driver App group; Store app project for Store App group).
           </li>
           <li>
             In the project terminal run:
@@ -482,7 +483,7 @@ export default {
           </li>
         </ol>
         <div class="alert alert-warning border-0 small mb-0 py-2">
-          <strong>Important:</strong> Saving User App / Driver App translations on this page does
+          <strong>Important:</strong> Saving User App / Driver App / Store App translations on this page does
           <em>not</em> change text inside already-installed mobile apps. Always download → replace in code →
           <code>flutter gen-l10n</code> → rebuild.
         </div>
@@ -643,7 +644,7 @@ export default {
                   <tr v-for="(match, idx) in crossGroupResults" :key="`${match.group}-${match.key_value}-${idx}`">
                     <td>
                       <code class="small">{{ match.group }}</code>
-                      <div v-if="match.group === 'user_app' || match.group === 'driver_app'" class="small text-warning">
+                      <div v-if="TRANSLATION_GROUPS.some((group) => group.value === match.group && group.kind === 'mobile')" class="small text-warning">
                         mobile · rebuild needed
                       </div>
                     </td>

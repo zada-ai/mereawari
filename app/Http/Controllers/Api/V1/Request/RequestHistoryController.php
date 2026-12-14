@@ -38,6 +38,8 @@ class RequestHistoryController extends BaseController
     */
     public function index()
     {
+        $includeFoodTrips = $this->shouldIncludeFoodTripsInHistory();
+
         $query = $this->request->orderBy('created_at', 'desc');
         $includes=['driverDetail','requestBill','userDetail'];
 
@@ -64,7 +66,7 @@ class RequestHistoryController extends BaseController
             if (request()->has('on_trip') && (int) request()->on_trip === 1) {
 
                 $query = $query->where('is_driver_started', 1)
-                               ->where('is_cancelled', 0)->where('driver_rated', 0);
+                               ->where('is_cancelled', 0)->where('is_completed', 0);
                         if (request()->transport_type == 'taxi') {
                                     $query->where('is_paid', 0);
                         }
@@ -83,6 +85,10 @@ class RequestHistoryController extends BaseController
             $includes = ['driverDetail','requestBill'];
         }
 
+        if (! $includeFoodTrips) {
+            $query = $this->excludeFoodOrdersFromHistory($query);
+        }
+
         $result  = filter($query, new TripRequestTransformer, new RequestFilter)->customIncludes($includes)->paginate();
 
         return $this->respondSuccess($result,'history_listed');
@@ -99,6 +105,8 @@ class RequestHistoryController extends BaseController
     public function outStationHistory(){
 
         $query = $this->request->where('user_id', auth()->user()->id)->orderBy('created_at', 'desc')->where('is_out_station', 1)->where('is_completed',false)->where('is_cancelled',false)->where('is_driver_started', false);
+
+        $query = $this->excludeFoodOrdersFromHistory($query);
 
         $includes = ['driverDetail','requestBill'];
 
@@ -197,6 +205,31 @@ class RequestHistoryController extends BaseController
     
 
         return $this->respondSuccess(null, 'Invoice Sent');
+    }
+
+    /**
+     * Food orders have a dedicated history API; exclude them from taxi/delivery history.
+     */
+    private function excludeFoodOrdersFromHistory($query)
+    {
+        return $query->where(function ($builder) {
+            $builder->where('transport_type', '!=', 'food')
+                ->orWhereNull('transport_type');
+        });
+    }
+
+    /**
+     * Active on-trip flows still need food delivery trips from this endpoint.
+     */
+    private function shouldIncludeFoodTripsInHistory(): bool
+    {
+        $transportType = (string) request()->input('transport_type', '');
+        $requestedTypes = array_map('trim', explode(',', $transportType));
+        if (in_array('food', $requestedTypes, true)) {
+            return true;
+        }
+
+        return (int) request()->input('on_trip', 0) === 1;
     }
     
 }

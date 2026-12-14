@@ -338,7 +338,6 @@ return { lat: lat, lon: lon };
 
             const currentLocale = localStorage.getItem('locale') || 'en';
             await initI18n(currentLocale);
-            console.log(result.value);
             // if (result.value.is_completed && !result.value.is_paid && result.value.payment_type_string == "card") {
             //     paymentGateways.value = result.value.payment_gateways.filter((item) => item.enabled);
             // }

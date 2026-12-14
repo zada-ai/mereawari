@@ -89,7 +89,9 @@ class ChatController extends Controller
 
 
         $chat = [
-            'conversation_id'=>$request->conversationId,'sender_id'=>auth()->user()->id,
+            'conversation_id'=>$request->conversationId,
+            // Owner of the support conversation: the Realtime Database rules only let this account (and staff) read it.
+            'account_id' => (int) Conversation::where('id', $request->conversationId)->value('user_id'),'sender_id'=>auth()->user()->id,
             'message_id' => $message->id, 
             'created_at'=> Database::SERVER_TIMESTAMP,
             'sender_type'=>'admin','message'=>$request->message,

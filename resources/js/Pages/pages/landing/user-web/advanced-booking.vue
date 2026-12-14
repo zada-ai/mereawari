@@ -113,7 +113,6 @@ export default {
                     /* Read more about handling dismissals below */
                     result.dismiss === Swal.DismissReason.timer
                 ) {
-                    console.log("I was closed by the timer"); // eslint-disable-line
                 }
             });
         },
@@ -138,7 +137,6 @@ export default {
                 ":" +
                 "00"; // Always set seconds to 00
 
-            console.log("Formatted Time:", formattedTime);
             return formattedTime;
             // return now;
         },
@@ -434,7 +432,6 @@ export default {
 
             if(info == 'personal'){
                 if(Object.keys(errors.value).length > 0){
-                    console.log('personal',errors.value);
                     showInfo.value = 'personal';
                     return false;
                 }else{
@@ -480,7 +477,6 @@ export default {
                     form.transport_type = selectedModule.transport_type;
                 }
                 if(Object.keys(errors.value).length > 0){
-                    console.log('ride',errors.value);
                     showInfo.value = 'ride';
                     return false;
                 }else{
@@ -556,7 +552,6 @@ export default {
                 }
 
                 if(Object.keys(errors.value).length){
-                    console.log('location',errors.value);
                     form.location = false;
                     return false;
                 }
@@ -590,7 +585,6 @@ export default {
                     showInfo.value = 'vehicle';
                     return false;
                 }else{
-                    console.log('location',errors.value);
                     form.location = false;
                     showInfo.value = 'location';
                     return false;
@@ -689,7 +683,6 @@ export default {
                     }
                 }
                 if(Object.keys(errors.value).length){
-                    console.log('miscellaneous',errors.value);
                     showInfo.value = 'miscellaneous';
                     form.miscellaneous = false;
                     return false;
@@ -697,7 +690,6 @@ export default {
                     form.miscellaneous = true;
                 }
             }
-            console.log('book');
             
             showInfo.value = 'booking';
             enableBooking.value = true;
@@ -1402,7 +1394,6 @@ export default {
                         },
                     }).then((result) => {
                         if ( result.dismiss === Swal.DismissReason.timer ) {
-                            console.log("I was closed by the timer");
                         }
                         enableBooking.value = true;
                     });

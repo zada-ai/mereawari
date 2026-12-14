@@ -3,9 +3,9 @@
 //
 
 // Vertical menu
-$vertical-menu-width:                             250px;
+$vertical-menu-width:                             264px;
 $vertical-menu-width-md:                          180px;
-$vertical-menu-width-sm:                          70px;
+$vertical-menu-width-sm:                          72px;
 
 $vertical-menu-z-index:                           1002;
 $vertical-menu-item-font-size:                    0.9375rem;
@@ -83,7 +83,7 @@ $vertical-menu-border-gradient-4:                 var(--#{$prefix}primary);
 $twocolumn-menu-iconview-bg-gradient-4:           #1a1d21;
 
 // Topbar - (Default Light)
-$header-height:                                   70px;
+$header-height:                                   64px;
 $header-bg:                                       $white;
 $header-border:                                   $border-color;
 $header-item-color:                               $gray-700;
