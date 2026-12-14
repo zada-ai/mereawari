@@ -50,7 +50,6 @@ export default {
     const onLine = ref(0);
     const offLine = ref(0);
     const blockedFleetDrivers = ref(0);
-    console.log("earningsData",props.earningsData);
 
 
     const total_drivers = ref('');
@@ -74,7 +73,6 @@ export default {
         total_drivers.value = response.data.total_drivers;
         total_owners.value = response.data.total_owners;
         total_fleets.value = response.data.total_fleets;
-        console.log("response",response);
 
       } catch (error) {
         console.error(t('error_fetching_today_earnings'), error);
@@ -130,7 +128,6 @@ export default {
           todayTrips.value = response.data.todayTrips;
           fleetsEarnings.value = response.data.fleetsEarnings
           fleetDriverEarnings.value = response.data.fleetDriverEarnings;
-        console.log("response-earning",response);
 
       } catch (error) {
         console.error(t('error_fetching_today_earnings'), error);
@@ -656,7 +653,7 @@ export default {
                           <p class="fw-medium text-muted mb-0">{{ $t("overall_earnings") }}</p>
                           <h2 class="mt-4 ff-secondary fw-semibold">
                               <span class="counter-value" data-target="97.66">{{currencySymbol}}</span>
-                             {{ overallEarnings.total.toFixed(2) }} </h2>  
+                             {{ overallEarnings.total }} </h2>  
                             </div>
                       <div>
                       <div class="avatar-sm flex-shrink-0">
@@ -678,7 +675,7 @@ export default {
                           <p class="fw-medium text-muted mb-0">{{ $t("by_cash") }}</p>
                           <h2 class="mt-4 ff-secondary fw-semibold">
                            <span class="counter-value" data-target="97.66">{{currencySymbol}}</span>
-                             {{ overallEarnings.cash.toFixed(2) }} </h2>                     
+                             {{ overallEarnings.cash }} </h2>                     
                            </div>
                       <div>
                         <div class="avatar-sm flex-shrink-0">
@@ -701,7 +698,7 @@ export default {
                           <p class="fw-medium text-muted mb-0">{{ $t("by_wallet") }}</p>
                           <h2 class="mt-4 ff-secondary fw-semibold">
                           <span class="counter-value" data-target="97.66">{{currencySymbol}}</span>
-                             {{ overallEarnings.wallet.toFixed(2) }} </h2>                    
+                             {{ overallEarnings.wallet }} </h2>                    
                       </div>
                       <div>
                         <div class="avatar-sm flex-shrink-0">
@@ -723,7 +720,7 @@ export default {
                           <p class="fw-medium text-muted mb-0">{{ $t("by_card") }}</p>
                           <h2 class="mt-4 ff-secondary fw-semibold">
                           <span class="counter-value" data-target="97.66">{{currencySymbol}}</span>
-                             {{ overallEarnings.card.toFixed(2) }} </h2>                     
+                             {{ overallEarnings.card }} </h2>                     
                           </div>
                       <div>
                         <div class="avatar-sm flex-shrink-0">
@@ -746,7 +743,7 @@ export default {
                           <p class="fw-medium text-muted mb-0">{{ $t("admin_commission") }}</p>
                           <h2 class="mt-4 ff-secondary fw-semibold">
                           <span class="counter-value" data-target="97.66">{{currencySymbol}}</span>
-                             {{ overallEarnings.admin_commision.toFixed(2) }} </h2>                     
+                             {{ overallEarnings.admin_commision }} </h2>                     
                           </div>
                       <div>
                         <div class="avatar-sm flex-shrink-0">
@@ -768,7 +765,7 @@ export default {
                           <p class="fw-medium text-muted mb-0">{{ $t("owner_earnings") }}</p>
                           <h2 class="mt-4 ff-secondary fw-semibold">
                           <span class="counter-value" data-target="97.66">{{currencySymbol}}</span>
-                             {{ overallEarnings.driver_commision.toFixed(2) }} </h2>                     
+                             {{ overallEarnings.driver_commision }} </h2>                     
                           </div>
                       <div>
                         <div class="avatar-sm flex-shrink-0">

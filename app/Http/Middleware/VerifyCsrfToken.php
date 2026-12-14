@@ -19,6 +19,8 @@ class VerifyCsrfToken extends Middleware
         'sslcommerz/payment/cancel',
         'sslcommerz/payment/ipn',
         'pawapay/webhook',
+        // Gateway server-to-server notification: never trusted, the payment is re-read from the provider.
+        'webhook/mercadopago',
         'social/*/callback',
     ];
 }

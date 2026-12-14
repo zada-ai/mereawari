@@ -81,6 +81,7 @@ export default {
 </script>
 <script setup>
 import { onMounted } from 'vue';
+import ModuleLauncher from '@/Components/ModuleLauncher.vue';
 import store from '/resources/js/state/store.js';
 
 onMounted(async () => {
@@ -90,8 +91,9 @@ onMounted(async () => {
 
 <template>
    <!-- menu Offcanvas -->
-<div class="d-flex flex-wrap gap-2 p-0">
+<div class="d-flex flex-wrap align-items-center gap-2 p-0">
     <BLink class="btn p-0" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"><i class="ri-bar-chart-horizontal-line fs-22"></i></BLink>
+    <ModuleLauncher />
 </div>    
 
 <div class="offcanvas offcanvas-start" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">

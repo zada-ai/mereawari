@@ -177,8 +177,6 @@ export default {
                     params.search = searchTerm.value;
                 }
                 const response = await axios.get(`/farefix/list`, { params });
-                console.log("list-data");
-                console.log(response.data.results);
 
                 results.value = response.data.results;
                 paginator.value = response.data.paginator;

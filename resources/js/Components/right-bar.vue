@@ -1376,7 +1376,7 @@ const page = usePage()
 
     <!-- <div class="customizer-setting toggle-setting" v-if="appFor === 'demo'">
       <div class="" style="margin-right: -20px;">    
-        <a type="button" href="https://codecanyon.net/item/restart-perfect-taxi-solution-with-parcel-delivery/55733584" target="_blank" class="btn btn-danger btn-label waves-effect waves-light"><i class="ri-shopping-cart-fill label-icon align-middle fs-16 me-2"></i> Buy On Envato</a>
+        <a type="button" href="https://rebytes.app" target="_blank" class="btn btn-danger btn-label waves-effect waves-light"><i class="ri-shopping-cart-fill label-icon align-middle fs-16 me-2"></i> Buy On Envato</a>
       </div>
     </div> -->
 

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 
 class RouteNeedsPermission
 {
@@ -26,11 +27,6 @@ class RouteNeedsPermission
      */
     public function handle($request, Closure $next, $permissions, $requireAll = false, $guard = null)
     {
-        // Franchiser owners bypass all permission checks — they have scoped access via their own routes
-        if (access($guard)->hasRole('owner')) {
-            return $next($request);
-        }
-
         $permissions = explode(self::DELIMITER, $permissions);
 
         if (!is_bool($requireAll)) {
@@ -40,7 +36,7 @@ class RouteNeedsPermission
         if(count($permissions)>1){
             $flag = false;
             
-            foreach($permissions as $permission){
+            foreach($permissions as $key=> $permission){
                 if(!access($guard)->hasPermissions([$permission], $requireAll)){
                     $flag = true;
                 }else{

@@ -72,6 +72,17 @@
 
         <div class="accordion-item">
           <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#rd-earnings">Earnings split</button>
+          </h2>
+          <div id="rd-earnings" class="accordion-collapse collapse" data-bs-parent="#rideDossierAccordion">
+            <div class="accordion-body">
+              <RideEarningsSplit :earnings="dossier.earnings" />
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#rd-pricing">Pricing Engine Debug</button>
           </h2>
           <div id="rd-pricing" class="accordion-collapse collapse" data-bs-parent="#rideDossierAccordion">
@@ -164,6 +175,7 @@ import RideAdminActions from './RideAdminActions.vue';
 import RideCustomerCard from './RideCustomerCard.vue';
 import RideDriverCard from './RideDriverCard.vue';
 import RideFareComparison from './RideFareComparison.vue';
+import RideEarningsSplit from './RideEarningsSplit.vue';
 import RidePricingDebug from './RidePricingDebug.vue';
 import RideTimeline from './RideTimeline.vue';
 import RidePaymentPanel from './RidePaymentPanel.vue';
@@ -178,6 +190,7 @@ export default {
     RideCustomerCard,
     RideDriverCard,
     RideFareComparison,
+    RideEarningsSplit,
     RidePricingDebug,
     RideTimeline,
     RidePaymentPanel,

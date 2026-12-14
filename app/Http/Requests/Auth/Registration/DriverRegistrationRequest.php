@@ -44,8 +44,7 @@ class DriverRegistrationRequest extends BaseRequest
             'car_color'=>'sometimes|required',
             'car_number'=>'sometimes|required',
             'is_company_driver'=>'sometimes|required|boolean',
-            'service_location_id'=>'sometimes|required',//|exists,service_locations,id
-            'zone_id'=>'sometimes|nullable|exists:zones,id',
+            'service_location_id'=>'sometimes|required'//|exists,service_locations,id
         ];
     }
 }

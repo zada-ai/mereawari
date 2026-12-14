@@ -65,7 +65,6 @@ export default {
           users.value = response.data.data;
         }catch(error){
           users.value = [];
-          console.log('no users found');
           console.error(error);
         }
       }else{
@@ -107,7 +106,6 @@ export default {
         toggleSearch();
       }catch(error){
         users.value = [];
-        console.log('no users found');
         console.error(error);
       }
     }
@@ -328,7 +326,6 @@ onMounted(async () => {
               conversationsData.value.unshift(chatterData);
             }
           }catch(error){
-            console.log('no conversation found');
             console.error(error);
           }
         }
@@ -348,7 +345,6 @@ onMounted(async () => {
             const now = Date.now();
             if (now - lastTime >= 300000) { // 5 minutes
                 if (router.page.url == '/chat') {
-                  console.log("cnkasn");
                   router.get('/chat');  // reload chat
               }
             }

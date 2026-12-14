@@ -62,6 +62,15 @@
                         {{ error }}
                       </span>    
                       </div>
+                    <div class="mb-3">
+                      <label for="map_icon" class="form-label d-flex">Map icon
+                        <span><h5 class="text-muted mt-1 mb-0 fs-13">(top view, facing up, transparent PNG, 100px x 200px or larger)</h5></span>
+                      </label>
+                      <ImageUpload :imageType="'types'" :initialImageUrl="form.map_icon" :flexStyle="'0 0 calc(50% - 20px)'" :aspectRatio="'1 / 2'"
+                        @image-selected="(file) => handleImageSelected(file, 'map_icon')" @image-removed="() => handleImageRemoved('map_icon')">
+                      </ImageUpload>
+                      <small class="text-muted">Optional. Shown on the user and driver maps for this vehicle type; leave empty to use the built-in icon.</small>
+                    </div>
                   </div>
 
                   <div class="col-sm-6 position-relative">
@@ -70,10 +79,17 @@
                         <img src="/assets/images/icon-types/map-view.jpg" class="img-fluid map-view-image" alt="Map View Image" />
 
                         <!-- Second image (absolute position) -->
-                        <div v-if="imagePath" class="overlay-icon-container">
-                          <img :src="imagePath" alt="Selected Icon" class="img-fluid icon-image" />
+                        <div v-if="mapIconSrc || imagePath" class="overlay-icon-container">
+                          <img v-if="mapIconSrc" :src="mapIconSrc" alt="Map icon" class="map-icon-preview"
+                            :style="{ transform: `rotate(${previewBearing}deg)` }" />
+                          <img v-else :src="imagePath" alt="Selected Icon" class="img-fluid icon-image" />
                         </div>
                       </Bcard>
+                      <div v-if="mapIconSrc" class="mt-2">
+                        <label for="preview_bearing" class="form-label mb-0">Preview bearing: {{ previewBearing }}&deg;</label>
+                        <input id="preview_bearing" type="range" min="0" max="359" step="1" class="form-range" v-model.number="previewBearing" />
+                        <small class="text-muted">0&deg; = north. The map icon is drawn facing up and turns with the driver's bearing on the maps.</small>
+                      </div>
                     </div>
                 </div>
             </div>
@@ -157,23 +173,6 @@
                     <span v-for="(error, index) in errors.supported_vehicles" :key="index" class="text-danger">{{ error }}</span>
                   </div>
                 </div>
-
-                  <div class="col-sm-6">
-                    <div class="mb-3">
-                      <label for="weekly_banner_promotion_amount" class="form-label">{{$t("weekly_banner_promotion_amount")}}</label>
-                      <input type="number" step="0.01" class="form-control" :placeholder="$t('enter_weekly_banner_promotion_amount')" id="weekly_banner_promotion_amount"
-                        v-model="form.weekly_banner_promotion_amount" />
-                      <span v-for="(error, index) in errors.weekly_banner_promotion_amount" :key="index" class="text-danger">{{ error }}</span>
-                    </div>
-                  </div>
-                  <div class="col-sm-6">
-                    <div class="mb-3">
-                      <label for="monthly_banner_promotion_amount" class="form-label">{{$t("monthly_banner_promotion_amount")}}</label>
-                      <input type="number" step="0.01" class="form-control" :placeholder="$t('enter_monthly_banner_promotion_amount')" id="monthly_banner_promotion_amount"
-                        v-model="form.monthly_banner_promotion_amount" />
-                      <span v-for="(error, index) in errors.monthly_banner_promotion_amount" :key="index" class="text-danger">{{ error }}</span>
-                    </div>
-                  </div>
 
                   <div class="col-lg-12">
                     <div class="text-end">
@@ -307,6 +306,9 @@ export default {
       activeTab.value = tab;
     }
 
+    // Map icon preview: a just-picked file or the stored image, turned by a bearing slider
+    const previewBearing = ref(0);
+    const pickedMapIconUrl = ref('');
     const form = useForm({
      // languageFields:  props.vehicleType ? props.vehicleType.languageFields || {'en': props.vehicleType.name} : {}, // To hold data from the Tab component
       name: props.vehicleType ? props.vehicleType.name || "" : "",
@@ -319,13 +321,22 @@ export default {
       trip_dispatch_type: props.vehicleType ? props.vehicleType.trip_dispatch_type || "" : "",
       maximum_weight_can_carry: props.vehicleType ? props.vehicleType.maximum_weight_can_carry || "" : "",
       icon: props.vehicleType ? props.vehicleType.icon || "" : "",
+      map_icon: props.vehicleType ? props.vehicleType.map_icon || "" : "",
       supported_vehicles: props.vehicleType ? props.vehicleType.sub_vehicle || [] : [],
-      weekly_banner_promotion_amount: props.vehicleType ? props.vehicleType.weekly_banner_promotion_amount || 0 : 0,
-      monthly_banner_promotion_amount: props.vehicleType ? props.vehicleType.monthly_banner_promotion_amount || 0 : 0,
 
     });
     
 // console.log(form.languageFields);
+    const mapIconSrc = computed(() => {
+      const v = form.map_icon;
+      if (v instanceof File) return pickedMapIconUrl.value;
+      return typeof v === 'string' && v ? v : '';
+    });
+    watch(() => form.map_icon, (v) => {
+      if (pickedMapIconUrl.value) URL.revokeObjectURL(pickedMapIconUrl.value);
+      pickedMapIconUrl.value = v instanceof File ? URL.createObjectURL(v) : '';
+    });
+
     const validationRules = {
       name: { required: true },
       capacity: { required: true },
@@ -342,7 +353,7 @@ const categories = ref([]); // Holds fetched category data
     const errors = ref({});
     const successMessage = ref(props.successMessage || '');
     const alertMessage = ref(props.alertMessage || '');
-    const results = ref(props.vehicleTypes || []);
+    const results = ref([]); 
 
     const dismissMessage = () => {
       successMessage.value = "";
@@ -351,7 +362,7 @@ const categories = ref([]); // Holds fetched category data
 
     const fetchDatas = async () => {
       try {
-          const response = await axios.get(`/vehicle_type/list`, { params: { limit: 1000 } });
+          const response = await axios.get(`/vehicle_type/list`);
           results.value = response.data.results;
       } catch (error) {
           console.error(t('error_fetching_vehicle_type'), error);
@@ -423,6 +434,8 @@ const categories = ref([]); // Holds fetched category data
 
     return {
       form,
+      previewBearing,
+      mapIconSrc,
       successMessage,
       alertMessage,
       handleSubmit,
@@ -514,6 +527,11 @@ const categories = ref([]); // Holds fetched category data
 }
 
 /* Second image styling (icon) */
+.map-icon-preview {
+  height: 56px;
+  width: auto;
+  transition: transform 0.15s ease;
+}
 .icon-image {
   max-width: 80%;
   height: auto;

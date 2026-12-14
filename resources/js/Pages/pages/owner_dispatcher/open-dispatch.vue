@@ -94,8 +94,7 @@ export default {
     is_luggage_available : Boolean,
     enable_ride_without_destination: Boolean,
     app_modules: Array,
-    owner:  Object,
-    owner_driver_ids: Array,
+    owner:  String,
   },
 
   computed: {
@@ -191,7 +190,6 @@ export default {
                         "00"; // Always set seconds to 00
 
 
-  console.log("Formatted Time:", formattedTime);
   return formattedTime;
     }
 
@@ -214,7 +212,6 @@ export default {
         },
       }).then((result) => {
         if (result.dismiss === Swal.DismissReason.timer) {
-          console.log('I was closed by the timer');
         }
       });
     };
@@ -253,7 +250,6 @@ export default {
                 ...stopMarkers.value.map(stop => L.latLng(stop.latitude, stop.longitude)),
                 dropMarker.value.getLatLng(),
       ];
-      console.log("alwaypoints:",allWayPoints);
         const bounds = L.latLngBounds(allWayPoints);
         map.value.fitBounds(bounds, { padding: [50, 50] });
         if (control !== null && map.value) {
@@ -277,15 +273,12 @@ export default {
             },
 
         }).on('routesfound', function(e) {
-          console.log('e:',e);
           const route = e.routes[0];
 
           const coords = route.coordinates.map(c => [c.lat, c.lng]);
 
-          console.log('coords',coords);
 
             form.poly_line = polyline.encode(coords);
-          console.log('poly_line',form.poly_line);
 
 
             etaParam.distance = route.summary.totalDistance;
@@ -313,8 +306,6 @@ export default {
       pickupMarker.value.on('dragend', (event) => {
         const newLatLng = event.target.getLatLng();
         const { lat, lng } = newLatLng;
-        console.log("New pick position:", lat, lng);
-        console.log(reverseGeocode(lat, lng));
       });
 
     };
@@ -335,8 +326,6 @@ export default {
       dropMarker.value.on('dragend', (event) => {
         const newLatLng = event.target.getLatLng();
         const { lat, lng } = newLatLng;
-        console.log("New Drop position:", lat, lng);
-        console.log(reverseGeocode(lat, lng));
       });
 
     };
@@ -357,8 +346,6 @@ export default {
       stopMarkers.value[index].on('dragend', (event) => {
         const newLatLng = event.target.getLatLng();
         const { lat, lng } = newLatLng;
-        console.log(`New stop ${index} position:`, lat, lng);
-        console.log(reverseGeocode(lat, lng));
       });
 
     };
@@ -542,7 +529,6 @@ export default {
           form.transport_type = selected.transport_type;  
           form.rental_package_id = "" 
           form.is_later = 0; 
-          console.log("form.ride_type",form.ride_type); 
       } else {
           form.is_out_station = 0;
           form.is_rental = 0;           
@@ -651,7 +637,7 @@ export default {
             const drivers = [];
             snapshot.forEach((childSnapshot) => {
               const driver = childSnapshot.val();
-              if(!props.owner_driver_ids || props.owner_driver_ids.some(id => id == driver.id)){
+              if(driver.ownerid == props.owner.id){   
                 const driverGeoHash = driver.g;
                 const driverLocation = decodeGeohash(driverGeoHash);
 
@@ -674,14 +660,20 @@ export default {
                         return type.zone_type_id === form.vehicle_type;
                     })?.type_id;
                     
-                    if (type_id && driver.vehicle_types) {
-                        const vtArr = Array.isArray(driver.vehicle_types) ? driver.vehicle_types : Object.values(driver.vehicle_types);
-                        if (vtArr.includes(type_id)) flag = true;
+                    if (
+                        type_id &&
+                        driver.vehicle_types &&
+                        driver.vehicle_types.includes(type_id)
+                    ) {
+                        flag = true;
                     }
 
-                    if (rental_type_id && driver.vehicle_types) {
-                        const vtArr = Array.isArray(driver.vehicle_types) ? driver.vehicle_types : Object.values(driver.vehicle_types);
-                        if (vtArr.includes(rental_type_id)) flag = true;
+                    if (
+                        rental_type_id &&
+                        driver.vehicle_types &&
+                        driver.vehicle_types.includes(rental_type_id)
+                    ) {
+                        flag = true;
                     }
                     }
 
@@ -728,7 +720,6 @@ export default {
       () => form.vehicle_type,
       async (value) => {
         if (value) {
-          console.log("value",value);
           fetchNearbyDrivers(pickupMarker.value);
           // if (bookValidate()) {
           //     enableBooking.value = true;
@@ -1075,7 +1066,6 @@ if(stopovers.length > 0) {
           payload.return_time = form.return_time;
         }
       }
-        console.log("form.is_later",form.is_later);
         if (form.is_later == 1) {
             payload.is_later = 1;
 
@@ -1107,7 +1097,7 @@ if(stopovers.length > 0) {
                 }
                 fetchNearbyDrivers(pickupMarker.value);
             }catch(error){
-                console.error(error);
+                console.error(errors);
             }
     };
     const applyPromo = async () => {
@@ -1119,7 +1109,6 @@ if(stopovers.length > 0) {
           }
       );
                 
-      console.log("response", response);
                 
       // ADD THIS: If promo apply is successful, fetch the ETA again!
       if (response.data && response.data.success) {
@@ -1131,7 +1120,7 @@ if(stopovers.length > 0) {
                 }
                 
             } catch(error) {
-                console.error(error);
+                console.error(errors);
             }
         };
 
@@ -1188,7 +1177,6 @@ if(stopovers.length > 0) {
     const removeStopover = (index) => {
       // Remove marker from map
       if (stopMarkers[index]) {
-        console.log("removing", stopMarkers[index]);
         stopMarkers[index].setMap(null);
       }
 
@@ -1406,8 +1394,7 @@ return distance;
 
     const time = calculateTime(distance);
     vehicleTypes.value.forEach((vehicleType) => {
-    const _vtArr = driver.vehicle_types ? (Array.isArray(driver.vehicle_types) ? driver.vehicle_types : Object.values(driver.vehicle_types)) : [];
-    if (driver.vehicle_types && _vtArr.includes(vehicleType.type_id) && (!vehicleType.driver_distance || vehicleType.driver_distance > distance)) {
+    if (driver.vehicle_types && driver.vehicle_types.includes(vehicleType.type_id) && (!vehicleType.driver_distance || vehicleType.driver_distance > distance)) {
         vehicleType.driver_time = time;
       }
     });
@@ -1649,7 +1636,6 @@ try {
           /* Read more about handling dismissals below */
           result.dismiss === Swal.DismissReason.timer
         ) {
-          console.log("I was closed by the timer"); // eslint-disable-line
         }
       enableBooking.value = true;
       });
@@ -1683,11 +1669,6 @@ try {
 }
     onMounted(async () => {
       fetchPromoList();
-        console.log("owner", props.owner);
-        console.log("appModules:", appModules.value);
-        console.log("driverList:", driverList.value);
-        console.log("driver.ownerid:", driver.ownerid);
-        console.log("props.owner.id:", props.owner?.id);
 
       // Set up Firebase
       const firebaseConfig = {
@@ -1713,7 +1694,6 @@ try {
       }
 
       if(props.owner){
-        console.log("appModules.value",appModules.value);
         if(props.owner.transport_type){
           if(props.owner.transport_type !='both'){
             const matchedModule = appModules.value.filter(
@@ -1799,9 +1779,7 @@ const  getMinReturnTime = () =>{
  const fetchPromoList = async (page = 1) => {
     try {
       const response = await axios.get(`/owner/promocode-list`);
-      console.log("Promo API:", response.data);
       results.value = response.data.data;
-      console.log("results.value",results.value);
       modalFilter.value = false;
     } catch (error) {
       console.error(t('error_fetching_promo'), error);

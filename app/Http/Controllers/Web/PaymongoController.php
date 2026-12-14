@@ -84,7 +84,7 @@ class PaymongoController extends PaymentGatewayController
 
             ],
             "payment_method_types" => ["card", "qrph", "billease", "dob", "dob_ubp", "brankas_bdo", "brankas_landbank", "brankas_metrobank", "gcash", "grab_pay", "paymaya"],
-            'success_url' => route('checkout.success') . '?transaction_id=' . urlencode($transaction_id),
+            'success_url' => route('paymongo.checkout.success') . '?transaction_id=' . urlencode($transaction_id),
             'cancel_url'  => route('checkout.failure'),
         ];
 
@@ -102,6 +102,9 @@ class PaymongoController extends PaymentGatewayController
 
         if($response->getStatusCode() == 200){
             $response_url = $responseBody['data']['attributes']['checkout_url'];
+
+            // Remember the session created for this payment: only it can settle the payment.
+            $payment->forceFill(['gateway' => 'paymongo', 'gateway_order_id' => $responseBody['data']['id']])->save();
             return redirect()->away($response_url);
         }else{
             Log::info("Paymongo checkout Fail Response",[
@@ -134,7 +137,9 @@ class PaymongoController extends PaymentGatewayController
         }elseif($payment->status == "F"){
             return view('failure',['failure']);
         }
-        $this->payNow($transaction_id,$this->database);
+        if (!$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\PaymongoVerifier::class, $request->all())) {
+            return view('failure',['failure']);
+        }
 
         $request_id = $payment->request_id;
         $request_detail = RequestModel::where('id', $request_id)->first();

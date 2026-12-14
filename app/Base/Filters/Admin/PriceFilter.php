@@ -40,12 +40,16 @@ class PriceFilter implements FilterContract {
     }
     public function zone_id($builder, $value = null)
     {
-        $builder->whereIn('zone_id', (array) $value); // FIX: zone_id zone_types mein hai
+        $builder->whereHas('zoneTypePrice', function ($q) use ($value) {
+            $q->whereIn('zone_id',$value);
+        });
     }
 
     public function type_id($builder, $value = null)
     {
-        $builder->whereIn('type_id', (array) $value); // FIX: type_id zone_types mein hai
+        $builder->whereHas('vehicleType', function ($q) use ($value) {
+            $q->whereIn('type_id',$value);
+        });
     }
 
 

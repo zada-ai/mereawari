@@ -67,7 +67,7 @@
     
           options.value = (res.data.results || []).map(u => ({
             value: u.id,
-            label: `${u.name ?? ''} ${u.email ? `(${u.email})` : ''} ${u.mobile ? `- ${u.mobile}` : ''}`,
+            label: `${u.name} (${u.email ?? ''})`,
           }))
         }
     

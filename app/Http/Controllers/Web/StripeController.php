@@ -52,6 +52,10 @@ class StripeController extends PaymentGatewayController
             return $this->respondSuccess($requestBody,'Could not find Payment');
         }elseif($payment->status == "S"){
 
+            if ($redirect = $this->foodPaymentSuccessRedirect($payment)) {
+                return $redirect;
+            }
+
             $request_id = $payment->request_id;
             $request_detail = RequestModel::where('id', $request_id)->first();
             $web_booking_value = $request_detail->web_booking ?? 0;
@@ -64,15 +68,6 @@ class StripeController extends PaymentGatewayController
         $productname = 'taxi';
         $currency = $payment->currency;
         $total1=($payment->amount * 100);
-
-        $minStripePkr = stripe_minimum_pkr_amount();
-        if (strtoupper((string) $currency) === 'PKR' && (float) $payment->amount < $minStripePkr) {
-            Log::warning('[Stripe] Amount below minimum', ['amount' => $payment->amount, 'currency' => $currency, 'min' => $minStripePkr]);
-            return view('failure', [
-                'failure',
-                'message' => 'Minimum online payment is Rs' . number_format($minStripePkr, 0) . '. Please increase the amount.',
-            ]);
-        }
 
         $session = \Stripe\Checkout\Session::create([
             'line_items'  => [
@@ -89,11 +84,15 @@ class StripeController extends PaymentGatewayController
 
             ],
             'mode'        => 'payment',
-            'success_url' => route('checkout.success') . '?productname=' . urlencode($productname) . '&transaction_id=' . urlencode($transaction_id),
+            'client_reference_id' => $payment->id,
+            'metadata'    => ['payment_id' => $payment->id],
+            'success_url' => route('checkout.success') . '?productname=' . urlencode($productname) . '&transaction_id=' . urlencode($transaction_id) . '&session_id={CHECKOUT_SESSION_ID}',
             'cancel_url'  => route('checkout.failure'),
             'billing_address_collection' => 'required',
             'customer_creation' => 'always', 
         ]);
+
+        $payment->forceFill(['gateway' => 'stripe', 'gateway_order_id' => $session->id])->save();
 
         return redirect()->away($session->url);
     }
@@ -111,10 +110,22 @@ class StripeController extends PaymentGatewayController
             Log::info($requestBody);
             return $this->respondSuccess($requestBody,'Could not find Payment');
         }elseif($payment->status == "S"){
+            if ($redirect = $this->foodPaymentSuccessRedirect($payment)) {
+                return $redirect;
+            }
+
             $request_id = null;
             return view('success',['success'],compact('web_booking_value','request_id'));
         }
-        $this->payNow($transaction_id,$this->database);
+        if (!$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\StripeVerifier::class, $request->all())) {
+            return view('failure',['failure']);
+        }
+
+        $payment = $this->getPaymentDetail($transaction_id);
+
+        if ($redirect = $this->foodPaymentSuccessRedirect($payment)) {
+            return $redirect;
+        }
 
         $request_id = $payment->request_id;
         $request_detail = RequestModel::where('id', $request_id)->first();

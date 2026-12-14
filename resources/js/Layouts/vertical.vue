@@ -6,6 +6,11 @@ import { layoutComputed } from "@/state/helpers";
 
 import NavBar from "@/Components/nav-bar.vue";
 import Menu from "@/Components/menu.vue";
+import FoodDeliveryMenu from "../../../modules/FoodDelivery/resources/js/Components/FoodDeliveryMenu.vue";
+import GroceryMenu from "../../../modules/Grocery/resources/js/Components/GroceryMenu.vue";
+import EcommerceMenu from "../../../modules/Ecommerce/resources/js/Components/EcommerceMenu.vue";
+import PharmacyMenu from "../../../modules/Pharmacy/resources/js/Components/PharmacyMenu.vue";
+import CourierMenu from "../../../modules/Courier/resources/js/Components/CourierMenu.vue";
 import RightBar from "@/Components/right-bar.vue";
 import Footer from "@/Components/footer.vue";
 localStorage.setItem('hoverd', false);
@@ -14,7 +19,7 @@ localStorage.setItem('hoverd', false);
  * Vertical layout
  */
 export default {
-  components: { NavBar, RightBar, Footer, simplebar, Menu, Link },
+  components: { NavBar, RightBar, Footer, simplebar, Menu, FoodDeliveryMenu, GroceryMenu, PharmacyMenu, EcommerceMenu, CourierMenu, Link },
   // props: {
   //   activeMenu: {
   //     type: String,
@@ -29,11 +34,35 @@ export default {
       favicon: window.favicon,
       supportTicket:window.supportTicket,
       agent_addons:window.agent_addons,
-      franchise_addons:window.franchise_addons
+      franchise_addons:window.franchise_addons,      
+      enable_user_document_upload:window.enable_user_document_upload
     };
   },
   computed: {
     ...layoutComputed,
+    activeAdminModule() {
+      if (this.$page?.url?.startsWith('/food-delivery')) {
+        return 'food';
+      }
+
+      if (this.$page?.url?.startsWith('/grocery-delivery')) {
+        return 'grocery';
+      }
+
+      if (this.$page?.url?.startsWith('/pharmacy-delivery')) {
+        return 'pharmacy';
+      }
+
+      if (this.$page?.url?.startsWith('/ecommerce/admin')) {
+        return 'ecommerce';
+      }
+
+      if (this.$page?.url?.startsWith('/courier/admin')) {
+        return 'courier';
+      }
+
+      return 'taxi';
+    },
     sidebarSize: {
       get() {
         return this.$store ? this.$store.state.layout.sidebarSize : {} || {};
@@ -94,6 +123,9 @@ export default {
       document.documentElement.setAttribute('data-sidebar-size', 'sm-hover-active');
     }
 
+      document.documentElement.setAttribute('data-sidebar-size', 'sm-hover-active'); 
+
+
     document.getElementById('overlay').addEventListener('click', () => {
       document.body.classList.remove('vertical-sidebar-enable');
     });
@@ -106,14 +138,14 @@ export default {
     || path.startsWith ('/transport-ride-settings') || path.startsWith ('/bid-ride-settings') 
     || path.startsWith('/payment-gateway') || path.startsWith('/sms-gateway') || path.startsWith('/map-show')
     || path.startsWith('/firebase') || path.startsWith('/map-setting') || path.startsWith('/osm-map-setting')  || path.startsWith('/peakzone-setting')
-    || path.startsWith('/landing-home')  || path.startsWith('/landing-driver') ||path.startsWith('/country') || path.startsWith('/single-landing-page') || path.startsWith('/single-landing-header-footer') ||
-    path.startsWith('/landing-user') || path.startsWith('/landing-contact') || path.startsWith('/landing-header') || path.startsWith('/onboarding-screen')
-    || path.startsWith('/landing-home') || path.startsWith('/landing-header') || path.startsWith('/landing-quicklink') || path.startsWith('/onboarding-screen')
+    || path.startsWith('/country') || path.startsWith('/single-landing-page') || path.startsWith('/single-landing-header-footer')
+    || path.startsWith('/landing-sections') || path.startsWith('/landing-applications') || path.startsWith('/landing-newsletter') || path.startsWith('/landing-modules') || path.startsWith('/landing-legal-pages') || path.startsWith('/onboarding-screen')
     || path.startsWith('/invoice-configuration') || path.startsWith('/mail-configuration') || path.startsWith('/map-apis') || path.startsWith('/recaptcha')
-    || path.startsWith('/landing-aboutus') || path.startsWith('/notification-channel') || path.startsWith('/customization-settings')  || path.startsWith('/dispatcher-addons') || path.startsWith('/agent-addons')
+    || path.startsWith('/notification-channel') || path.startsWith('/customization-settings')  || path.startsWith('/dispatcher-addons') || path.startsWith('/agent-addons')
     || path.startsWith('/franchise-addons')
     || path.startsWith('/ai-setup')
-    || path.startsWith('/social-auth-settings'))
+    || path.startsWith('/social-auth-settings')
+    || path.startsWith('/whatsapp'))
     {
       this.activeMenu = 'Settings';
     } 
@@ -135,18 +167,9 @@ export default {
      || path.startsWith('/referral-settings') ||path.startsWith('/driver-referral-settings') ||path.startsWith('/referral-translation') || path.startsWith('/referral-dashboard') || path.startsWith('/agents') || path.startsWith('/agent-commission') || path.startsWith('/owner-dashboard') || path.startsWith('/withdrawal-request-owners') ||
         path.startsWith('/category') ||  path.startsWith('/title')||  path.startsWith('/support-tickets') ||(path.startsWith('/user-import')) || (path.startsWith('/driver-import')) || path.startsWith('/owner/bookride') ||path.startsWith('/withdrawal-request-agents') || path.startsWith('/approved-franchise-drivers') || path.startsWith('/pending-franchise-drivers')
         || path.startsWith('/manage-franchise-owner') ||path.startsWith('/withdrawal-request-franchise') || path.startsWith('/franchiseowner-dashboard')||(path.startsWith('/franchise/promo-code')) || path.startsWith('/franchise-owner-needed-documents') || path.startsWith('/franchiseowner-dashboard') || path.startsWith('/franchise/withdrawal-request')
-        || path.startsWith('/approved-franchise-driver') || path.startsWith('/unapproved-franchise-driver')
-        || path.startsWith('/franchises-wallet-requests') || path.startsWith('/franchise-wallet-requests')
-        || path.startsWith('/mock-location-detections')
-        || path.startsWith('/recharge-request-drivers') || path.startsWith('/driver-banner-promotion')
-        || path.startsWith('/manage-franchiser')
-        || path.startsWith('/franchiser-referral-settings') || path.startsWith('/franchiser-referral-tracking')
-        || path.startsWith('/my-franchiser-referrals')
-        || path.startsWith('/rides-request') || path.startsWith('/delivery-rides-request') || path.startsWith('/ongoing-rides')
-        || path.startsWith('/franchise-wallet-requests') || path.startsWith('/bookings')
-
-
-    )
+      
+       
+    ) 
     {
       this.activeMenu = 'Users';
     }
@@ -182,7 +205,7 @@ export default {
             </span>
             <span class="logo-lg">
               <!-- <img src="@assets/images/logo-light.png" alt="" height="30" /> -->
-               <img :src="logo" alt="logo" height="30" />
+               <img :src="logo" alt="logo" height="30" width="185"/> 
 
             </span>
           </Link>
@@ -193,7 +216,19 @@ export default {
         </div>
 
         <simplebar id="scrollbar" class="h-100" ref="scrollbar">
-          <Menu :activeMenu = "activeMenu"  :supportTicket="supportTicket" :agent_addons = "agent_addons" :franchise_addons = "franchise_addons"></Menu>
+          <Menu
+            v-if="activeAdminModule === 'taxi'"
+            :activeMenu="activeMenu"
+            :supportTicket="supportTicket"
+            :agent_addons="agent_addons"
+            :franchise_addons="franchise_addons"
+            :enable_user_document_upload="enable_user_document_upload"
+          />
+          <FoodDeliveryMenu v-else-if="activeAdminModule === 'food'" />
+          <GroceryMenu v-else-if="activeAdminModule === 'grocery'" />
+          <PharmacyMenu v-else-if="activeAdminModule === 'pharmacy'" />
+          <EcommerceMenu v-else-if="activeAdminModule === 'ecommerce'" />
+          <CourierMenu v-else-if="activeAdminModule === 'courier'" />
         </simplebar>
         <div class="sidebar-background"></div>
       </div>

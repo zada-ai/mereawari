@@ -1,12 +1,9 @@
 <?php
 
-use App\Http\Controllers\OwnerDashBoardController;
-use App\Http\Controllers\SettingController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\Auth\LoginController;
 use App\Models\Setting;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 
@@ -23,27 +20,35 @@ use Inertia\Inertia;
 /*
  * These routes use the root namespace 'App\Http\Controllers\Web'.
  */
-Route::get('optimize-clear', function() {
-    Artisan::call('optimize:clear');
-    return 'Application cache cleared';
-});
-
-
- Route::get('login-with-firt-user',function(){
-    $user = \App\Models\User::first();
-    if($user){
-        auth()->login($user);
-        return redirect()->route('dashboard');
-    }else{
-        return redirect()->route('login');
-    }
-})->name('login.with.first.user');
 Route::namespace('Web')->group(function () {
 
     // All the folder based web routes
     include_route_files('web');
 
 });
+
+// Lets a signed-in user who hit a 403 sign out and log in as someone else.
+Route::post('/switch-account', function (Request $request) {
+    // Customers go back to the customer login; dispatchers, store owners and
+    // every other staff role go to the admin login.
+    $isCustomer = auth('web')->user()?->hasRole('user') ?? false;
+
+    auth('web')->logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    if ($isCustomer) {
+        return redirect(\App\Support\FoodDeliveryAuthRedirect::customerLoginPath());
+    }
+
+    $target = (string) $request->input('target', '/');
+    // Same-site relative paths only, to avoid an open redirect.
+    if ($target !== '/' && preg_match('#^/(?!/)[^\\\\\r\n]*$#', $target)) {
+        $request->session()->put('url.intended', url($target));
+    }
+
+    return redirect(\App\Support\FoodDeliveryAuthRedirect::adminLoginPath());
+})->name('switch-account');
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
 
@@ -80,19 +85,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
     
 
 
-    // Franchiser Referral Settings routes
-    Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
-        Route::group(['prefix' => 'franchiser-referral-settings', 'middleware' => 'permission:franchiser-referral-settings-view'], function () {
-            Route::get('/', [SettingController::class, 'FranchiserReferralSettings'])->name('settings.franchiserIndex');
-            Route::post('/update', [SettingController::class, 'updateFranchiserReferralSettings'])->name('settings.franchiserUpdate');
-            Route::post('/toggle', [SettingController::class, 'updateFranchiserReferralToggle'])->name('settings.franchiserToggle');
-        });
-        Route::group(['prefix' => 'franchiser-referral-tracking', 'middleware' => 'permission:franchiser-referral-tracking-view'], function () {
-            Route::get('/', [SettingController::class, 'franchiserReferralTracking'])->name('settings.franchiserTracking');
-        });
-        Route::get('/my-franchiser-referrals', [OwnerDashBoardController::class, 'myFranchiserReferrals'])->name('owner.myFranchiserReferrals');
-    });
-
     Route::get('/status', function() {
         return response()->json(['status' => 'Application is running']);
     });
@@ -101,29 +93,13 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         return response()->json(['status' => 'Healthy']);
     });
 
-    Route::get('/test-onboarding', function() {
-        try {
-            $onboarding = \App\Models\Admin\Onboarding::where('screen', 'user')->get();
-            return response()->json([
-                'php_version' => PHP_VERSION,
-                'status' => 'ok',
-                'count' => $onboarding->count(),
-                'data' => $onboarding,
-            ]);
-        } catch (\Throwable $e) {
-            return response()->json([
-                'php_version' => PHP_VERSION,
-                'status' => 'error',
-                'message' => $e->getMessage(),
-            ], 500);
-        }
-    });
-
     Route::fallback(function () {
-
         if (request()->is('api/*')) {
             return response()->json(['message' => 'Not Found'], 404);
         }
-    
+
         return Inertia::render('pages/404');
     });
+
+
+

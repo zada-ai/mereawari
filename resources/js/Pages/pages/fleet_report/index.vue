@@ -89,7 +89,6 @@ export default {
       }
       loading.value = true;
       try {
-        console.log("Form Data:", form.data());
         const response = await axios.post('/report/fleet-report-download', form.data(), {
           responseType: 'blob',
         });

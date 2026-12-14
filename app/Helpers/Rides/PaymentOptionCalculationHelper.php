@@ -23,6 +23,14 @@ trait PaymentOptionCalculationHelper
     //
     protected function handlePayment($request_detail)
     {
+        // Food delivery: customer payment is settled at food checkout;
+        // driver earnings are credited by FoodDriverEarningsService / COD ledger.
+        // Running taxi wallet/cash settlement here double-charges the customer
+        // and double-credits the driver.
+        if (($request_detail->transport_type ?? null) === 'food' || ! empty($request_detail->food_order_id)) {
+            return true;
+        }
+
         if ($request_detail->payment_opt==PaymentType::CARD) {
             if(!$request_detail->is_parcel)
             {

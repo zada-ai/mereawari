@@ -210,7 +210,6 @@ export default {
         };
 
         const handleSubmit = async () => {
-            console.log("data",form.data());
             try {
                 const response = await axios.post(`support-tickets/update/${ticket_id.value.id}`, {
                     'assign_to':form.assign_to

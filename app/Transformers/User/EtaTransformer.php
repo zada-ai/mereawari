@@ -309,7 +309,6 @@ class EtaTransformer extends Transformer
         $response['unit_in_words'] = $translated_unit_in_words;
         $response['airport_surge_fee'] = $ride->airport_surge_fee;
         $response['is_surge_applied'] = $ride->is_surge_applied;
-        $response['_audit_context'] = $ride->_audit_context ?? null;
         $response['bidding_low_percentage'] = get_settings('bidding_low_percentage');
         $response['bidding_high_percentage'] = get_settings('bidding_high_percentage');
       
@@ -351,7 +350,7 @@ class EtaTransformer extends Transformer
         // Validate if the promo is expired
         $current_date = Carbon::today()->toDateTimeString();
 
-         if(get_settings('franchise-addons') == 1 && false){
+         if(get_settings('franchise-addons') == 1){        
 
             if($app_for=='taxi' || $app_for=='delivery')
             {      

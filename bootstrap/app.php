@@ -59,19 +59,35 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \App\Http\Middleware\RouteNeedsPermission::class,
             'redirect_dynamic_login' => \App\Http\Middleware\RedirectDynamicLoginUrl::class,
             'agent_addons' => \App\Http\Middleware\AgentAddonChecking::class,
+            'food_admin' => \Modules\FoodDelivery\Http\Middleware\EnsureFoodAdminAccess::class,
+            'taxi_delivery_addon' => \App\Http\Middleware\TaxiDeliveryAddonChecking::class,
         ]);
     })
    ->withExceptions(function (Exceptions $exceptions) {
-    // Convert our CustomValidationException into a proper 422 JSON response for API requests.
-    // Without this, Laravel 11 renders it as a 500 with full debug trace.
-    $exceptions->render(function (\App\Base\Exceptions\CustomValidationException $e, $request) {
-        if ($request->expectsJson() || ($request->segments() && $request->segments()[0] === 'api')) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-                'status_code' => 422,
-                'errors' => $e->getMessages(),
-            ], 422);
+    // API clients must never receive Ignition/HTML exception pages.
+    $exceptions->shouldRenderJsonWhen(function ($request, \Throwable $e) {
+        if ($request->is('api/*') || $request->segment(1) === 'api') {
+            return true;
+        }
+
+        return $request->expectsJson();
+    });
+
+    $exceptions->render(function (\Throwable $e, $request) {
+        if ($request->is('api/*') || $request->segment(1) === 'api' || $request->expectsJson()) {
+            return app(\App\Exceptions\Handler::class)->render($request, $e);
+        }
+
+        // Signed-in user without access to a page: offer to sign in as someone else.
+        if (
+            $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface
+            && $e->getStatusCode() === 403
+            && $request->user()
+        ) {
+            return response()->view('errors.403-switch-account', [
+                'user' => $request->user(),
+                'target' => '/' . ltrim($request->path(), '/'),
+            ], 403);
         }
     });
 })->create();

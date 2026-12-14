@@ -72,15 +72,5 @@ class ServiceLocation extends Model
     public function serviceLocationTranslationWords(){
         return $this->hasMany(ServiceLocationTranslation::class, 'service_location_id', 'id');
     }
-
-    public function scopeForCountry($query, $countryId)
-    {
-        return $query->active()->companyKey()->where('country', $countryId);
-    }
-
-    public static function registrationFieldName(): string
-    {
-        return 'service_location_id';
-    }
-
+    
 }

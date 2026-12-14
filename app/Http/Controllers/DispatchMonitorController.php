@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Base\Constants\Auth\Role;
 use App\Helpers\Rides\FetchDriversFromFirebaseHelpers;
+use App\Models\Admin\Driver;
 use App\Models\Request\DriverRejectedRequest;
 use App\Models\Request\Request as RequestModel;
 use App\Models\Request\RequestMeta;
@@ -40,7 +41,7 @@ class DispatchMonitorController extends Controller
             'appId' => $settings['firebase_app_id'] ?? null,
         ];
 
-        // Do not seed system-wide rides — client must choose a user first.
+        // Customer-first: do not seed system-wide rides; admin must pick a user first.
         return Inertia::render('pages/dispatch_monitor/index', [
             'firebaseConfig' => $firebaseConfig,
             'acceptDuration' => (int) (get_settings('trip_accept_reject_duration_for_driver') ?: 30),
@@ -57,40 +58,40 @@ class DispatchMonitorController extends Controller
     }
 
     /**
-     * Lightweight user picker for dispatch monitor (name / mobile / email).
+     * Customer picker for dispatch monitor (name / mobile / email).
      */
-    public function searchUsers(Request $request)
+    public function users(Request $request)
     {
         $search = trim((string) $request->get('search', ''));
         if (strlen($search) < 2) {
-            return response()->json(['results' => []]);
+            return response()->json(['data' => []]);
         }
 
-        $users = User::query()
-            ->belongsTorole(Role::USER)
+        $users = User::belongsTorole(Role::USER)
             ->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('mobile', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%");
             })
+            ->whereNull('is_deleted_at')
             ->orderBy('name')
             ->limit(20)
-            ->get(['id', 'name', 'mobile', 'email']);
+            ->get(['id', 'name', 'mobile', 'email'])
+            ->map(fn (User $user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'mobile' => $user->getRawOriginal('mobile') ?? $user->mobile,
+                'email' => $user->getRawOriginal('email') ?? $user->email,
+                'label' => trim(($user->name ?: 'User').' · '.($user->getRawOriginal('mobile') ?? $user->mobile ?? '').' · '.($user->getRawOriginal('email') ?? $user->email ?? '')),
+            ])
+            ->values();
 
-        return response()->json([
-            'results' => $users->map(fn (User $u) => [
-                'id' => $u->id,
-                'name' => $u->name,
-                'mobile' => $u->mobile,
-                'email' => $u->email,
-                'label' => trim(($u->name ?? '').' '.($u->mobile ? "({$u->mobile})" : '').($u->email ? " · {$u->email}" : '')),
-            ])->values(),
-        ]);
+        return response()->json(['data' => $users]);
     }
 
     /**
      * Paginated list of rides currently searching for drivers.
-     * Requires user_id — empty until an admin picks a customer to debug.
+     * Requires user_id — without it returns an empty list (customer-first).
      */
     public function searching(Request $request)
     {
@@ -98,7 +99,7 @@ class DispatchMonitorController extends Controller
     }
 
     /**
-     * Build searching-rides list payload (shared by Inertia seed + JSON poll).
+     * Build searching-rides list payload (JSON poll). Requires user_id.
      */
     protected function searchingPayload(Request $request): array
     {
@@ -106,27 +107,27 @@ class DispatchMonitorController extends Controller
         $transportType = $request->get('transport_type', 'all');
         $search = trim((string) $request->get('search', ''));
         $userId = $request->get('user_id');
+
+        $empty = [
+            'data' => [],
+            'meta' => [
+                'current_page' => 1,
+                'last_page' => 1,
+                'per_page' => $perPage,
+                'total' => 0,
+            ],
+            'server_time' => now()->toDateTimeString(),
+        ];
+
+        // Guard: never return system-wide searching rides.
+        if (! $userId) {
+            return $empty;
+        }
+
         $locationIds = collect(get_user_location_ids(auth()->user()))
             ->filter()
             ->values()
             ->all();
-
-        $emptyMeta = [
-            'current_page' => 1,
-            'last_page' => 1,
-            'per_page' => $perPage,
-            'total' => 0,
-        ];
-
-        // Require a customer filter so we never load all system searching rides.
-        if (!$userId) {
-            return [
-                'data' => collect(),
-                'meta' => $emptyMeta,
-                'server_time' => now()->toDateTimeString(),
-                'requires_user' => true,
-            ];
-        }
 
         $query = RequestModel::query()
             ->with(['userDetail', 'requestPlace'])
@@ -145,6 +146,14 @@ class DispatchMonitorController extends Controller
                 $q->where('on_search', true)
                     ->orWhereHas('requestMeta', function ($meta) {
                         $meta->where('active', true);
+                    })
+                    // Food trips that are still unassigned (even if on_search was stuck false).
+                    ->orWhere(function ($food) {
+                        $food->where('transport_type', 'food')
+                            ->where(function ($inner) {
+                                $inner->where('on_search', true)
+                                    ->orWhere('created_at', '>=', now()->subHours(2));
+                            });
                     });
             })
             ->where(function ($q) {
@@ -165,10 +174,7 @@ class DispatchMonitorController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('request_number', 'like', "%{$search}%")
-                    ->orWhereHas('userDetail', function ($user) use ($search) {
-                        $user->where('name', 'like', "%{$search}%")
-                            ->orWhere('mobile', 'like', "%{$search}%");
-                    });
+                    ->orWhere('food_order_id', 'like', "%{$search}%");
             });
         }
 
@@ -193,6 +199,7 @@ class DispatchMonitorController extends Controller
                 'id' => $ride->id,
                 'request_number' => $ride->request_number,
                 'transport_type' => $ride->transport_type ?? 'taxi',
+                'food_order_id' => $ride->food_order_id,
                 'is_later' => (bool) $ride->is_later,
                 'on_search' => (bool) $ride->on_search,
                 'pick_address' => $ride->pick_address,
@@ -347,7 +354,11 @@ class DispatchMonitorController extends Controller
                 'search_age_seconds' => $request->created_at
                     ? Carbon::parse($request->created_at)->diffInSeconds(now())
                     : 0,
-                'driver_search_radius' => get_settings('driver_search_radius'),
+                'driver_search_radius' => get_settings(
+                    ($request->transport_type === 'food')
+                        ? 'food_driver_search_radius_km'
+                        : 'driver_search_radius'
+                ) ?: get_settings('driver_search_radius'),
                 'driver_id' => $request->driver_id,
                 'is_cancelled' => (bool) $request->is_cancelled,
                 'is_completed' => (bool) $request->is_completed,
@@ -382,7 +393,10 @@ class DispatchMonitorController extends Controller
      */
     private function buildDriverEligibility(RequestModel $request): array
     {
-        $radius = get_settings('driver_search_radius') ?: 30;
+        $isFood = ($request->transport_type === 'food');
+        $radius = get_settings(
+            $isFood ? 'food_driver_search_radius_km' : 'driver_search_radius'
+        ) ?: get_settings('driver_search_radius') ?: 30;
 
         $vehicleTypeId = optional(optional($request->zoneType)->vehicleType)->id
             ?? optional($request->zoneType)->type_id
@@ -397,11 +411,40 @@ class DispatchMonitorController extends Controller
             ->values()
             ->all();
 
+        $foodEligibleDriverIds = null;
+        $foodEligibleVehicleTypeIds = [];
+
+        if ($isFood && class_exists(\Modules\FoodDelivery\Services\FoodDriverEligibilityService::class)) {
+            $eligibility = app(\Modules\FoodDelivery\Services\FoodDriverEligibilityService::class);
+            $foodEligibleVehicleTypeIds = array_map('strval', $eligibility->eligibleVehicleTypeIds());
+
+            $foodEligibleDriverIds = Driver::query()
+                ->where('active', 1)
+                ->where('approve', 1)
+                ->where('accepts_food_delivery', true)
+                ->whereIn('transport_type', ['delivery', 'both'])
+                ->when($foodEligibleVehicleTypeIds !== [], function ($query) use ($foodEligibleVehicleTypeIds) {
+                    $query->where(function ($vehicleQuery) use ($foodEligibleVehicleTypeIds) {
+                        $vehicleQuery->whereIn('vehicle_type', $foodEligibleVehicleTypeIds)
+                            ->orWhereHas('driverVehicleTypeDetail', function ($dvt) use ($foodEligibleVehicleTypeIds) {
+                                $dvt->whereIn('vehicle_type', $foodEligibleVehicleTypeIds);
+                            });
+                    });
+                })
+                ->pluck('id')
+                ->map(fn ($id) => (string) $id)
+                ->values()
+                ->all();
+        }
+
         return [
+            'is_food' => $isFood,
             'vehicle_type_id' => $dispatchVehicleTypeId !== null ? (string) $dispatchVehicleTypeId : null,
             'vehicle_type_name' => $request->vehicle_type_name,
             'search_radius_km' => (float) $radius,
             'rejected_driver_ids' => $rejectedIds,
+            'food_eligible_driver_ids' => $foodEligibleDriverIds,
+            'food_eligible_vehicle_type_ids' => $foodEligibleVehicleTypeIds,
             'require_online' => true,
             'stale_after_minutes' => 7,
         ];

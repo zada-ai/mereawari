@@ -105,6 +105,10 @@ class DriverArrivedController extends BaseController
                 }
         dispatch_notify:
 
+        if (class_exists(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)) {
+            app(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)->notify($request_detail->fresh(['driverDetail', 'userDetail']), 'arrived');
+        }
+
         
         $this->database->getReference('bid-meta/'.$request->id)->remove();
         

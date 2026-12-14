@@ -38,6 +38,10 @@ class ValidateAndUpdateIncentivesJob implements ShouldQueue
      */
     public function handle(): void
     {
+        if (($this->request_detail->transport_type ?? null) === 'food') {
+            return;
+        }
+
         $driver = Driver::whereId($this->request_detail->driver_id)->first();
         
         $currentDate = Carbon::today();
@@ -53,6 +57,10 @@ class ValidateAndUpdateIncentivesJob implements ShouldQueue
                         })
                         ->where('driver_id', $driver->id)
                         ->where('is_completed', true)
+                        ->where(function ($q) {
+                            $q->whereNull('transport_type')
+                                ->orWhere('transport_type', '!=', 'food');
+                        })
                         ->count();
         
         if ($driver_completed_rides_today) {
@@ -87,6 +95,10 @@ class ValidateAndUpdateIncentivesJob implements ShouldQueue
             })
             ->whereDate('trip_start_time', '>=', $mostRecentSunday)
             ->whereDate('trip_start_time', '<=', $currentDate)
+            ->where(function ($q) {
+                $q->whereNull('transport_type')
+                    ->orWhere('transport_type', '!=', 'food');
+            })
             ->count();
         
         if ($driver_completed_rides_this_week) {

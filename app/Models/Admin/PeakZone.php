@@ -32,12 +32,12 @@ class PeakZone extends Model
         'zone_id','name','active','coordinates','lat','lng','start_time','end_time','distance_price_percentage'
     ];
 
-    // protected $spatialFields = [
-    //     'coordinates'
-    // ];
+    protected $spatialFields = [
+        'coordinates'
+    ];
 
     protected $casts = [
-        'coordinates' => MultiPolygon::class,
+        'spatialFields' => MultiPolygon::class,
     ];
 
     protected $searchable = [

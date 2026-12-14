@@ -91,7 +91,6 @@ export default {
                 params.page = page;
                 const response = await axios.get(`/withdrawal-request-drivers/list`, { params });
                 results.value = response.data.results;
-                console.log(results.value);
                 paginator.value = response.data.paginator;
                 updatePaginatorOptions(paginator.value.total);// Update paginator options dynamically
                 modalFilter.value = false;
@@ -119,7 +118,6 @@ export default {
             fetchDatas(); // Fetch new data
         }; 
         watch(selectedLocation, (value)=> {                
-            console.log("value",value);
             filter.service_location_id = value;
             fetchDatas();
         }); 

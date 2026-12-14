@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "grocery-store-notifications": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "grocery-store-orders": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "grocery-store-stats": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    }
+  }
+}

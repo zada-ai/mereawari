@@ -61,20 +61,31 @@
 @php
     $webBookingValueResolved = $web_booking_value ?? ($webBookingValue ?? 0);
     $requestIdResolved = $request_id ?? ($requestId ?? null);
+    $foodOrderIdResolved = $food_order_id ?? ($foodOrderId ?? null);
 @endphp
 
-@if((int) $webBookingValueResolved === 1)
+@if($foodOrderIdResolved)
+    <button class="btn" id="foodRedirectButton">View order</button>
+@elseif((int) $webBookingValueResolved === 1)
     <button class="btn" id="redirectButton">Back to Invoice</button>
 @endif
 </div>
 
 <script>
 var redirectButton = document.getElementById('redirectButton');
+var foodRedirectButton = document.getElementById('foodRedirectButton');
 var request_id = @json($requestIdResolved);
+var food_order_id = @json($foodOrderIdResolved);
 
 if (redirectButton && request_id) {
     redirectButton.addEventListener('click', function() {
         window.location.href = '{{ url("/") }}/history/view/' + request_id;
+    });
+}
+
+if (foodRedirectButton && food_order_id) {
+    foodRedirectButton.addEventListener('click', function() {
+        window.location.href = '{{ url("/") }}/food-delivery/orders/' + food_order_id;
     });
 }
 </script>
