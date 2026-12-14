@@ -491,46 +491,10 @@ export default {
                                                                         <li  style="height: 48px;" v-if="permissions.includes('notification-channel-view')">
                                                                             <Link href="/notification-channel"  class="list-unstyled  mt-3 ">{{$t("notification-channel")}}</Link>
                                                                         </li>
-                                                                        <li  style="height: 48px;" v-if="permissions.includes('social-auth-settings')">
-                                                                            <Link href="/social-auth-settings"  class="list-unstyled  mt-3 ">{{$t("social-auth-settings")}}</Link>
-                                                                        </li>
                                                                     </ul>                                                                    
                                                                 </div>
                                                             </li>
-                                                            <li ref="cmdSection"style="margin-top: 620px">
-                                                                <div class="first-list" >
-                                                                    <div class="list-wrap" v-if="permissions.includes('cms-landing-website')">
-                                                                        <BLink href="javascript:void(0);" class="menu-item ">
-                                                                            <span>{{ $t("cms-landing-website") }}</span>
-                                                                        </BLink>
-                                                                    </div>  
-                                                                    <ul class="second-list">
-                                                                        <li v-if="permissions.includes('header_footer')">
-                                                                            <Link href="/landing-header" class="list-unstyled ">{{$t("header-footer")}}</Link>
-                                                                        </li>
-                                                                        <li style="height: 50px;" v-if="permissions.includes('landing_home')">
-                                                                            <Link href="/landing-home"  class="list-unstyled mt-4 ">{{$t("home")}}</Link>
-                                                                        </li>
-                                                                        <li  style="height: 50px;" v-if="permissions.includes('landing_driver')">
-                                                                            <Link href="/landing-driver"  class="list-unstyled  mt-4 ">{{$t("driver")}}</Link>
-                                                                        </li>
-                                                                        <li  style="height: 55px;" v-if="permissions.includes('landing_contact')">
-                                                                            <Link href="/landing-contact"  class="list-unstyled  mt-4 ">{{$t("contact")}}</Link>
-                                                                        </li>
-                                                                        <li  style="height: 50px;" v-if="permissions.includes('landing_aboutus')">
-                                                                            <Link href="/landing-aboutus"  class="list-unstyled  mt-3 ">{{$t("aboutus")}}</Link>
-                                                                        </li>
-                                                                        <li  style="height: 48px;" v-if="permissions.includes('landing_user')">
-                                                                            <Link href="/landing-user"  class="list-unstyled  mt-3 ">{{$t("user")}}</Link>
-                                                                        </li>
-                                                                        <li  style="height: 48px;" v-if="permissions.includes('landing_quicklinks')">
-                                                                            <Link href="/landing-quicklink"  class="list-unstyled  mt-3 ">{{$t("quicklinks")}}</Link>
-                                                                        </li>
-                                                                       
-                                                                    </ul>                                                                    
-                                                                </div>
-                                                            </li>
-                                                            <li ref="cmssinglelandingSection" style="margin-top: 380px;">
+                                                            <li ref="cmssinglelandingSection" style="margin-top: 460px;">
                                                                 <div class="first-list" >
                                                                     <div class="list-wrap" v-if="permissions.includes('single_landing_page')">
                                                                         <BLink href="javascript:void(0);" class="menu-item ">
@@ -543,6 +507,21 @@ export default {
                                                                         </li>
                                                                           <li  style="height: 57px;" v-if="permissions.includes('single_header_footer')">
                                                                             <Link href="/single-landing-header-footer"  class="list-unstyled  mt-5 ">{{$t("single_landing_header_footer")}}</Link>
+                                                                        </li>
+                                                                          <li  style="height: 57px;" v-if="permissions.includes('single_landing_page')">
+                                                                            <Link href="/landing-sections"  class="list-unstyled  mt-5 ">{{$t("lcms_landing_sections")}}</Link>
+                                                                        </li>
+                                                                          <li  style="height: 57px;" v-if="permissions.includes('single_landing_page')">
+                                                                            <Link href="/landing-modules"  class="list-unstyled  mt-5 ">{{$t("lcms_landing_modules")}}</Link>
+                                                                        </li>
+                                                                          <li  style="height: 57px;" v-if="permissions.includes('single_landing_page')">
+                                                                            <Link href="/landing-legal-pages"  class="list-unstyled  mt-5 ">{{$t("lcms_legal_pages")}}</Link>
+                                                                        </li>
+                                                                          <li  style="height: 57px;" v-if="permissions.includes('single_landing_page')">
+                                                                            <Link href="/landing-applications"  class="list-unstyled  mt-5 ">{{$t("lcms_applications")}}</Link>
+                                                                        </li>
+                                                                          <li  style="height: 57px;" v-if="permissions.includes('single_landing_page')">
+                                                                            <Link href="/landing-newsletter"  class="list-unstyled  mt-5 ">{{$t("lcms_newsletter")}}</Link>
                                                                         </li>
                                                                     </ul>
                                                                 </div>

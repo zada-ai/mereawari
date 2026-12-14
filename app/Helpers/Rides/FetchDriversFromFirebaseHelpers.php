@@ -3,6 +3,7 @@
 namespace App\Helpers\Rides;
 
 use Kreait\Firebase\Contract\Database;
+use App\Support\Geo\Haversine;
 use Sk\Geohash\Geohash;
 use Carbon\Carbon;
 use App\Models\Request\RequestMeta;
@@ -23,14 +24,19 @@ trait FetchDriversFromFirebaseHelpers
 {
     use NoDriversFoundHelper;
 
-    protected function normalizeDriverGender($gender)
-    {
-        return Driver::normalizeGenderForMatching($gender);
-    }
 
+    /**
+     * Respond with drivers data.
+     * Status code = 200
+     *
+     * @param mixed|null $data
+     * @param string|null $message
+     * @return \Illuminate\Http\JsonResponse
+     */
+    //
     protected function fetchDriversFromFirebase($request_detail, $database)
     {
-        Log::channel('activity')->info('FetchDrivers', ['source' => 'FromFirebaseHelpers']);
+        Log::channel('activity')->info(['FetchDrivers' => 'FromFirebaseHelpers']);
         if ($request_detail->requestMeta()->exists()) {
 
             return null;
@@ -45,7 +51,48 @@ trait FetchDriversFromFirebaseHelpers
         $type_id = $request_detail->zoneType->type_id;
         $type_Capacity = $request_detail->zoneType->vehicleType->capacity;
 
+        // Food: search drivers across every vehicle type the admin marked eligible for
+        // food delivery in this zone, not just the single type_id the request happened
+        // to be assigned (resolveZoneTypeForStore() picks only the first eligible match).
+        $vehicle_type_ids = [$type_id];
+
+        if ($request_detail->transport_type === 'food'
+            && class_exists(\Modules\FoodDelivery\Services\FoodDriverEligibilityService::class)
+        ) {
+            $eligibleTypeIds = app(\Modules\FoodDelivery\Services\FoodDriverEligibilityService::class)->eligibleVehicleTypeIds();
+
+            if ($eligibleTypeIds !== []) {
+                $zoneVehicleTypeIds = \App\Models\Admin\ZoneType::query()
+                    ->where('zone_id', $request_detail->zoneType->zone_id)
+                    ->where('active', 1)
+                    ->whereIn('transport_type', ['delivery', 'both'])
+                    ->whereIn('type_id', $eligibleTypeIds)
+                    ->pluck('type_id')
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                if ($zoneVehicleTypeIds !== []) {
+                    $vehicle_type_ids = $zoneVehicleTypeIds;
+                }
+            }
+        }
+
         $driver_search_radius = get_settings('driver_search_radius') ?: 30;
+
+        if ($request_detail->transport_type === 'food') {
+            $foodRadius = get_settings('food_driver_search_radius_km');
+            if ($foodRadius !== null && $foodRadius !== '') {
+                $driver_search_radius = $foodRadius;
+            }
+        }
+
+        if ($request_detail->transport_type === 'grocery') {
+            $groceryRadius = get_settings('grocery_driver_search_radius_km');
+            if ($groceryRadius !== null && $groceryRadius !== '') {
+                $driver_search_radius = $groceryRadius;
+            }
+        }
 
         $radius = kilometer_to_miles($driver_search_radius);
 
@@ -67,30 +114,7 @@ trait FetchDriversFromFirebaseHelpers
 
         $conditional_timestamp = Carbon::now()->subMinutes(7)->timestamp;
 
-        $vehicle_type = $type_id;
-
-
-
         $fire_drivers = $database->getReference('drivers')->orderByChild('g')->startAt($lower_hash)->endAt($higher_hash)->getValue();
-
-        // Resolve and normalize preferred driver gender from the saved request
-        $requested_gender = $this->normalizeDriverGender($request_detail->preferred_driver_gender ?? null);
-
-        if ($requested_gender) {
-            Log::channel('activity')->info('[DriverMatch] Gender filter active', [
-                'request_id'       => $request_detail->id,
-                'preferred_gender' => $requested_gender,
-            ]);
-        }
-
-        Log::channel('activity')->info('[DriverMatch] Request context', [
-            'request_id'       => $request_detail->id,
-            'vehicle_type'     => $vehicle_type,
-            'shared_ride'      => $request_detail->shared_ride ?? false,
-            'requested_gender' => $requested_gender,
-            'firebase_drivers_in_geohash' => count($fire_drivers ?? []),
-            'search_radius_km' => $driver_search_radius,
-        ]);
 
         $firebase_drivers = [];
 
@@ -99,12 +123,7 @@ trait FetchDriversFromFirebaseHelpers
         foreach ($fire_drivers as $key => $fire_driver) {
             $i += 1;
 
-            $driver_id = $fire_driver['id'] ?? $key;
             $driver_updated_at = Carbon::createFromTimestamp($fire_driver['updated_at'] / 1000)->timestamp;
-            $is_stale = $conditional_timestamp >= $driver_updated_at;
-
-            // Fetch driver's gender from DB for logging
-            $db_driver_gender = Driver::where('id', $driver_id)->value('gender');
 
             $flag = true;
             $preferenceIds = [];
@@ -121,7 +140,7 @@ trait FetchDriversFromFirebaseHelpers
 
                 if (array_key_exists('preferences', $fire_driver)) {
 
-                    foreach ($preferenceIds as $pref) {
+                    foreach ($preferenceIds as $key => $pref) {
                         $flag = in_array($pref, $fire_driver['preferences']);
                         if (!$flag) {
                             break;
@@ -133,21 +152,7 @@ trait FetchDriversFromFirebaseHelpers
             }
 
             if ($request_detail->shared_ride) {
-                $vt_match = array_key_exists('vehicle_types', $fire_driver) && in_array($vehicle_type, $fire_driver['vehicle_types']);
-                $is_active = ($fire_driver['is_active'] ?? 0) == 1;
-
-                Log::channel('activity')->info('[DriverMatch] Shared ride candidate', [
-                    'driver_id'     => $driver_id,
-                    'driver_gender' => $db_driver_gender,
-                    'requested_gender' => $requested_gender,
-                    'gender_match'  => $requested_gender ? ($db_driver_gender === $requested_gender ? 'YES' : 'NO') : 'not_required',
-                    'flag_pref'     => $flag,
-                    'vt_match'      => $vt_match,
-                    'is_active'     => $is_active,
-                    'is_stale'      => $is_stale,
-                ]);
-
-                if ($flag && $vt_match && $is_active && $conditional_timestamp < $driver_updated_at) {
+                if ($flag && array_key_exists('vehicle_types', $fire_driver) && array_intersect($vehicle_type_ids, $fire_driver['vehicle_types']) && $fire_driver['is_active'] == 1 && $conditional_timestamp < $driver_updated_at) {
 
                     $shared_route_flag = true;
 
@@ -157,7 +162,7 @@ trait FetchDriversFromFirebaseHelpers
 
                     if ($current_ride_route_coordinates != null) {
 
-                        $driver = Driver::where('id', $driver_id)->first();
+                        $driver = Driver::where('id', $fire_driver['id'])->first();
 
                         $shared_rides = $driver->requestDetail()
                             ->where('is_cancelled', false)
@@ -170,7 +175,7 @@ trait FetchDriversFromFirebaseHelpers
                             $shared_route_flag = false;
                         }
 
-                        foreach ($shared_rides as $shared_ride) {
+                        foreach ($shared_rides as $key => $shared_ride) {
 
                             $shared_ride_route_coordinates = null;
 
@@ -178,6 +183,8 @@ trait FetchDriversFromFirebaseHelpers
 
                             if ($shared_ride_route_coordinates != null) {
 
+                                // $current_ride_points = collect($current_ride_route_coordinates->getPoints())->map(fn($p) => [$p->getLat(), $p->getLng()]);
+                                // $shared_ride_points = collect($shared_ride_route_coordinates->getPoints())->map(fn($p) => [$p->getLat(), $p->getLng()]);
                                 $current_ride_points = collect($current_ride_route_coordinates->toArray()['coordinates'])
                                     ->map(fn($p) => [$p[1], $p[0]]); // lat, lng
 
@@ -201,81 +208,41 @@ trait FetchDriversFromFirebaseHelpers
 
                     $distance = distance_between_two_coordinates($pick_lat, $pick_lng, $fire_driver['l'][0], $fire_driver['l'][1], 'K');
 
-                    $driver = Driver::where('id', $driver_id)->first();
+                    $driver = Driver::where('id', $fire_driver['id'])->first();
                     $shared_capacity_flag = ($type_Capacity - $driver->occupied_seats) >= $request_detail->seats_taken;
 
 
                     if ($shared_route_flag && $shared_capacity_flag && $distance <= $driver_search_radius) {
 
-                        $firebase_drivers[$driver_id]['distance'] = $distance;
+                        $firebase_drivers[$fire_driver['id']]['distance'] = $distance;
 
                     }
 
                 }
             }
             else {
-                $vt_single = array_key_exists('vehicle_type', $fire_driver) && $fire_driver['vehicle_type'] == $vehicle_type;
-                $vt_multi  = array_key_exists('vehicle_types', $fire_driver) && in_array($vehicle_type, $fire_driver['vehicle_types']);
-                $is_active    = ($fire_driver['is_active'] ?? 0) == 1;
-                $is_available = ($fire_driver['is_available'] ?? 0) == 1;
 
-                Log::channel('activity')->info('[DriverMatch] Regular ride candidate', [
-                    'driver_id'        => $driver_id,
-                    'driver_gender'    => $db_driver_gender,
-                    'requested_gender' => $requested_gender,
-                    'gender_match'     => $requested_gender ? ($db_driver_gender === $requested_gender ? 'YES' : 'NO') : 'not_required',
-                    'flag_pref'        => $flag,
-                    'vt_single_match'  => $vt_single,
-                    'vt_multi_match'   => $vt_multi,
-                    'is_active'        => $is_active,
-                    'is_available'     => $is_available,
-                    'is_stale'         => $is_stale,
-                    'firebase_vt'      => $fire_driver['vehicle_type'] ?? null,
-                    'firebase_vts'     => $fire_driver['vehicle_types'] ?? null,
-                    'firebase_gender'  => $fire_driver['gender'] ?? 'not_in_firebase',
-                ]);
+                if ($flag && array_key_exists('vehicle_type', $fire_driver) && in_array($fire_driver['vehicle_type'], $vehicle_type_ids) && $fire_driver['is_active'] == 1 && $fire_driver['is_available'] == 1 && $conditional_timestamp < $driver_updated_at) {
 
-                if ($flag && $vt_single && $is_active && $is_available && $conditional_timestamp < $driver_updated_at) {
-
-                    if ($requested_gender) {
-                        $driver_gender = $this->normalizeDriverGender(Driver::where('id', $driver_id)->value('gender'));
-                        if ($driver_gender !== null && $driver_gender !== $requested_gender) {
-                            Log::channel('activity')->info('[DriverMatch] Skipping driver — gender mismatch', [
-                                'request_id'       => $request_detail->id,
-                                'driver_id'        => $driver_id,
-                                'driver_gender'    => $driver_gender,
-                                'preferred_gender' => $requested_gender,
-                            ]);
-                            continue;
-                        }
-                    }
 
                     $distance = distance_between_two_coordinates($pick_lat, $pick_lng, $fire_driver['l'][0], $fire_driver['l'][1], 'K');
 
                     if ($distance <= $driver_search_radius) {
-                        $firebase_drivers[$driver_id]['distance'] = $distance;
+
+                        $firebase_drivers[$fire_driver['id']]['distance'] = $distance;
+
                     }
 
                 }
-                elseif ($flag && $vt_multi && $is_active && $is_available && $conditional_timestamp < $driver_updated_at) {
+                elseif ($flag && array_key_exists('vehicle_types', $fire_driver) && array_intersect($vehicle_type_ids, $fire_driver['vehicle_types']) && $fire_driver['is_active'] == 1 && $fire_driver['is_available'] == 1 && $conditional_timestamp < $driver_updated_at) {
 
-                    if ($requested_gender) {
-                        $driver_gender = $this->normalizeDriverGender(Driver::where('id', $driver_id)->value('gender'));
-                        if ($driver_gender !== null && $driver_gender !== $requested_gender) {
-                            Log::channel('activity')->info('[DriverMatch] Skipping driver — gender mismatch', [
-                                'request_id'       => $request_detail->id,
-                                'driver_id'        => $driver_id,
-                                'driver_gender'    => $driver_gender,
-                                'preferred_gender' => $requested_gender,
-                            ]);
-                            continue;
-                        }
-                    }
 
                     $distance = distance_between_two_coordinates($pick_lat, $pick_lng, $fire_driver['l'][0], $fire_driver['l'][1], 'K');
 
                     if ($distance <= $driver_search_radius) {
-                        $firebase_drivers[$driver_id]['distance'] = $distance;
+
+                        $firebase_drivers[$fire_driver['id']]['distance'] = $distance;
+
                     }
 
                 }
@@ -283,16 +250,6 @@ trait FetchDriversFromFirebaseHelpers
             }
 
         }
-
-        Log::channel('activity')->info('[DriverMatch] After geohash filter', [
-            'request_id'            => $request_detail->id,
-            'requested_gender'      => $requested_gender ?? 'none',
-            'drivers_passed_filter' => count($firebase_drivers),
-            'driver_ids'            => array_keys($firebase_drivers),
-            'note'                  => count($firebase_drivers) === 0
-                ? 'No drivers passed — check: is_stale (offline >7min), vt_match, is_active, is_available, gender_match'
-                : 'Drivers ready to receive request',
-        ]);
 
         asort($firebase_drivers);
 
@@ -363,7 +320,45 @@ trait FetchDriversFromFirebaseHelpers
             $rejected_driver_ids = DriverRejectedRequest::where('request_id', $request_detail->id)->pluck('driver_id')->toArray();
 
             $nearest_driver_ids = array_diff($nearest_driver_ids, $removable_driver_ids);
-            $nearest_driver_ids = array_diff($nearest_driver_ids, $rejected_driver_ids);
+
+            // Food: exclude reject + order-level skips together. If that empties an otherwise
+            // non-empty radius pool, clear skips/rejects and allow the same driver(s) again.
+            if (
+                $request_detail->transport_type === 'food'
+                && $request_detail->food_order_id
+                && class_exists(\Modules\FoodDelivery\Services\FoodDriverSkipService::class)
+            ) {
+                /** @var \Modules\FoodDelivery\Services\FoodDriverSkipService $skipService */
+                $skipService = app(\Modules\FoodDelivery\Services\FoodDriverSkipService::class);
+                $foodOrder = $skipService->orderForRequest($request_detail);
+                $skippedIds = $foodOrder ? $skipService->skippedIds($foodOrder) : [];
+                $foodExcludeIds = array_values(array_unique(array_map(
+                    'intval',
+                    array_merge($rejected_driver_ids, $skippedIds)
+                )));
+                $beforeFoodExclude = $nearest_driver_ids;
+                if ($foodExcludeIds !== []) {
+                    $nearest_driver_ids = array_values(array_diff($nearest_driver_ids, $foodExcludeIds));
+                    if (
+                        count($nearest_driver_ids) === 0
+                        && count($beforeFoodExclude) > 0
+                        && $foodOrder
+                    ) {
+                        $skipService->clearAndAllowDriversAgain(
+                            $foodOrder,
+                            $request_detail,
+                            $foodExcludeIds
+                        );
+                        $nearest_driver_ids = array_values($beforeFoodExclude);
+                        // Progress the trip search clock so rapid alone-reject loops
+                        // still exhaust into no-driver / food redispatch caps.
+                        $request_detail->attempt_for_schedule += 1;
+                        $request_detail->save();
+                    }
+                }
+            } else {
+                $nearest_driver_ids = array_diff($nearest_driver_ids, $rejected_driver_ids);
+            }
 
             if (count($nearest_driver_ids) == 0) {
 
@@ -394,27 +389,125 @@ trait FetchDriversFromFirebaseHelpers
 
             $driver_search_radius = get_settings('driver_search_radius') ?: 30;
 
-            $haversine = "(6371 * acos(cos(radians($pick_lat)) * cos(radians(pick_lat)) * cos(radians(pick_lng) - radians($pick_lng)) + sin(radians($pick_lat)) * sin(radians(pick_lat))))";
+        if ($request_detail->transport_type === 'food') {
+            $foodRadius = get_settings('food_driver_search_radius_km');
+            if ($foodRadius !== null && $foodRadius !== '') {
+                $driver_search_radius = $foodRadius;
+            }
+        }
+
+        if ($request_detail->transport_type === 'grocery') {
+            $groceryRadius = get_settings('grocery_driver_search_radius_km');
+            if ($groceryRadius !== null && $groceryRadius !== '') {
+                $driver_search_radius = $groceryRadius;
+            }
+        }
+
+            // Bound parameters only (see App\Support\Geo\Haversine).
+            $haversine = Haversine::sql('pick_lat', 'pick_lng');
+            $haversine_bindings = Haversine::bindings($pick_lat, $pick_lng);
             // Drivers already at the concurrent pending-offer cap (or any pending meta when multi-offer is off).
-            $meta_drivers = $this->driversAtPendingOfferCap($haversine, $driver_search_radius);
+            $meta_drivers = $this->driversAtPendingOfferCap($haversine, $haversine_bindings, $driver_search_radius);
 
 
             $nearest_drivers = Driver::where('active', 1)
                 ->where('approve', 1)
+                ->when($request_detail->transport_type === 'food', function ($query) use ($request_detail) {
+                    $query->where('accepts_food_delivery', true)
+                        ->where(function ($inner) {
+                            $inner->where('transport_type', 'delivery')
+                                ->orWhere('transport_type', 'both')
+                                ->orWhere('transport_type', 'food');
+                        });
+
+                    // Subscription mode: only subscribed drivers get food offers.
+                    if (get_settings('driver_register_module') === 'subscription') {
+                        $query->where('is_subscribed', true);
+                    }
+
+                    if (class_exists(\Modules\FoodDelivery\Services\FoodDriverEligibilityService::class)) {
+                        $eligibleIds = app(\Modules\FoodDelivery\Services\FoodDriverEligibilityService::class)->eligibleVehicleTypeIds();
+                        if ($eligibleIds !== []) {
+                            $query->where(function ($vehicleQuery) use ($eligibleIds) {
+                                $vehicleQuery->whereIn('vehicle_type', $eligibleIds)
+                                    ->orWhereHas('driverVehicleTypeDetail', function ($dvt) use ($eligibleIds) {
+                                        $dvt->whereIn('vehicle_type', $eligibleIds);
+                                    });
+                            });
+                        }
+                    }
+
+                    // COD food: exclude drivers blocked by outstanding cash remittance.
+                    $paymentOpt = (int) ($request_detail->payment_opt ?? 0);
+                    if (
+                        $paymentOpt === (int) \App\Base\Constants\Taxi\PaymentType::CASH
+                        && class_exists(\App\Models\Driver\Cod\DriverCodBalance::class)
+                        && class_exists(\Modules\FoodDelivery\Services\DriverCodLedgerService::class)
+                    ) {
+                        $ledger = app(\Modules\FoodDelivery\Services\DriverCodLedgerService::class);
+                        if ($ledger->isEnabled() && $ledger->shouldBlockOnLimit()) {
+                            $limit = $ledger->outstandingLimit();
+                            $blockedIds = \App\Models\Driver\Cod\DriverCodBalance::query()
+                                ->where(function ($cod) use ($limit) {
+                                    $cod->whereNotNull('cod_blocked_at');
+                                    if ($limit > 0) {
+                                        $cod->orWhere('outstanding_amount', '>=', $limit);
+                                    }
+                                })
+                                ->pluck('driver_id')
+                                ->all();
+                            if ($blockedIds !== []) {
+                                $query->whereNotIn('id', $blockedIds);
+                            }
+                        }
+                    }
+                })
+                ->when($request_detail->transport_type === 'grocery', function ($query) use ($request_detail) {
+                    $query->where('accepts_grocery_delivery', true)
+                        ->where(function ($inner) {
+                            $inner->where('transport_type', 'delivery')
+                                ->orWhere('transport_type', 'both')
+                                ->orWhere('transport_type', 'food');
+                        });
+
+                    // Subscription mode: only subscribed drivers get grocery offers.
+                    if (get_settings('driver_register_module') === 'subscription') {
+                        $query->where('is_subscribed', true);
+                    }
+
+                    // COD grocery: exclude drivers blocked by outstanding cash remittance.
+                    // Shares the same DriverCodBalance ledger food uses (one COD balance per driver, platform-wide).
+                    $paymentOpt = (int) ($request_detail->payment_opt ?? 0);
+                    if (
+                        $paymentOpt === (int) \App\Base\Constants\Taxi\PaymentType::CASH
+                        && class_exists(\App\Models\Driver\Cod\DriverCodBalance::class)
+                        && class_exists(\Modules\Grocery\Services\GroceryCodLedgerService::class)
+                    ) {
+                        $ledger = app(\Modules\Grocery\Services\GroceryCodLedgerService::class);
+                        if ($ledger->isEnabled() && $ledger->shouldBlockOnLimit()) {
+                            $limit = $ledger->outstandingLimit();
+                            $blockedIds = \App\Models\Driver\Cod\DriverCodBalance::query()
+                                ->where(function ($cod) use ($limit) {
+                                    $cod->whereNotNull('cod_blocked_at');
+                                    if ($limit > 0) {
+                                        $cod->orWhere('outstanding_amount', '>=', $limit);
+                                    }
+                                })
+                                ->pluck('driver_id')
+                                ->all();
+                            if ($blockedIds !== []) {
+                                $query->whereNotIn('id', $blockedIds);
+                            }
+                        }
+                    }
+                })
                 ->whereIn('id', $nearest_driver_ids)
                 ->whereNotIn('id', $meta_drivers)
                 ->orderByRaw("FIELD(id, " . implode(',', $nearest_driver_ids) . ")")
                 ->limit(10)
                 ->get();
 
-            Log::channel('activity')->info('[DriverMatch] After DB filter', [
-                'request_id'             => $request_detail->id,
-                'requested_gender'       => $requested_gender,
-                'nearest_driver_ids'     => $nearest_driver_ids,
-                'busy_meta_driver_ids'   => $meta_drivers,
-                'drivers_after_db_filter' => $nearest_drivers->count(),
-                'drivers_with_gender'    => $nearest_drivers->map(fn($d) => ['id' => $d->id, 'gender' => $d->gender])->toArray(),
-            ]);
+
 
             if ($nearest_drivers->count() == 0) {
 
@@ -468,15 +561,10 @@ trait FetchDriversFromFirebaseHelpers
 
                 $notifable_driver = $driver->user;
 
-                Log::channel('activity')->info('[DriverMatch] Sending request notification to driver', [
-                    'request_id'       => $request_detail->id,
-                    'driver_id'        => $driver->id,
-                    'driver_gender'    => $driver->gender,
-                    'requested_gender' => $requested_gender,
-                    'gender_match'     => $requested_gender ? ($driver->gender === $requested_gender ? 'YES' : 'MISMATCH - request sent anyway') : 'not_required',
-                    'driver_name'      => $notifable_driver->name ?? null,
-                    'fcm_token_exists' => !empty($notifable_driver->fcm_token),
-                ]);
+
+                // Log::info("notifable_driver Assigned Driver");
+
+                // Log::info($notifable_driver);
 
 
                 // $title = custom_trans('new_request_title',[],$notifable_driver->lang);
@@ -568,15 +656,15 @@ trait FetchDriversFromFirebaseHelpers
      * Drivers who must not receive another pending offer (at/over cap).
      * When multi-offer is off, any driver with a nearby pending meta is excluded (legacy).
      */
-    protected function driversAtPendingOfferCap(string $haversine, $driver_search_radius): array
+    protected function driversAtPendingOfferCap(string $haversine, array $haversine_bindings, $driver_search_radius): array
     {
         $multiOfferEnabled = (string) get_settings('enable_multi_offer_inbox') === '1';
         $cap = max(1, min(10, (int) (get_settings('max_concurrent_pending_offers_per_driver') ?: 3)));
 
         if (! $multiOfferEnabled || $cap <= 1) {
-            return RequestMeta::whereHas('request.requestPlace', function ($query) use ($haversine, $driver_search_radius) {
-                $query->select('request_places.*')->selectRaw("{$haversine} AS distance")
-                    ->whereRaw("{$haversine} < ?", [$driver_search_radius]);
+            return RequestMeta::whereHas('request.requestPlace', function ($query) use ($haversine, $haversine_bindings, $driver_search_radius) {
+                $query->select('request_places.*')->selectRaw("{$haversine} AS distance", $haversine_bindings)
+                    ->whereRaw("{$haversine} < ?", array_merge($haversine_bindings, [$driver_search_radius]));
             })->pluck('driver_id')->toArray();
         }
 

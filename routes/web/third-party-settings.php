@@ -33,6 +33,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
     Route::group(['prefix' => 'firebase'], function () {
         Route::middleware(['permission:firebase-settings-view'])->get('/', [FirebaseController::class, 'index'])->name('firebase.index');
         Route::get('/get', [FirebaseController::class, 'get'])->name('firebase.get');
+        // Realtime Database session for the signed-in panel user (claims decide what the rules allow)
+        Route::get('/token', [\App\Http\Controllers\FirebaseTokenController::class, '__invoke'])->middleware('throttle:30,1')->name('firebase.token');
         Route::post('/update', [FirebaseController::class, 'update']);
     });
     // mail configuration

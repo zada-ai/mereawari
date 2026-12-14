@@ -113,7 +113,6 @@ export default {
       alertMessage.value = "";
     };
     const dispathcerAddons = ref(props.dispathcer_addons[0]);
-    console.log("dispathcerAddons",dispathcerAddons.value);
 
 const showModal = ref(false); // Modal state
 const modalText = ref(''); // Text for the modal

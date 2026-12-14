@@ -65,7 +65,6 @@
   }
   
   function loadAnalytics() {
-    console.log('Analytics loaded')
   }
   </script>
   

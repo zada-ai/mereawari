@@ -11,7 +11,7 @@ import { useSharedState } from '@/composables/useSharedState';
 import axios from 'axios';
 import { processDriversSnapshot, formatAgeLabel, GODS_EYE_LIST_CAP } from '@/composables/useGodsEyeDrivers';
 
-const RADIUS_OPTIONS = [1, 2, 5, 10, 15, 25, 50, 100, 250, 500, 1000];
+const RADIUS_OPTIONS = [1, 2, 5, 10, 15, 25, 50];
 const STALE_AFTER_SECONDS = 7 * 60;
 
 export default {
@@ -44,14 +44,8 @@ export default {
         const placeQuery = ref('');
         const placeSuggestions = ref([]);
         const selectedPlaceLabel = ref('');
-        const searchCenter = ref(
-            props.default_location
-                && Number.isFinite(Number(props.default_location.lat))
-                && Number.isFinite(Number(props.default_location.lng))
-                    ? { lat: Number(props.default_location.lat), lng: Number(props.default_location.lng) }
-                    : null
-        );
-        const radiusKm = ref(1000);
+        const searchCenter = ref(null);
+        const radiusKm = ref(5);
         let placeDebounceTimer = null;
 
         const serviceLocations = ref(
@@ -334,7 +328,7 @@ export default {
             searchInput.value = '';
             searchQuery.value = '';
             focusLocation.value = null;
-            radiusKm.value = 1000;
+            radiusKm.value = 5;
             clearPlace();
             if (selectedLocation.value && selectedLocation.value !== 'all') {
                 setServiceLocation('all');

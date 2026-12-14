@@ -19,7 +19,6 @@ use App\Console\Commands\AutoApproveDemoDriverDocuments;
 use App\Console\Commands\AutoApproveDemoOwnerDocuments;
 use App\Console\Commands\AutoApproveDemoUserDocuments;
 use App\Console\Commands\CleanupLegacyModules;
-use App\Console\Commands\SendBannerUploadReminders;
 
 
 class Kernel extends ConsoleKernel
@@ -39,13 +38,14 @@ class Kernel extends ConsoleKernel
         ClearRequestTable::class,
         ExpireSubscription::class,
         ClearOtp::class,
+        \App\Console\Commands\BackfillRealtimeParticipants::class,
         CancelRequests::class,
         DeactivateExpiredPromotions::class,
         AutoApproveDemoDriverDocuments::class,
         AutoApproveDemoOwnerDocuments::class,
         AutoApproveDemoUserDocuments::class,
+        \App\Console\Commands\PruneBulkImports::class,
         CleanupLegacyModules::class,
-        SendBannerUploadReminders::class,
 
     ];
 
@@ -87,10 +87,19 @@ class Kernel extends ConsoleKernel
             ->everyFiveMinutes()
             ->withoutOverlapping();
 
-        // Banner upload reminder scheduling
-        $schedule->command('banner:send-reminders')->dailyAt('09:00');
-        $schedule->command('banner:send-reminders')->dailyAt('13:00');
-        $schedule->command('banner:send-reminders')->dailyAt('18:00');
+        $schedule->command('bulk-import:prune')->dailyAt('03:30');
+
+        $schedule->command('food-delivery:process-store-payouts')
+            ->dailyAt('02:00')
+            ->withoutOverlapping();
+
+        $schedule->command('food-delivery:remind-cod-settlements')
+            ->hourly()
+            ->withoutOverlapping();
+
+        $schedule->command('food-delivery:cancel-exhausted-no-driver')
+            ->everyMinute()
+            ->withoutOverlapping();
     }
 
     /**

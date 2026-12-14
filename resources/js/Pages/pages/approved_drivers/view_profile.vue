@@ -624,7 +624,6 @@ export default {
                 const response = await axios.get(`/download-driver-report/${id}`,  {
                 responseType: 'blob', // Expecting a file blob response
                 });
-                console.log("response",response);
                 
                 // Create a URL for the file blob
                 const url = window.URL.createObjectURL(new Blob([response.data]));

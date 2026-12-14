@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Setting;
 use App\Events\Event;
 use App\Models\MailOtp;
+use App\Services\Auth\OtpVerificationService;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Events\Auth\UserLogin;
@@ -267,12 +268,14 @@ class LoginController extends ApiController
         // if ($needsToken && !$request->has(['client_id', 'client_secret'])) {
         //     return $this->respondBadRequest('Missing password grant client credentials');
         // }
-        if ($request->has('social_id')) {
-            return $this->setLoginIdentifier('social_id')
-                ->loginUserWithSocialUniqueId($request, $role, $needsToken, $conditions);
+        // Passwordless identifiers (raw social ids) are never accepted: knowing someone's
+        // social id/mobile is not a credential. Social sign-in goes through the provider-token
+        // verified endpoint (user/social/{provider}) only.
+        if ($request->has('social_id') || $request->has('social_unique_id')) {
+            return $this->respondBadRequest('Unsupported login method');
         }
 
-        if ($request->has('uuid')) {
+        if ($request->has('uuid') && $this->roleAllowedOTPLogin($role)) {
 
             return $this->setLoginIdentifier('uuid')
                 ->loginUserWithUuid($request, $role, $needsToken, $conditions);
@@ -287,7 +290,7 @@ class LoginController extends ApiController
                 ->loginUserWithPassword($request, $role, $needsToken, $conditions);
         }
 
-        if ($request->has(['mobile'])) {
+        if ($request->has(['mobile']) && $this->roleAllowedOTPLogin($role)) {
             return $this->setLoginIdentifier('mobile')
                 ->loginUserWithMobile($request, $role, $needsToken, $conditions);
         }
@@ -300,12 +303,6 @@ class LoginController extends ApiController
                 ->loginUserWithPassword($request, $role, $needsToken, $conditions);
         }
 
-        if ($request->has('social_unique_id')) {
-            return $this->setLoginIdentifier('social_unique_id')
-                ->loginUserWithSocialUniqueId($request, $role, $needsToken, $conditions);
-        }
-
-        
 
         if ($request->has(['username', 'password']) && $this->roleAllowedUsernameLogin($role)) {
             return $this->setLoginIdentifier('username')
@@ -336,22 +333,17 @@ class LoginController extends ApiController
 
 
         $request->validate([
-        'otp' => 'sometimes|required|exists:mail_otp_verifications,otp',
+            'otp' => 'required|string',
+            'email' => 'required|email',
         ]);
 
         $email = $request->input('email');
-        $otp = $request->input('otp');
+        $otp = (string) $request->input('otp');
         $user = null;
         $identifier = $this->getLoginIdentifier();
 
-
-
-        $verify_otp = MailOtp::where('email' ,$email)->where('otp', $otp)->exists();
-            // dd($verify_otp);
-
-
-        if ($verify_otp == false) 
-        {
+        // Expiring, attempt-limited, single-use server-side check.
+        if (!app(OtpVerificationService::class)->confirmEmail($email, $otp)) {
             $this->throwCustomValidationException(['message' => "The otp provided has Invaild" ]);
         }
        
@@ -365,7 +357,11 @@ class LoginController extends ApiController
             $this->throwInvalidCredentialsException($identifier);
         }
 
-        MailOtp::where('email' ,$email)->where('otp', $otp)->update(['verified' => true]);
+        if (!$user->isActive() || !$this->validateChecks($user, $conditions, $identifier)) {
+            $this->throwAccountDisabledException($identifier);
+        }
+
+        app(OtpVerificationService::class)->consumeVerifiedEmail($email);
 
         return $this->authenticateAndRespond($user, $request, $needsToken);
 
@@ -387,12 +383,19 @@ class LoginController extends ApiController
 
         $emailOrUsername = $request->input($identifier);
 
+        // A mobile number alone is not a credential. The caller must have proven ownership of it
+        // (SMS OTP confirmed via /validate-otp, or a Firebase ID token) and the proof is burned here.
+        $otpService = app(OtpVerificationService::class);
+        if (!$otpService->verifyMobileForRequest($request, (string) $emailOrUsername, false)) {
+            $this->throwCustomValidationException('Mobile number is not verified.', 'otp');
+        }
+
         if (method_exists($this, $method = 'resolveUserFrom' . Str::studly($identifier))) {
             $user = $this->{$method}($emailOrUsername, $role);
         }
 
         if (!$user) {
-
+            
             $this->throwAccountMobileNotFoundException();
         }
 
@@ -400,8 +403,8 @@ class LoginController extends ApiController
             $this->throwAccountDisabledException($identifier);
         }
 
-        if (!\App\Models\MobileOtp::hasRecentlyVerifiedFor((string) $request->input('mobile'))) {
-            $this->throwCustomValidationException('OTP verification required before login.', 'otp');
+        if (!$request->filled('firebase_id_token')) {
+            $otpService->consumeVerifiedMobile((string) $emailOrUsername);
         }
 
         return $this->authenticateAndRespond($user, $request, $needsToken);
@@ -425,6 +428,14 @@ class LoginController extends ApiController
 
         $emailOrUsername = $request->input($identifier);
 
+        // The uuid is only an identifier handed out when an OTP was issued; it grants nothing
+        // unless the OTP behind it has been confirmed server-side.
+        $otpService = app(OtpVerificationService::class);
+        $verifiedMobile = $otpService->mobileForVerifiedUuid((string) $emailOrUsername);
+        if (!$verifiedMobile) {
+            $this->throwInvalidCredentialsException($identifier);
+        }
+
         if (method_exists($this, $method = 'resolveUserFrom' . Str::studly($identifier))) {
             $user = $this->{$method}($emailOrUsername, $role);
         }
@@ -436,6 +447,8 @@ class LoginController extends ApiController
         if (!$user->isActive() || !$this->validateChecks($user, $conditions, $identifier)) {
             $this->throwAccountDisabledException($identifier);
         }
+
+        $otpService->consumeVerifiedMobile($verifiedMobile);
 
         return $this->authenticateAndRespond($user, $request, $needsToken);
     }
@@ -466,8 +479,6 @@ class LoginController extends ApiController
         if (method_exists($this, $method = 'resolveUserFrom' . Str::studly($identifier))) {
             $user = $this->{$method}($emailOrUsername, $role);
 
-            // Log::info("user-info-from-email-and-role");
-            Log::info($user);
 
         } 
         // if (!$user || !hash_check($password, $user->password)) {
@@ -537,21 +548,24 @@ class LoginController extends ApiController
         $mobile = $request->input('mobile');
         $otp = $request->input('otp');
 
+        $otpService = app(OtpVerificationService::class);
+
+        // Expiring, attempt-limited comparison (OTP is checked before revealing whether the account exists).
+        if (!$otpService->confirmMobile((string) $mobile, (string) $otp)) {
+            $this->throwCustomValidationException('The otp provided is invalid.', 'otp');
+        }
+
         $user = $this->resolveUserFromMobile($mobile, $role);
 
         if (!$user) {
             $this->throwCustomValidationException("User with that mobile number doesn't exist.", 'otp');
         }
 
-        if (!$this->otpHandler->setMobile($mobile)->validate($otp)) {
-            $this->throwCustomValidationException('The otp provided is invalid.', 'otp');
-        }
-
         if (!$user->isActive() || !$this->validateChecks($user, $conditions, 'otp')) {
             $this->throwAccountDisabledException('otp');
         }
 
-        $this->otpHandler->delete();
+        $otpService->consumeVerifiedMobile((string) $mobile);
 
         return $this->authenticateAndRespond($user, $request, $needsToken);
     }
@@ -626,31 +640,9 @@ class LoginController extends ApiController
      */
     protected function resolveUserFromMobile($mobile, $role)
     {
-        $user = $this->user->belongsToRole($role)->where('mobile', $mobile)->first();
-        if ($user) {
-            return $user;
-        }
-
-        // Normalize: strip non-digits then try alternative formats
-        $digits = preg_replace('/\D/', '', $mobile);
-
-        // Strip leading 0 (local dialing format, e.g. "03001234567" → "3001234567")
-        if (strlen($digits) > 0 && $digits[0] === '0') {
-            $user = $this->user->belongsToRole($role)->where('mobile', substr($digits, 1))->first();
-            if ($user) {
-                return $user;
-            }
-        }
-
-        // Strip country code prefix by taking last 10 digits (e.g. "923001234567" → "3001234567")
-        if (strlen($digits) > 10) {
-            $user = $this->user->belongsToRole($role)->where('mobile', substr($digits, -10))->first();
-            if ($user) {
-                return $user;
-            }
-        }
-
-        return null;
+        return $this->user->belongsToRole($role)
+            ->where('mobile', $mobile)
+            ->first();
     }
 
     /**
@@ -726,7 +718,7 @@ class LoginController extends ApiController
             if ($request->has('password')) {
 
                
-                $token =  $user->createToken('Dilip-iphone')->plainTextToken;
+                $token =  $user->createToken('mobile-app')->plainTextToken;
 
                 return response()->json(['success'=>true,'message'=>'success','access_token'=>$token]);
 
@@ -734,7 +726,7 @@ class LoginController extends ApiController
             } else {
 
                
-                $token =  $user->createToken('Dilip-iphone')->plainTextToken;
+                $token =  $user->createToken('mobile-app')->plainTextToken;
                 
                 return response()->json(['success'=>true,'message'=>'success','access_token'=>$token]);
 
@@ -868,7 +860,7 @@ class LoginController extends ApiController
         $host_name = request()->getHost();
 
         $conditional_host = explode('.',$host_name);
-        if($conditional_host[0] =='restart-dispatch'){
+        if($conditional_host[0] =='rebytes-dispatch'){
             return Inertia::render('Auth/DispatchLogin');
         }
 

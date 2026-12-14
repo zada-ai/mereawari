@@ -77,6 +77,8 @@ class RazorPayController extends PaymentGatewayController
             'payment_capture' => 1 // auto capture
         ]);
 
+        $payment->forceFill(['gateway' => 'razorpay', 'gateway_order_id' => $order['id']])->save();
+
         // Ensure that the order ID is passed correctly to the view
         return view('Razorpay.razorpay', ['order' => $order, 'key' => $keyId, 'payment' => $payment,  'user' => $user,]);
     }
@@ -100,24 +102,18 @@ class RazorPayController extends PaymentGatewayController
             return $this->respondSuccess($requestBody,'Could not find Payment');
         }elseif($payment->status == "S"){
 
-            $request_id = $payment->request_id;
-            $request_detail = RequestModel::where('id', $request_id)->first();
-            $web_booking_value = $request_detail->web_booking ?? 0;
-
-            return view('success',['success'],compact('web_booking_value','request_id'));
+            return $this->paymentSuccessResponse($payment);
         }elseif($payment->status == "F"){
             return view('failure',['failure']);
         }
 
-        $this->payNow($transaction_id,$this->database);
+        if (!$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\RazorpayVerifier::class, $request->all())) {
+            return view('failure',['failure']);
+        }
 
-        $request_id = $payment->request_id;
-        $request_detail = RequestModel::where('id', $request_id)->first();
+        $payment = $this->getPaymentDetail($transaction_id);
 
-        
-        $web_booking_value = $request_detail->web_booking ?? 0;
-
-        return view('success',['success'],compact('web_booking_value','request_id'));
+        return $this->paymentSuccessResponse($payment);
 
     }
 

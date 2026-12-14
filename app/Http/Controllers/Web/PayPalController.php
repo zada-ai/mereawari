@@ -88,6 +88,9 @@ class PayPalController extends PaymentGatewayController
 
         if (isset($response['id']) && $response['id'] != null) {
 
+            // Bind this PayPal order to the payment: only this order can later settle it.
+            $payment->forceFill(['gateway' => 'paypal', 'gateway_order_id' => $response['id']])->save();
+
             foreach ($response['links'] as $links) {
                 if ($links['rel'] == 'approve') {
                     return redirect()->away($links['href']);
@@ -110,49 +113,29 @@ class PayPalController extends PaymentGatewayController
 
     public function paymentSuccess(ValidatorRequest $request)
     {
+        $transaction_id = $request->transaction_id;
+        $payment = $this->getPaymentDetail($transaction_id);
 
-        $provider = new PayPalClient;
-        $provider->setApiCredentials(config('paypal'));
-        $provider->getAccessToken();
-        $response = $provider->capturePaymentOrder($request['token']);
+        if (!$payment) {
+            Log::info("Paypal checkout Fail");
+            Log::info($request->all());
+            return $this->respondSuccess($request->all(), 'Could not find Payment');
+        } elseif ($payment->status == "F") {
+            return view('failure', ['failure']);
+        }
 
-        if (isset($response['status']) && $response['status'] == 'COMPLETED')
-        {
-
-            $web_booking_value=0;
-            $payment = $this->getPaymentDetail($request->transaction_id);
-            $transaction_id = $request->transaction_id;
-
-            if(!$payment){
-                Log::info("Paypal checkout Fail");
-                $requestBody = $request->all();
-                Log::info($requestBody);
-                return $this->respondSuccess($requestBody,'Could not find Payment');
-            }elseif($payment->status == "S"){
-
-                $request_id = $payment->request_id;
-                $request_detail = RequestModel::where('id', $request_id)->first();
-                $web_booking_value = $request_detail->web_booking ?? 0;
-
-                return view('success',['success'],compact('web_booking_value','request_id'));
-            }elseif($payment->status == "F"){
-                return view('failure',['failure']);
-            }
-            $this->payNow($transaction_id,$this->database);
-
-            $request_id = $payment->request_id;
-            $request_detail = RequestModel::where('id', $request_id)->first();
-
-            
-            $web_booking_value = $request_detail->web_booking ?? 0;
-
-            return view('success',['success'],compact('web_booking_value','request_id'));
-
-        } else {
+        if ($payment->status !== "S"
+            && !$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\PayPalVerifier::class, $request->all())) {
             return redirect()
                 ->route('paypal')
-                ->with('error', $response['message'] ?? 'Something went wrong.');
+                ->with('error', 'Payment could not be verified.');
         }
+
+        $request_id = $payment->request_id;
+        $request_detail = RequestModel::where('id', $request_id)->first();
+        $web_booking_value = $request_detail->web_booking ?? 0;
+
+        return view('success', ['success'], compact('web_booking_value', 'request_id'));
     }
     public function paymentCancel()
     {

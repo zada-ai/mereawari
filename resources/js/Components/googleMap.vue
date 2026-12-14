@@ -1,5 +1,6 @@
 <script>
 import { ref, onMounted, watch } from "vue";
+import { mapIconUrl, loadMapIcons } from "@/utils/mapIcons";
 import { GoogleMap, AdvancedMarker, Polyline, InfoWindow, Circle } from 'vue3-google-map';
 
 export default {
@@ -52,6 +53,7 @@ export default {
         },
     },
     setup(props,{emit}){
+        loadMapIcons();
         const mapRef = ref(null);
         const default_location = ref(props.default_location);
         const pick_location = ref(props.pick_location);
@@ -84,7 +86,7 @@ export default {
             // Create or update marker
             if (!currentDriverMarker.value) {
                 const driverIcon = document.createElement('img');
-                driverIcon.src = props.baseUrl + `/image/map/${iconType}.png`;
+                driverIcon.src = mapIconUrl(iconType, props.baseUrl);
                 driverIcon.style.width = '30px';
                 driverIcon.style.height = '30px';
 
@@ -192,7 +194,6 @@ export default {
             }else{
                 pickOption.value = null;
             }
-            console.log("drop_location.value",drop_location.value);
 
             if(drop_location.value) {
 
@@ -260,7 +261,7 @@ export default {
                 Object.entries(drivers.value).forEach(([driverKey, driver]) => {
                     const driverIcon = document.createElement('img');
                     const iconStem = String(driver.type_icon || 'car').replace(/\.png$/i, '');
-                    driverIcon.src = props.baseUrl + `/image/map/${iconStem}.png`;
+                    driverIcon.src = mapIconUrl(iconStem, props.baseUrl);
                     driverIcon.onerror = () => {
                         const base = iconStem.replace(/-(online|onride)$/i, '');
                         driverIcon.src = props.baseUrl + `/image/map/${base}.png`;
@@ -298,7 +299,7 @@ export default {
 
             if (currentdriver.value) {
                 const driverIcon = document.createElement('img');
-                driverIcon.src = props.baseUrl + `/image/map/${currentdriver.value.type_icon}.png`;
+                driverIcon.src = mapIconUrl(currentdriver.value.type_icon, props.baseUrl);
                 driverIcon.style.width = '30px';
                 driverIcon.style.height = '30px';
 
@@ -410,7 +411,7 @@ export default {
 
                 if (currentdriver.value) {
                     const driverIcon = document.createElement('img');
-                    driverIcon.src = props.baseUrl + `/image/map/${currentdriver.value.type_icon}.png`;
+                    driverIcon.src = mapIconUrl(currentdriver.value.type_icon, props.baseUrl);
                     driverIcon.style.width = '30px';
                     driverIcon.style.height = '30px';
 

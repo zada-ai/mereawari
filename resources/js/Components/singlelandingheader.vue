@@ -1,6 +1,7 @@
 <script>
 import { CountTo } from "vue3-count-to";
 import { Link } from '@inertiajs/vue3';
+import ModuleLauncher from '@/Components/ModuleLauncher.vue';
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/vue";
 import "swiper/css";
@@ -25,7 +26,6 @@ export default {
             selectedDirection: this.$page.props.singlelandingHeader.direction,
             user_login: window.headers[0].userlogin,
         };
-        console.log(this.headers);
     },
     
     components: {
@@ -33,6 +33,7 @@ export default {
         SwiperSlide,
         CountTo,
         Link,
+        ModuleLauncher,
     },
     methods: {
         toggleMenu() {
@@ -63,26 +64,20 @@ headerLogoUrl() {
     },
 
     mounted(){
-        console.log("this.$page.props.singlelandingHeader.locale,",this.$page.props.singlelandingHeader);
-         const navbar = document.querySelector(".navbar-landing");
+        // The bar is see-through over the hero and solid white once the page has scrolled. It is set
+        // once on load too, so reloading halfway down the page does not leave it transparent.
+        this.onScroll = () => {
+            const navbar = document.querySelector(".navbar-landing");
+            if (!navbar) return;
 
-    window.addEventListener("scroll", function () {
-        if (!navbar) return;
+            const scrolled = window.scrollY > 50;
+            navbar.classList.toggle("is-sticky-nav-color", scrolled);
+            navbar.classList.toggle("is-sticky", scrolled);
+        };
 
-        if (window.scrollY > 50) {
-            navbar.classList.add("is-sticky-nav-color", "is-sticky");
+        window.addEventListener("scroll", this.onScroll, { passive: true });
+        this.onScroll();
 
-            if (heroType === 'type-2') {
-                navbar.classList.remove("bg-dark1");
-            }
-        } else {
-            navbar.classList.remove("is-sticky-nav-color", "is-sticky");
-
-            if (heroType === 'type-2') {
-                navbar.classList.add("bg-dark1");
-            }
-        }
-    });
         const body = document.body;
         if( this.selectedDirection === 'rtl'){
             localStorage.setItem('directiontoggleValue', true);
@@ -95,6 +90,9 @@ headerLogoUrl() {
             body.classList.remove('rtl');
         }
     },
+    beforeUnmount() {
+        window.removeEventListener("scroll", this.onScroll);
+    },
     created() {
         // Set initial active tab based on current route
         this.currentTab = window.location.pathname;
@@ -103,12 +101,16 @@ headerLogoUrl() {
 </script>
 
 <template>
-    <nav class="navbar navbar-expand-lg navbar-landing fixed-top"  :class="{ 'bg-dark1': heroType === 'type-2' }"   id="navbar">
+    <nav class="navbar navbar-expand-lg navbar-landing fixed-top" id="navbar">
         <BContainer>
-            <Link class="navbar-brand">
+            <Link class="navbar-brand" href="/" aria-label="Home">
                 <img :src="headerLogoUrl()" class="card-logo card-logo-dark" alt="logo light" width="150">
             </Link>
-            <BButton variant="link" class="navbar-toggler py-0 fs-20 text-body" @click="toggleMenu()">
+            <!-- On phones the launcher sits beside the menu button instead of inside the folded menu. -->
+            <div class="d-lg-none ms-auto me-2">
+                <ModuleLauncher variant="dark" />
+            </div>
+            <BButton variant="link" class="navbar-toggler py-0 fs-20 text-body" aria-label="Menu" :aria-expanded="isCollapsed ? 'true' : 'false'" @click="toggleMenu()">
                 <i class="mdi mdi-menu"></i>
             </BButton>
 
@@ -121,12 +123,15 @@ headerLogoUrl() {
                         <Link class="nav-link" :class="{ 'active': currentTab === '/about' }" href="#about">{{ headers.aboutus }}</Link>
                     </li>
                     <li class="nav-item">
-                        <Link class="nav-link" :class="{ 'active': currentTab === '/apps' }" href="#driver&userapps">{{ headers.apps }}</Link>
+                        <Link class="nav-link" :class="{ 'active': currentTab === '/apps' }" href="#apps">{{ headers.apps }}</Link>
                     </li>
                     <li class="nav-item">
                         <Link class="nav-link" :class="{ 'active': currentTab === '/contact' }" href="#contact">{{ headers.contact }}</Link>
                     </li>
                 </ul>
+                <div class="flex-shrink-0 me-3 d-none d-lg-block">
+                    <ModuleLauncher variant="dark" />
+                </div>
                 <div class="flex-shrink-0 me-5 selectLanguages">
                     <!-- <select v-model="selectedLocale" @change="changeLocale" class="form-select form-select-sm" aria-label=".form-select-sm example">
                         <option v-for="(locale, id) in locales" :key="id" :value="id">{{ locale }}</option>
@@ -159,7 +164,8 @@ headerLogoUrl() {
                         
                         <template #button-content>
                             <div  style="height: 38px; width: 38px; border-radius: 45px;" class="lng-btn ">
-                                <i class="ri-translate fs-22 "></i>
+                                <i class="ri-translate fs-22 " aria-hidden="true"></i>
+                                <span class="visually-hidden">Language</span>
                             </div>
                         </template>
 
@@ -187,14 +193,14 @@ headerLogoUrl() {
 </template>
 <style scoped>
 .navbar-landing{
-background-color: var(--single_landing_header_bg_color);
+background-color: var(--single_landing_header_bg);
 }
 /* When scrolling → WHITE */
 .navbar-landing.is-sticky {
         background-color: #ffffff;
 }
 .navbar-landing-mobile{
-   background-color: var(--single_landing_header_bg_color);
+   background-color: var(--single_landing_header_bg);
     color:black !important;    
 }
 .navbar-landing-mobile .navbar-nav .nav-item .nav-link.active{
@@ -241,6 +247,25 @@ background-color: var(--single_landing_header_bg_color);
     color: #ffffff;
     border: 1px solid #ffffff;
     transition: all 0.3s ease;
+}
+/* Over the hero the bar is see-through; it turns solid white once the page scrolls. */
+@media (min-width: 992px) {
+    .navbar-landing:not(.is-sticky) {
+        background-color: transparent;
+    }
+}
+/* The logo sits on a white chip so the brand mark reads on any hero colour. */
+.navbar-landing:not(.is-sticky) .navbar-brand img {
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: #ffffff;
+}
+.navbar-landing.is-sticky {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+.navbar-landing .book-btn:hover,
+.navbar-landing .lng-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
 }
 /* Sticky Active Link */
 .navbar-landing.is-sticky .navbar-nav .nav-item .nav-link.active {

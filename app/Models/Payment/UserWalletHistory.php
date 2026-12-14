@@ -23,7 +23,7 @@ class UserWalletHistory extends Model
      * @var array
      */
     protected $fillable = [
-        'user_id', 'card_id', 'transaction_id', 'request_transaction_id', 'amount','conversion','merchant','admin_id',
+        'user_id', 'card_id', 'transaction_id', 'amount','conversion','merchant','admin_id',
         'request_id','remarks','is_credit'
     ];
 

@@ -66,7 +66,7 @@ export default {
           <p class="text-muted">
             For full support and updates, always <strong>purchase from the official source</strong> below.
           </p>
-          <a href="https://codecanyon.net/item/restart-perfect-taxi-solution-with-parcel-delivery/55733584" target="_blank" class="btn btn-success mt-3">
+          <a href="https://rebytes.app" target="_blank" class="btn btn-success mt-3">
             Buy Official Version
           </a>
         </div>

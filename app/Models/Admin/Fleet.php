@@ -85,10 +85,7 @@ class Fleet extends Model
     }
 
     public function getFleetNameAttribute(){
-        $brand = $this->carBrand?->name ?? $this->custom_make ?? '';
-        $model = $this->carModel?->name ?? $this->custom_model ?? '';
-        $type = $this->vehicleTypeDetail?->name ?? $this->vehicleType?->name ?? '';
-        return trim($brand .' - '. $model .' ('.$type.')');
+        return  $this->carBrand->name .' - '. $this->carModel->name .' ('.$this->vehicleType->name.')';
     }
     public function getVehicleTypeNameAttribute(){
         return  $this->vehicleTypeDetail ? $this->vehicleTypeDetail->name : null;

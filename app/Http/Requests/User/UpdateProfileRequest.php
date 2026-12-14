@@ -18,7 +18,7 @@ class UpdateProfileRequest extends BaseRequest
             // 'email' => 'required|email|max:150',
             // 'mobile' => 'required|mobile_number|unique:users,mobile,' . $this->user()->id,
             'profile_picture' => $this->userProfilePictureRule(),
-            'map_show' => 'nullable|in:classic_layout,morden_layout',
+            'map_show' => 'nullable|in:morden_layout',
         ];
     }
 }

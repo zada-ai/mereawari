@@ -141,8 +141,6 @@ export default {
                 const response = await axios.get(`/manage-fleet/listFleetDriver/${fleet_data.id}`);
                 
                 // Log to check if data is fetched correctly
-                console.log("Response fetched:", response);
-                console.log("Drivers:", response.data.drivers);
 
                 // Assign the fetched drivers data to fleetDrivers
                 fleetDrivers.value = response.data.drivers;
@@ -164,7 +162,6 @@ export default {
 
                     // Check if the response status is 201 (created/success)
                     if (response.status === 201) {
-                        console.log(response.data.successMessage);  // Log success message
 
                         // Show a success message to the user (you can use a notification library or a custom method)
                         alert(response.data.successMessage);
@@ -242,7 +239,6 @@ export default {
             reason: '',
         });
         const handleSubmit = async () => {
-            console.log(form);
             try {
              await axios.post(`/manage-fleet/approve/${data_id.value}`,{
                 'dataId': data_id.value,
@@ -256,7 +252,6 @@ export default {
                 Swal.fire(t('success'), t('fleet_driver_disapproved_successfully'), 'success');
                 router.get(`/manage-fleet`);
             } catch (error) {
-                console.log(error);
                 Swal.fire(t('error'), t('failed_to_disapprove_fleet_driver'), 'error');
             }
         };

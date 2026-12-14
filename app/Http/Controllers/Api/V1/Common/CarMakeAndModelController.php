@@ -186,6 +186,13 @@ class CarMakeAndModelController extends BaseController
     {
         $ride_modules = MobileAppSetting::whereActive(true)->orderBy('order_by', 'asc');
 
+        // With Taxi & Delivery disabled, drop its tiles so the app's existing home-screen
+        // fallback (see HomeModulePills) naturally lands on Food instead of an empty/broken
+        // taxi tab. 'food' (and anything else) is untouched either way.
+        if ((int) get_settings('taxi-delivery-addon') !== 1) {
+            $ride_modules->whereNotIn('transport_type', ['taxi', 'delivery']);
+        }
+
         $app_modules = filter($ride_modules, new MobileAppSettingsTransformer)->get();
 
         return $this->respondSuccess($app_modules, 'ride_modules_listed');

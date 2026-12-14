@@ -23,9 +23,13 @@ trait RideDistanceAndDurationCalculationHelper
     protected function calculateDistanceAndDurationForARide($pick_lat,$pick_lng,$drop_lat,$drop_lng,$zone_type)
     {
 
-        if(get_map_settings('map_type')=='open_street_map'){
+        if(get_map_settings('map_type')=='open_street_map' || get_map_settings('map_type')=='mapbox'){
 
-                       $distance_and_duration = getDistanceMatrixByOpenstreetMap($pick_lat,$pick_lng,$drop_lat,$drop_lng);
+                       $distance_and_duration = get_provider_distance_matrix($pick_lat,$pick_lng,$drop_lat,$drop_lng);
+                       if (is_object($distance_and_duration)) {
+                           // Unexpected Google object on non-google path — normalize via OSM helper
+                           $distance_and_duration = getDistanceMatrixByOpenstreetMap($pick_lat,$pick_lng,$drop_lat,$drop_lng);
+                       }
 
                 $dropoff_distance_in_meters=$distance_and_duration['distance_in_meters'];
 

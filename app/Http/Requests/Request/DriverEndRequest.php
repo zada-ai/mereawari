@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Request;
 
 use App\Http\Requests\BaseRequest;
+use App\Rules\Coordinate;
 
 class DriverEndRequest extends BaseRequest
 {
@@ -16,8 +17,8 @@ class DriverEndRequest extends BaseRequest
         return [
             'request_id'=>'required|exists:requests,id',
             'distance'=>'required|double',
-            'drop_lat'=>'required',
-            'drop_lng'=>'required',
+            'drop_lat'=>['required', Coordinate::lat()],
+            'drop_lng'=>['required', Coordinate::lng()],
             'drop_address'=>'required'
         ];
     }

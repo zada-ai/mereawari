@@ -82,9 +82,7 @@ export default {
         const validationRef = ref(null);
         const title = ref(props.title);
         const results = ref(props.supportTicket);
-        console.log("results",results.value);
         const reply = ref(props.reply_message);
-        console.log("reply",props.user);
         const attachments = ref(props.attachment);
 
         const form = useForm({

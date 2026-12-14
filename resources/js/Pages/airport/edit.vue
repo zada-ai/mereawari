@@ -30,7 +30,6 @@ export default {
 
         const successMessage = ref(props.successMessage || '');
         const alertMessage = ref(props.alertMessage || '');
-        console.log("airport",props.airport);
 
         const form = useForm({
             service_location_id: airport.service_location_id,
@@ -46,7 +45,6 @@ export default {
         const fetchServiceLocations = async () => {
             const response = await axios.get('/airport/list');
             serviceLocations.value = response.data.results;
-            console.log("serviceLocations.value",serviceLocations.value);
         };
 
 
@@ -142,7 +140,6 @@ export default {
                 // }))
 
                 airport.coordinates.coordinates.forEach((polygon) => {
-                    console.log("polygon",polygon);
                 const polygonCoordinates = polygon[0].map(point => ({
                     lat: point[1],
                     lng: point[0],
@@ -350,9 +347,9 @@ export default {
                 await fetchData();
             }
 
-            if (!document.querySelector(`script[src="https://maps.googleapis.com/maps/api/js?key=${googleMapKey}&libraries=places,drawing&v=3.64"]`)) {
+            if (!document.querySelector(`script[src="https://maps.googleapis.com/maps/api/js?key=${googleMapKey}&libraries=places,drawing"]`)) {
                 const script = document.createElement('script');
-                script.src = `https://maps.googleapis.com/maps/api/js?key=${googleMapKey}&libraries=places,drawing&v=3.64`;
+                script.src = `https://maps.googleapis.com/maps/api/js?key=${googleMapKey}&libraries=places,drawing`;
                 script.onload = () => {
                     if (!mapInitialized) {
                         initializeMap();

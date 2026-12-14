@@ -52,9 +52,9 @@ class Request extends Model
     'ride_otp','is_rental','rental_package_id','is_out_station','is_round_trip','return_time','request_eta_amount',
     'owner_id','fleet_id','transport_type','goods_type_id','goods_type_quantity','requested_currency_symbol','payment_intent_id',
     'is_redeem','offerred_ride_fare','accepted_ride_fare','is_bid_ride','is_multiple_vehicles','no_of_vehicles','is_trip_meter',
-    'is_my_rider','order_id','store_id','poly_line','assign_method','is_manual','is_airport','is_parcel','paid_at','booked_by','on_search',
-    'parcel_type','is_surge_applied','completed_at','seats_taken','shared_ride','franchise_promo_id','franchise_owner_id','book_for_other_contact_name',
-    'preferred_driver_gender',
+    'is_my_rider','order_id','store_id','poly_line','assign_method','is_manual','is_airport','is_parcel','paid_at','booked_by',
+    'parcel_type','is_surge_applied','completed_at','seats_taken','shared_ride','franchise_promo_id','franchise_owner_id','book_for_other_contact_name','food_order_id','grocery_order_id','pharmacy_order_id','courier_order_id','dispatch_mode',
+    'on_search',
     ];
 
     /**
@@ -116,29 +116,7 @@ class Request extends Model
     public function requestPlace()
     {
         return $this->hasOne(RequestPlace::class, 'request_id', 'id');
-    }
-
-    /**
-     * Resolve request place safely.
-     *
-     * Do not use exists() then $this->requestPlace — if the relation was eager-loaded
-     * as null, exists() still queries the DB (true) while the property stays null.
-     */
-    protected function resolveRequestPlace(): ?RequestPlace
-    {
-        if ($this->relationLoaded('requestPlace')) {
-            $place = $this->getRelation('requestPlace');
-            if ($place !== null) {
-                return $place;
-            }
-            // Stale null from an earlier eager load — re-query and refresh the cache.
-        }
-
-        $place = $this->requestPlace()->first();
-        $this->setRelation('requestPlace', $place);
-
-        return $place;
-    }
+    } 
   
     public function requestRating()
     {
@@ -252,6 +230,32 @@ class Request extends Model
     }
 
     /**
+     * Transport types that belong to the Taxi & Delivery admin module.
+     * Future verticals (food, pharmacy, grocery, …) must use their own
+     * transport_type values and stay out of this dashboard.
+     */
+    public const TAXI_DELIVERY_TRANSPORT_TYPES = ['taxi', 'delivery'];
+
+    /**
+     * Scope to core Taxi & Delivery rides only (allowlist by transport_type).
+     */
+    public function scopeTaxiAndDelivery($query)
+    {
+        return $query->whereIn(
+            $this->getTable().'.transport_type',
+            self::TAXI_DELIVERY_TRANSPORT_TYPES
+        );
+    }
+
+    /**
+     * @deprecated Prefer taxiAndDelivery(); kept as an alias for older call sites.
+     */
+    public function scopeWithoutFoodOrders($query)
+    {
+        return $query->taxiAndDelivery();
+    }
+
+    /**
      * The Request place associated with the request's id.
      *
      * @return \Illuminate\Database\Eloquent\Relations\hasOne
@@ -268,15 +272,11 @@ class Request extends Model
 
     public function getUserRatingAttribute()
     {
-        $user_rating = $this->requestRating()->where('user_rating', true)->first();
-
-        return $user_rating?->rating;
+        return $this->requestRating->firstWhere('user_rating', true)?->rating;
     }
     public function getDriverRatingAttribute()
     {
-        $user_rating = $this->requestRating()->where('driver_rating', true)->first();
-
-        return $user_rating?->rating;
+        return $this->requestRating->firstWhere('driver_rating', true)?->rating;
     }
     public function getUserProfileAttribute()
     {
@@ -290,7 +290,7 @@ class Request extends Model
     */
     public function getPickLatAttribute()
     {
-        return $this->resolveRequestPlace()?->pick_lat;
+        return $this->requestPlace?->pick_lat;
     }
     /**
     * Get request's pickup longitude.
@@ -299,7 +299,7 @@ class Request extends Model
     */
     public function getPickLngAttribute()
     {
-        return $this->resolveRequestPlace()?->pick_lng;
+        return $this->requestPlace?->pick_lng;
     }
     /**
     * Get request's drop latitude.
@@ -308,7 +308,7 @@ class Request extends Model
     */
     public function getDropLatAttribute()
     {
-        return $this->resolveRequestPlace()?->drop_lat;
+        return $this->requestPlace?->drop_lat;
     }
 
     /**
@@ -318,7 +318,7 @@ class Request extends Model
     */
     public function getDropLngAttribute()
     {
-        return $this->resolveRequestPlace()?->drop_lng;
+        return $this->requestPlace?->drop_lng;
     }
     /**
     * Get request's pickup address.
@@ -327,7 +327,7 @@ class Request extends Model
     */
     public function getPickAddressAttribute()
     {
-        return $this->resolveRequestPlace()?->pick_address;
+        return $this->requestPlace?->pick_address;
     }
     /**
     * Get request's drop address.
@@ -336,7 +336,7 @@ class Request extends Model
     */
     public function getDropAddressAttribute()
     {
-        return $this->resolveRequestPlace()?->drop_address;
+        return $this->requestPlace?->drop_address;
     }
     /**
     * Get vehicle type's name.
@@ -349,9 +349,9 @@ class Request extends Model
     }
 
     /**
-    * Get vehicle type id.
+    * Get vehicle type's name.
     *
-    * @return string|null
+    * @return string
     */
     public function getVehicleTypeIdAttribute()
     {
@@ -450,7 +450,7 @@ class Request extends Model
         }
     
      /**
-    * Get vehicle type's icon.
+    * Get vehicle type's name.
     *
     * @return string
     */
@@ -648,6 +648,25 @@ class Request extends Model
     {
         return $this->belongsTo(CartItems::class, 'order_id', 'id');
     }
+
+    public function foodOrderDetail()
+    {
+        return $this->belongsTo(\Modules\FoodDelivery\Models\FoodOrder::class, 'food_order_id', 'id');
+    }
+
+    public function groceryOrderDetail()
+    {
+        return $this->belongsTo(\Modules\Grocery\Models\GroceryOrder::class, 'grocery_order_id', 'id');
+    }
+
+    public function pharmacyOrderDetail()
+    {
+        return $this->belongsTo(\Modules\Pharmacy\Models\PharmacyOrder::class, 'pharmacy_order_id', 'id');
+    }
+    public function courierOrderDetail()
+    {
+        return $this->belongsTo(\Modules\Courier\Models\CourierOrder::class, 'courier_order_id', 'id');
+    }
     public function storeDetail()
     {
         return $this->belongsTo(Stores::class, 'store_id', 'id');
@@ -677,10 +696,5 @@ class Request extends Model
     public function franchisePromo()
     {
         return $this->belongsTo(FranchisePromo::class, 'franchise_promo_id', 'id');
-    }
-
-    public static function completedCountForDriver($driverId): int
-    {
-        return self::where('driver_id', $driverId)->where('is_completed', 1)->count();
-    }
+    } 
 }

@@ -232,6 +232,12 @@ class LanguagesController extends Controller
         $default_lang_path = public_path('lang/en/'.$group.'.json');
         $translated_lang_path = public_path('lang/'.$code.'/'.$group.'.json');
 
+        // Store App was added after existing locales; seed its file on first browse.
+        if ($group === 'store_app' && ! file_exists($translated_lang_path)) {
+            File::ensureDirectoryExists(dirname($translated_lang_path));
+            File::copy($default_lang_path, $translated_lang_path);
+        }
+
         $default_lang_data = $this->getTranslationContentFromFilePath($default_lang_path);
         
 
@@ -456,6 +462,7 @@ foreach ($default_lang_data as $key => $current_value) {
             'wallet_remarks',
             'user_app',
             'driver_app',
+            'store_app',
             'invoice_translation',
         ];
     }

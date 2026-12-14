@@ -10,8 +10,8 @@ $variable-prefix:             vz-; // Deprecated in v5.2.0 for the shorter `$pre
 $prefix:                      $variable-prefix;
 
 // Font Family
-$font-family-primary:                             'Poppins', sans-serif;
-$font-family-secondary:                           'hkgrotesk', sans-serif;
+$font-family-primary:                             'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Poppins', sans-serif;
+$font-family-secondary:                           'Inter', system-ui, 'hkgrotesk', sans-serif;
 
 //custom variables managed by
 //light mode
@@ -62,7 +62,7 @@ $grays: (
 
 // scss-docs-start color-variables
 $blue:       #3577f1;
-$indigo:     #405189;
+$indigo:     #3B4B7A; // refined SaaS primary (was #405189)
 $purple:     #6559cc;
 $pink:       #f672a7;
 $red:        #f06548;

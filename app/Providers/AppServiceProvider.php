@@ -2,13 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Admin\SingleLandingHeader;
 use Schema;
 use Illuminate\Support\Str;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Contracts\Validation\Factory as Validator;
 use Illuminate\Pagination\Paginator;
-use App\Models\Admin\LandingHeader;
-use App\Models\Admin\LandingHome;
 use Illuminate\Support\Facades\View;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Storage;
@@ -44,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
 
         Schema::defaultStringLength(191);
 
+        // Realtime Database access for drivers is decided by requests/{id}/driver_id (see the database rules).
+        \App\Models\Request\Request::observe(\App\Observers\RequestRealtimeDriverObserver::class);
+
         $this->loadCustomValidators();
 
         Paginator::useBootstrap();
@@ -55,7 +57,8 @@ class AppServiceProvider extends ServiceProvider
             $firebase_database_url = 'https://your-firebase-db.firebaseio.com/';
         }
 
-        $firebaseCredentialsPath = public_path('push-configurations/firebase.json'); // Get full path
+        // The service account key lives OUTSIDE the web root (see App\Support\FirebaseCredentials).
+        $firebaseCredentialsPath = \App\Support\FirebaseCredentials::path();
 
         if(!$firebase_database_url){
             
@@ -136,6 +139,8 @@ class AppServiceProvider extends ServiceProvider
            
             $franchise_addons = Setting::whereName('franchise-addons')->firstOrNew([]);
             view()->share('franchise_addons', $franchise_addons->value); 
+             $user_document = Setting::whereName('enable_user_document_upload')->firstOrNew([]);
+            view()->share('enable_user_document_upload', $user_document->value);
 
 
             view()->share('agent_addons', $v('dispatcher-addons'));
@@ -156,11 +161,11 @@ class AppServiceProvider extends ServiceProvider
             view()->share('landing_footer_text_color', $v('landing_footer_text_color') ?? '#f1ffff');
 
             //single landing page
-            view()->share('single_landing_header_bg_color', $v('single_landing_header_bg_color') ?? '#100a64');
-            view()->share('single_landing_header_text_color', $v('single_landing_header_text_color') ?? '#fcfcfc');
-            view()->share('single_landing_header_active_text_color', $v('single_landing_header_active_text_color') ?? '#100a64');
-            view()->share('single_landing_footer_bg_color', $v('single_landing_footer_bg_color') ?? '#100a64');
-            view()->share('single_landing_footer_text_color', $v('single_landing_footer_text_color') ?? '#fffff');
+            view()->share('single_landing_header_bg_color', $v('single_landing_header_bg_color') ?? '#0f766e');
+            view()->share('single_landing_header_text_color', $v('single_landing_header_text_color') ?? '#0f172a');
+            view()->share('single_landing_header_active_text_color', $v('single_landing_header_active_text_color') ?? '#0d9488');
+            view()->share('single_landing_footer_bg_color', $v('single_landing_footer_bg_color') ?? '#134e4a');
+            view()->share('single_landing_footer_text_color', $v('single_landing_footer_text_color') ?? '#ffffff');
 
 
             //banner bg color
@@ -177,7 +182,7 @@ class AppServiceProvider extends ServiceProvider
             $logoVal = $v('logo');
             view()->share('logo', !empty($logoVal) ? asset('storage/uploads/system-admin/logo/' . $logoVal) : asset('storage/uploads/system-admin/logo/rest.png'));
             $faviconVal = $v('favicon');
-            view()->share('favicon', !empty($faviconVal) ? asset('storage/uploads/system-admin/logo/' . $faviconVal) : asset('storage/uploads/system-admin/logo/Restart user.jpg'));
+            view()->share('favicon', !empty($faviconVal) ? asset('storage/uploads/system-admin/logo/' . $faviconVal) : asset('storage/uploads/system-admin/logo/Rebytes user.jpg'));
             $loginbgVal = $v('loginbg');
             view()->share('loginbg', !empty($loginbgVal) ? asset('storage/uploads/system-admin/logo/' . $loginbgVal) : asset('storage/uploads/system-admin/logo/workspace.jpg'));
             $ownerLoginbgVal = $v('owner_loginbg');
@@ -197,33 +202,19 @@ class AppServiceProvider extends ServiceProvider
             view()->share('landing_footer_text_color', "#f1ffff");
 
             
-            view()->share('single_landing_header_bg_color', "#101435");
-            view()->share('single_landing_header_text_color', "#f7f7f7");
-            view()->share('single_landing_header_active_text_color', "#101435");
-            view()->share('single_landing_footer_bg_color', "#101435");
-            view()->share('single_landing_footer_text_color', "#f1ffff");
+            view()->share('single_landing_header_bg_color', "#0f766e");
+            view()->share('single_landing_header_text_color', "#0f172a");
+            view()->share('single_landing_header_active_text_color', "#0d9488");
+            view()->share('single_landing_footer_bg_color', "#134e4a");
+            view()->share('single_landing_footer_text_color', "#ffffff");
 
             view()->share('logo', asset('storage/uploads/system-admin/logo/rest.png'));
-            view()->share('favicon',asset('storage/uploads/system-admin/logo/Restart user.jpg'));
+            view()->share('favicon',asset('storage/uploads/system-admin/logo/Rebytes user.jpg'));
             view()->share('loginbg', asset('storage/uploads/system-admin/logo/workspace.jpg'));
         }
 
 
-        if (Schema::hasTable('landing_headers')) {
-            // $headers = LandingHeader::all();
-            $headerSettings = Schema::hasTable('settings') ? Setting::getCached() : [];
-            $headers = LandingHeader::all()->map(function ($header) use ($headerSettings) {
-                $header->header_logo_url = asset('storage/uploads/website/images/' . $header->header_logo);
-                $header->footer_logo_url = asset('storage/uploads/website/images/' . $header->footer_logo);
-                $header->enable_web_booking = !empty($headerSettings['enable_web_booking_feature']) ? 1 : 0;
-                $header->userlogin = 'login/' . ($headerSettings['user_login'] ?? 'user');
-                return $header;
-            });
-            $locales = $headers->pluck('locale', 'id');
-            View::share('headers', $headers);
-            View::share('locales', $locales);
-        }
-        elseif (Schema::hasTable('single_landing_page')) {
+        if (Schema::hasTable('single_landing_page')) {
             // $headers = LandingHeader::all();
             $headerSettings = Schema::hasTable('settings') ? Setting::getCached() : [];
             $headers = SingleLandingHeader::all()->map(function ($header) use ($headerSettings) {
@@ -249,7 +240,7 @@ class AppServiceProvider extends ServiceProvider
                 'book_now_btn' => 'Book Now',
                 'footer_logo' => 'rest.png',
                 'footer_logo_url' => asset('storage/uploads/website/images/rest.png'),
-                'footer_para' => 'Tagxi is a rideshare platform facilitating peer to peer ridesharing by means of connecting passengers who are in need of rides from drivers with available cars to get from point A to point B with the press of a button.',
+                'footer_para' => 'Rebytes is a rideshare platform facilitating peer to peer ridesharing by means of connecting passengers who are in need of rides from drivers with available cars to get from point A to point B with the press of a button.',
                 'quick_links' => 'Quick Links',
                 'compliance' => 'Compliance',
                 'privacy' => 'Privacy Policy',
@@ -257,15 +248,15 @@ class AppServiceProvider extends ServiceProvider
                 'dmv' => 'DMV Check',
                 'user_app' => 'Use Apps',
                 'user_play' => 'Play Store',
-                'user_play_link' => 'https://play.google.com/store/apps/details?id=com.user.tagxi',
+                'user_play_link' => 'https://play.google.com/store/apps/details?id=com.rebytes.user',
                 'user_apple' => 'Apple Store',
-                'user_apple_link' => 'misoftwares.in',
+                'user_apple_link' => 'rebytes.app',
                 'driver_app' => 'Driver Apps',
                 'driver_play' => 'Play Store',
-                'driver_play_link' => 'misoftwares.in',
+                'driver_play_link' => 'rebytes.app',
                 'driver_apple' => 'Apple Store',
-                'driver_apple_link' => 'misoftwares.in',
-                'copy_rights' => '2021 @ Misoftwares',
+                'driver_apple_link' => 'rebytes.app',
+                'copy_rights' => '2021 @ Rebytes',
                 'fb_link' => 'fb.com',
                 'linkdin_link' => 'linkdin.com',
                 'x_link' => 'x.com',
@@ -291,6 +282,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        // One catalog per request, so the page and the shared launcher data are built once.
+        $this->app->scoped(\App\Services\Landing\LandingModuleCatalog::class);
+
         if ($this->app->environment('local')) {
            
         }

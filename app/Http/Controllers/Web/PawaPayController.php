@@ -278,11 +278,10 @@ class PawaPayController extends PaymentGatewayController
         $secret = (string) get_payment_settings('pawapay_webhook_secret');
         if ($secret !== '') {
             $provided = (string) $request->header('x-pawapay-signature', '');
-            if ($provided !== '') {
-                $expected = hash_hmac('sha256', (string) $request->getContent(), $secret);
-                if (!hash_equals($expected, $provided)) {
-                    return response()->json(['success' => false, 'message' => 'Invalid signature'], 401);
-                }
+            $expected = hash_hmac('sha256', (string) $request->getContent(), $secret);
+            // A configured secret makes the signature mandatory (an absent header used to skip the check).
+            if ($provided === '' || !hash_equals($expected, $provided)) {
+                return response()->json(['success' => false, 'message' => 'Invalid signature'], 401);
             }
         }
 
@@ -308,11 +307,14 @@ class PawaPayController extends PaymentGatewayController
             return response()->json(['success' => false, 'message' => 'Payment not found'], 404);
         }
 
-        if ($this->applyPawaPayStatus($payment, $status) === 'success') {
-            return response()->json(['success' => true], 200);
-        }
+        // The body only points at a deposit. Its state is read back from PawaPay, never taken from the body.
+        $remote = $payment->pawapay_deposit_id ? $this->pawaPay->getDeposit($payment->pawapay_deposit_id) : null;
+        $remoteBody = $remote ? $remote->json() : null;
+        $remoteDeposit = (is_array($remoteBody) && isset($remoteBody[0]) && is_array($remoteBody[0])) ? $remoteBody[0] : (array) $remoteBody;
+        $status = strtoupper((string) ($remoteDeposit['status'] ?? ''));
 
-        if ($this->applyPawaPayStatus($payment, $status) === 'failed') {
+        $result = $this->applyPawaPayStatus($payment, $status);
+        if (in_array($result, ['success', 'failed'], true)) {
             return response()->json(['success' => true], 200);
         }
 
@@ -355,8 +357,10 @@ class PawaPayController extends PaymentGatewayController
         'PAID'
     ], true)) {
 
-        if ($payment->status !== 'S') {
-            $this->payNow($payment->id, $this->database);
+        // $status is only a hint: the deposit is re-read from PawaPay and checked for amount/currency.
+        if ($payment->status !== 'S'
+            && !$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\PawaPayVerifier::class, [])) {
+            return 'pending';
         }
 
         return 'success';

@@ -17,10 +17,6 @@ export default {
       type: String,
       default: 'website', // Default to 'website' images
     },
-    acceptedFileTypes: {
-      type: Array,
-      default: () => ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tif', 'tiff'],
-    },
   },
   data() {
     return {
@@ -36,7 +32,7 @@ export default {
     handleFileChange(event) {
       const file = event.target.files[0];
       if (file) {
-        if (this.validateFileType(file) && this.validateImageSize(file)) {
+        if (this.validateImage(file) && this.validateImageSize(file)) {
           const reader = new FileReader();
           reader.onload = (e) => {
             this.imageFile = {
@@ -47,15 +43,12 @@ export default {
           };
           reader.readAsDataURL(file);
         } else {
-          event.target.value = null;
-          this.$emit('invalid-file');
           this.showToastMessage();
         }
       }
     },
-    validateFileType(file) {
-      const extension = file.name.split('.').pop().toLowerCase();
-      return this.acceptedFileTypes.includes(extension);
+    validateImage(file) {
+      return /^image\//.test(file.type);
     },
     validateImageSize(file) {
       // Add your size validation logic here if needed
@@ -89,11 +82,17 @@ export default {
         return URL.createObjectURL(filename);
       }
 
-      // Case: it's already a base64 or blob url
-      if (typeof filename === 'string' && (filename.startsWith('blob:') || filename.startsWith('data:'))) {
+      // Case: it's already a base64, blob, or absolute/relative URL
+      if (typeof filename === 'string' && (
+        filename.startsWith('blob:') || 
+        filename.startsWith('data:') || 
+        filename.startsWith('http://') || 
+        filename.startsWith('https://') ||
+        filename.startsWith('/storage/')
+      )) {
         return filename;
       }
-
+      
       switch (this.imageType) {
         case 'system-admin':
           return `/storage/uploads/system-admin/logo/${filename}`;
@@ -111,15 +110,16 @@ export default {
           return `${filename}`;
         case 'owner-documents':
           return `${filename}`;
+        case 'user-documents':
+          return `${filename}`;   
         case 'icon':
           return `${filename}`;
         case 'drivers-levelup':
-          return `${filename}`;
+          return `${filename}`;  
         case 'push-notification':
-          return `/storage/uploads/push-notification/images/${filename}`;
+          return `/storage/uploads/push-notification/images/${filename}`; 
         case 'cities':
           return `/storage/uploads/cities/images/${filename}`;
-          // return `${filename}`;
         default:
           return `/storage/uploads/website/images/${filename}`;
       }
@@ -144,26 +144,26 @@ export default {
           <span>{{$t("upload_image")}}</span>
           <span><i class="ri-image-add-fill fs-24"></i></span>
         </div>
-        <input type="file" id="image-upload" ref="fileInput" :accept="acceptedFileTypes.map(type => `.${type}`).join(',')" @change="handleFileChange" style="display: none;" />
+        <input type="file" id="image-upload" ref="fileInput" @change="handleFileChange" style="display: none;" />
       </div>
        <!-- When an initial image exists, but no new image has been uploaded -->
        <div v-else-if="initialImageUrl && !imageFile" :style="{ flex: flexStyle, aspectRatio: aspectRatio }" class="image-wrapper">
         <img :src="getFullImageUrl(initialImageUrl)" @click="openModal" />
-
+        
         <!-- Image Options (Remove and Upload) -->
         <div class="image-options bg-light border border-danger text-danger rounded fs-5" @click="removeInitialImage">X</div>
         <div class="image-upload-icon bg-light border border-success text-success rounded fs-5" @click="triggerFileInput">
           <i class=" ri-upload-fill"></i>
         </div>
-
+        
         <!-- Hidden input for uploading new image -->
-        <input type="file" ref="fileInput" :accept="acceptedFileTypes.map(type => `.${type}`).join(',')" @change="handleFileChange" style="display: none;" />
+        <input type="file" ref="fileInput" @change="handleFileChange" style="display: none;" />
       </div>
 
       <!-- When a new image has been uploaded -->
       <div v-else :style="{ flex: flexStyle, aspectRatio: aspectRatio }" class="image-wrapper">
         <img :src="imageFile.dataURL" @click="openModal" />
-
+        
         <!-- Image Options (Remove and Upload) -->
         <div class="image-options bg-light border border-danger text-danger rounded fs-5" @click="removeImage">X</div>
         <div class="image-upload-icon bg-light border border-success text-success rounded fs-5" @click="triggerFileInput">
@@ -171,7 +171,7 @@ export default {
         </div>
 
         <!-- Hidden input for uploading new image -->
-        <input type="file" ref="fileInput" :accept="acceptedFileTypes.map(type => `.${type}`).join(',')" @change="handleFileChange" style="display: none;" />
+        <input type="file" ref="fileInput" @change="handleFileChange" style="display: none;" />
       </div>
     </div>
 
@@ -181,7 +181,7 @@ export default {
     </div>
 
     <div v-if="showToast" id="toast">
-      Only jpg, jpeg, png, gif, bmp, tif, tiff, pdf are accepted.
+      Delete
     </div>
   </div>
 </template>

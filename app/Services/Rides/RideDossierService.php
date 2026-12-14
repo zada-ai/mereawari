@@ -65,6 +65,7 @@ class RideDossierService
             'fare_diff' => $this->fareDiff($estimated, $final),
             'pricing_audit' => $pricingAudits,
             'pricing_reconstructed' => $reconstructed,
+            'earnings' => $this->earningsSplit($request, $estimated, $final),
             'timeline' => $this->timeline($request, $timezone),
             'payment' => $this->payment($request, $timezone),
             'logs' => $this->logs($request, $timezone),
@@ -707,6 +708,199 @@ class RideDossierService
                 'created_at' => $this->fmt($r->created_at, $timezone),
             ];
         })->values()->all();
+    }
+
+    /**
+     * Step-by-step driver / admin earnings calculators for taxi & delivery rides.
+     *
+     * @param  array<string, mixed>|null  $estimated
+     * @param  array<string, mixed>|null  $final
+     * @return array<string, mixed>
+     */
+    protected function earningsSplit(RequestModel $request, ?array $estimated, ?array $final): array
+    {
+        $symbol = $request->requested_currency_symbol
+            ?? ($final['currency_symbol'] ?? null)
+            ?? ($estimated['currency_symbol'] ?? null)
+            ?? get_settings('currency_symbol')
+            ?? '₹';
+
+        $source = 'none';
+        $fare = null;
+        if ($final) {
+            $fare = $final;
+            $source = 'final_bill';
+        } elseif ($estimated) {
+            $fare = $estimated;
+            $source = 'eta_estimate';
+        }
+
+        $zoneType = $request->zoneType;
+        $driver = $request->driverDetail;
+        $hasOwner = $driver && $driver->owner_id;
+
+        $fromDriverType = (int) ($hasOwner
+            ? ($zoneType?->admin_commission_type_for_owner ?? 0)
+            : ($zoneType?->admin_commission_type_from_driver ?? 0));
+        $fromDriverRate = (float) ($zoneType?->admin_commission_from_driver ?? 0);
+        $customerCommissionType = (int) ($zoneType?->admin_commision_type ?? $zoneType?->admin_commission_type ?? 1);
+        $customerCommissionRate = (float) ($zoneType?->admin_commision ?? $zoneType?->admin_commission ?? 0);
+
+        $subscribedWaived = $driver
+            && (bool) $driver->is_subscribed
+            && get_settings('driver_register_module') !== 'commission';
+
+        $foodOrderUrl = null;
+        if (($request->transport_type ?? null) === 'food' && $request->food_order_id) {
+            $foodOrderUrl = url('/food-delivery/admin/orders/view/'.$request->food_order_id);
+        }
+
+        if (! $fare) {
+            return [
+                'currency_symbol' => $symbol,
+                'source' => 'none',
+                'notice' => 'No fare bill or ETA yet — earnings appear after pricing is available.',
+                'transport_type' => $request->transport_type,
+                'food_order_url' => $foodOrderUrl,
+                'driver' => null,
+                'admin' => null,
+                'partners' => [],
+            ];
+        }
+
+        $base = (float) ($fare['base_price'] ?? 0);
+        $distance = (float) ($fare['distance_price'] ?? 0);
+        $time = (float) ($fare['time_price'] ?? 0);
+        $waiting = (float) ($fare['waiting_charge'] ?? 0);
+        $airport = (float) ($fare['airport_surge_fee'] ?? 0);
+        $prefs = (float) ($fare['preference_price_total'] ?? 0);
+        $extra = (float) ($fare['additional_charges_amount'] ?? 0);
+        $promo = (float) ($fare['promo_discount'] ?? 0);
+        $cancellation = (float) ($fare['cancellation_fee'] ?? 0);
+
+        // Ride subtotal before customer-facing admin commission / tax (matches pricing helper intent).
+        $rideSubtotal = round(
+            $base + $distance + $time + $waiting + $airport + $prefs + $extra - $promo,
+            2
+        );
+        if ($rideSubtotal < 0) {
+            $rideSubtotal = 0.0;
+        }
+
+        $adminFromCustomer = (float) ($fare['admin_commision'] ?? 0);
+        $serviceTax = (float) ($fare['service_tax'] ?? 0);
+        $adminFromDriver = (float) ($fare['admin_commission_from_driver'] ?? 0);
+        $netDriver = (float) ($fare['driver_commision'] ?? 0);
+        $tips = (float) ($fare['driver_tips'] ?? 0);
+        $customerTotal = (float) ($fare['total_amount'] ?? 0);
+        $agent = (float) ($fare['agent_commision'] ?? 0);
+        $franchise = (float) ($fare['franchise_owner_commision'] ?? 0);
+
+        // Reconstruct gross driver share when bill has net + admin-from-driver.
+        $grossDriver = round($netDriver + $adminFromDriver, 2);
+        if ($grossDriver <= 0 && $rideSubtotal > 0) {
+            $grossDriver = $rideSubtotal;
+        }
+
+        $fromDriverLabel = $subscribedWaived
+            ? '0 (waived — driver is subscribed)'
+            : ($fromDriverType === 1
+                ? "{$fromDriverRate}% of driver gross"
+                : 'Fixed '.$symbol.number_format($fromDriverRate, 2));
+
+        $customerCommissionLabel = $customerCommissionType === 1
+            ? "{$customerCommissionRate}% of ride subtotal"
+            : 'Fixed '.$symbol.number_format($customerCommissionRate, 2);
+
+        $adminPlatformTotal = round($adminFromCustomer + $adminFromDriver, 2);
+
+        $notice = $source === 'eta_estimate'
+            ? 'Based on ETA estimate — final amounts may change when the trip completes.'
+            : null;
+
+        $partners = [];
+        if ($agent > 0) {
+            $partners[] = [
+                'name' => 'Agent commission',
+                'value' => $agent,
+                'why' => 'Paid to booking agent for this ride',
+            ];
+        }
+        if ($franchise > 0) {
+            $partners[] = [
+                'name' => 'Franchise owner commission',
+                'value' => $franchise,
+                'why' => 'Paid to franchise owner for this ride',
+            ];
+        }
+
+        return [
+            'currency_symbol' => $symbol,
+            'source' => $source,
+            'notice' => $notice,
+            'transport_type' => $request->transport_type,
+            'food_order_url' => $foodOrderUrl,
+            'driver' => [
+                'ride_subtotal' => $rideSubtotal,
+                'components' => [
+                    'base_price' => $base,
+                    'distance_price' => $distance,
+                    'time_price' => $time,
+                    'waiting_charge' => $waiting,
+                    'airport_surge_fee' => $airport,
+                    'preference_price_total' => $prefs,
+                    'additional_charges_amount' => $extra,
+                    'promo_discount' => $promo,
+                    'cancellation_fee' => $cancellation,
+                ],
+                'gross_driver_share' => $grossDriver,
+                'admin_commission_from_driver' => $adminFromDriver,
+                'admin_commission_from_driver_rate' => $fromDriverRate,
+                'admin_commission_from_driver_type' => $fromDriverType === 1 ? 'percentage' : 'fixed',
+                'admin_commission_formula' => $fromDriverLabel,
+                'subscription_commission_waived' => (bool) $subscribedWaived,
+                'net_driver_earnings' => $netDriver,
+                'driver_tips' => $tips,
+                'driver_total_with_tips' => round($netDriver + $tips, 2),
+                'customer_total' => $customerTotal,
+                'steps' => [
+                    'subtotal' => 'Ride fare parts'
+                        .' = '.$symbol.number_format($rideSubtotal, 2)
+                        .' (before customer admin commission & tax)',
+                    'commission' => $subscribedWaived
+                        ? 'Admin commission from driver waived (subscribed) → '.$symbol.'0.00'
+                        : ($fromDriverLabel.' = '.$symbol.number_format($adminFromDriver, 2)),
+                    'net' => $symbol.number_format($grossDriver, 2)
+                        .' − '.$symbol.number_format($adminFromDriver, 2)
+                        .' = '.$symbol.number_format($netDriver, 2),
+                    'total' => $tips > 0
+                        ? ($symbol.number_format($netDriver, 2)
+                            .' + tips '.$symbol.number_format($tips, 2)
+                            .' = '.$symbol.number_format($netDriver + $tips, 2))
+                        : ($symbol.number_format($netDriver, 2).' (no tips)'),
+                ],
+            ],
+            'admin' => [
+                'from_customer' => $adminFromCustomer,
+                'from_customer_label' => $customerCommissionLabel,
+                'from_driver' => $adminFromDriver,
+                'from_driver_label' => $fromDriverLabel,
+                'service_tax' => $serviceTax,
+                'service_tax_percentage' => (float) ($fare['service_tax_percentage'] ?? 0),
+                'total_earnings' => $adminPlatformTotal,
+                'steps' => [
+                    'customer' => 'Commission from customer ('.$customerCommissionLabel.') = '
+                        .$symbol.number_format($adminFromCustomer, 2),
+                    'driver' => $subscribedWaived
+                        ? 'Commission from driver waived (subscribed)'
+                        : ('Commission from driver = '.$symbol.number_format($adminFromDriver, 2)),
+                    'total' => $symbol.number_format($adminFromCustomer, 2)
+                        .' + '.$symbol.number_format($adminFromDriver, 2)
+                        .' = '.$symbol.number_format($adminPlatformTotal, 2),
+                ],
+            ],
+            'partners' => $partners,
+        ];
     }
 
     protected function actions(RequestModel $request): array

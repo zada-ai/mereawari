@@ -114,8 +114,7 @@ class ZoneType extends Model
      */
     public function vehicleType()
     {
-        // withTrashed: historical rides still resolve after a vehicle type is soft-deleted
-        return $this->belongsTo(VehicleType::class, 'type_id', 'id')->withTrashed();
+        return $this->belongsTo(VehicleType::class, 'type_id', 'id');
     }
 
     // public function appModule()

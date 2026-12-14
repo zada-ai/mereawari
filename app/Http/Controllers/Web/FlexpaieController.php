@@ -120,6 +120,9 @@ class FlexpaieController extends PaymentGatewayController
                     'body' => $response->json(),
                 ],500);
             }else{
+                // Remember FlexPay's order number: it is what the payment is later verified against.
+                $payment->forceFill(['gateway' => 'flexpaie', 'gateway_order_id' => (string) ($json_data['orderNumber'] ?? '')])->save();
+
                 return response()->json([
                     'status' => $response->status(),
                     'body' => $response->json(),
@@ -154,7 +157,9 @@ class FlexpaieController extends PaymentGatewayController
         }elseif($payment->status == "F"){
             return view('failure',['failure']);
         }
-        $this->payNow($transaction_id,$this->database);
+        if (!$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\FlexpaieVerifier::class, $request->all())) {
+            return view('failure',['failure']);
+        }
 
         $request_id = $payment->request_id;
         $request_detail = RequestModel::where('id', $request_id)->first();

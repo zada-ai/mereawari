@@ -35,7 +35,6 @@ const startConfirmingPassword = () => {
         if (response.data.confirmed) {
             emit('confirmed');
         } else {
-            console.log(response)
             confirmingPassword.value = true;
 
             setTimeout(() => passwordInput.value.focus(), 250);

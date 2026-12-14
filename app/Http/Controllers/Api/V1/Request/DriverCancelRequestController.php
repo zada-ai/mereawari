@@ -200,7 +200,7 @@ class DriverCancelRequestController extends StripeController
             $request_detail->id,
             'cancelled',
             'driver',
-            $driver->id,
+            (int) ($driver->id ?? 0) ?: null,
             ['cancel_method' => UserType::DRIVER]
         );
 
@@ -263,6 +263,9 @@ class DriverCancelRequestController extends StripeController
                 }
         }
 
+        if (class_exists(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)) {
+            app(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)->notify($request_detail->fresh(['userDetail']), 'cancelled_by_driver');
+        }
 
         return $this->respondSuccess(null, 'driver_cancelled_trip');
     }

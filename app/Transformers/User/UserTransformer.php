@@ -206,6 +206,12 @@ class UserTransformer extends Transformer
             'stadia_api_key' => get_map_settings('stadia_api_key'),
         ];
 
+        // Admin-selected provider wins platform-wide; include full map_config for clients.
+        $params['map_type'] = \App\Services\Maps\MapProviderFactory::activeKey();
+        $params['map_config'] = app(\App\Services\Maps\MapConfigRepository::class)
+            ->clientConfig()
+            ->toArray();
+
 
         $params['conversation_id'] = "";
         $get_conversation_data = Conversation::where('user_id',$user->id)->where('is_closed', false)->first();
@@ -219,7 +225,6 @@ class UserTransformer extends Transformer
             $params['is_deleted_at'] = "Your Account Delete operation is Processing";
         }
 
-        $params['map_type'] = $user->map_type ?? get_map_settings('map_type');
         $ongoing_ride = $user->requestDetail()->where('is_cancelled', false)->where('user_rated', false)->where('is_driver_started',true)->exists();
         // $ongoing_ride = $user->requestDetail()->where('is_cancelled', false)->where('user_rated', false)->where('is_driver_started',true)->where('is_completed', false)->where('is_paid', false)->exists();
 
@@ -391,7 +396,7 @@ class UserTransformer extends Transformer
      * @param User $user
      * @return \League\Fractal\Resource\Collection|\League\Fractal\Resource\NullResource
      */
-     public function includeBannerImage()
+    public function includeBannerImage()
     {
         $banner_image = BannerImage::where('active', true)->get();
         $app_module_banner_image = BannerImageModel::with('appModule')->where('active', true)->get();

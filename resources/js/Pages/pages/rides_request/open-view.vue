@@ -316,7 +316,7 @@ export default {
             rideStatus.value = t("ride_cancelled");
         }else if(result.value.is_completed){
             rideStatus.value = t("ride_completed");
-        }else if(result.value.is_result.value_start){
+        }else if(result.value.is_trip_start){
             rideStatus.value = t("on_trip");
         }else if(result.value.is_driver_arrived){
             rideStatus.value = t("driver_arrived");
@@ -520,7 +520,7 @@ return { lat: lat, lon: lon };
                         <h4 class="mb-1">{{ $t("map_view") }}</h4>
                     </BCardHeader>
                     <BCardBody>
-                        <div id="map" style="height: 400px;"></div>
+                                        <div id="map" style="height: 400px;"></div>
                     </BCardBody>
                 </BCard>
             </BCol>

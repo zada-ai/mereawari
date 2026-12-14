@@ -1,0 +1,53 @@
+{
+  "module": "food-delivery",
+  "version": "0.1.0",
+  "core_hooks": [
+    {
+      "file": "composer.json",
+      "change": "PSR-4 autoload: Modules\\FoodDelivery\\ -> modules/FoodDelivery/"
+    },
+    {
+      "file": "bootstrap/providers.php",
+      "change": "Register Modules\\FoodDelivery\\FoodDeliveryServiceProvider::class"
+    },
+    {
+      "file": "resources/js/Pages/food-delivery/",
+      "change": "Thin Inertia page wrappers that re-export module Vue pages (required for Vite bundle)"
+    },
+    {
+      "file": "resources/js/Components/ModuleSwitcher.vue",
+      "change": "Admin module switcher component"
+    },
+    {
+      "file": "resources/js/Components/nav-bar.vue",
+      "change": "ModuleSwitcher in top navbar"
+    },
+    {
+      "file": "resources/js/Layouts/vertical.vue",
+      "change": "Conditional FoodDeliveryMenu sidebar"
+    },
+    {
+      "file": "app/Http/Middleware/HandleInertiaRequests.php",
+      "change": "adminModules shared prop"
+    }
+  ],
+  "settings": [
+    "food-delivery-addon",
+    "food-delivery-user-web-addon"
+  ],
+  "commands": {
+    "install": "php artisan food-delivery:install",
+    "install_user_web": "php artisan food-delivery:install-user-web",
+    "uninstall": "php artisan food-delivery:uninstall"
+  },
+  "user_web_wrappers": [
+    "resources/js/Pages/food-delivery/user-web/index.vue",
+    "resources/js/Pages/food-delivery/user-web/restaurants/index.vue",
+    "resources/js/Pages/food-delivery/user-web/restaurants/show.vue",
+    "resources/js/Pages/food-delivery/user-web/search/index.vue",
+    "resources/js/Pages/food-delivery/user-web/cart/index.vue",
+    "resources/js/Pages/food-delivery/user-web/checkout/index.vue",
+    "resources/js/Pages/food-delivery/user-web/orders/show.vue",
+    "resources/js/Pages/food-delivery/user-web/profile.vue"
+  ]
+}

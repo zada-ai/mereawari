@@ -1,113 +1,38 @@
 <?php
 
-use App\Http\Controllers\LandingHeaderController;
+use App\Http\Controllers\LandingAreaController;
+use App\Http\Controllers\LandingApplicationController;
+use App\Http\Controllers\LandingApplyController;
+use App\Http\Controllers\LandingNewsletterController;
+use App\Http\Controllers\LandingSeoController;
+use App\Http\Controllers\LandingSubscriberController;
 use App\Http\Controllers\LandingHomeController;
-use App\Http\Controllers\LandingDriverController;
-use App\Http\Controllers\LandingUserController;
-use App\Http\Controllers\LandingContactController;
-use App\Http\Controllers\LandingAboutsController;
-use App\Http\Controllers\LandingQuickLinkController;
-use App\Http\Controllers\LandingSiteController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SingleLandingPageController;
 use App\Http\Controllers\SinglePageLandingHeaderController;
+use App\Http\Controllers\LandingLegalController;
+use App\Http\Controllers\LandingModuleController;
+use App\Http\Controllers\LandingPageController;
+use App\Http\Controllers\LandingSectionController;
+use App\Http\Controllers\LandingTranslateController;
 
-// landing template
-// Route::group(['prefix' => 'landing'], function () {
+// Public landing site (single page)
 Route::get('/', [LandingHomeController::class, 'homepage'])->name('landing.index');
-Route::get('/driver', [LandingDriverController::class, 'driverpage'])->name('landing.driver');
-Route::get('/aboutus', [LandingAboutsController::class, 'aboutuspage'])->name('landing.aboutus');
-Route::get('/user', [LandingUserController::class, 'userpage'])->name('landing.user');
-Route::get('/contact', [LandingContactController::class, 'contactpage'])->name('landing.contact');
-Route::get('/privacy', [LandingQuickLinkController::class, 'privacypage'])->name('landing.privacy');
-Route::get('/compliance', [LandingQuickLinkController::class, 'compliancepage'])->name('landing.compliance');
-Route::get('/terms', [LandingQuickLinkController::class, 'termspage'])->name('landing.terms');
-Route::get('/dmv', [LandingQuickLinkController::class, 'dmvpage'])->name('landing.dmv');
+Route::get('/sitemap.xml', [LandingSeoController::class, 'sitemap'])->name('landing.sitemap');
+Route::get('/privacy', [LandingLegalController::class, 'show'])->defaults('slug', 'privacy')->name('landing.privacy');
+Route::get('/compliance', [LandingLegalController::class, 'show'])->defaults('slug', 'compliance')->name('landing.compliance');
+Route::get('/terms', [LandingLegalController::class, 'show'])->defaults('slug', 'terms')->name('landing.terms');
+Route::get('/refund-policy', [LandingLegalController::class, 'show'])->defaults('slug', 'refund-policy')->name('landing.refund');
+Route::get('/shipping-policy', [LandingLegalController::class, 'show'])->defaults('slug', 'shipping-policy')->name('landing.shipping');
+Route::get('/cancellation-policy', [LandingLegalController::class, 'show'])->defaults('slug', 'cancellation-policy')->name('landing.cancellation');
 
+// Seller and delivery partner applications, and the newsletter signup
+Route::get('/apply/{type}', [LandingApplyController::class, 'show'])->whereIn('type', ['vendor', 'rider'])->name('landing.apply');
+Route::post('/apply/{type}', [LandingApplyController::class, 'store'])->whereIn('type', ['vendor', 'rider'])->middleware('throttle:5,10')->name('landing.apply.store');
+Route::post('/landing/newsletter', [LandingNewsletterController::class, 'subscribe'])->middleware('throttle:6,1')->name('landing.newsletter');
 
+Route::post('/landing/check-area', [LandingAreaController::class, 'check'])->middleware('throttle:30,1')->name('landing.check_area');
 
-
-// landingsite-homepage 
-Route::group(['prefix' => 'landing-home', 'middleware' => 'permission:landing_home'], function () {
-    Route::get('/', [LandingHomeController::class, 'index'])->name('landing_home.index');
-    Route::middleware('remove_empty_query')->get('/list', [LandingHomeController::class, 'list'])->name('landing_home.list');
-    Route::get('/create', [LandingHomeController::class, 'create'])->name('landing_home.create');
-    Route::post('/store', [LandingHomeController::class, 'store'])->name('landing_home.store');
-    Route::get('/edit/{id}', [LandingHomeController::class, 'edit'])->name('landing_home.edit');
-    Route::post('/update/{landingHome}', [LandingHomeController::class, 'update'])->name('landing_home.update');
-    Route::delete('/delete/{landingHome}', [LandingHomeController::class, 'destroy'])->name('landing_home.delete');
-});
-
-
-// landingsite-aboutus 
-Route::group(['prefix' => 'landing-aboutus', 'middleware' => 'permission:landing_aboutus'], function () {
-    Route::get('/', [LandingAboutsController::class, 'index'])->name('landing_abouts.index');
-    Route::middleware('remove_empty_query')->get('/list', [LandingAboutsController::class, 'list'])->name('landing_abouts.list');
-    Route::get('/create', [LandingAboutsController::class, 'create'])->name('landing_abouts.create');
-    Route::post('/store', [LandingAboutsController::class, 'store'])->name('landing_abouts.store');
-    Route::get('/edit/{id}', [LandingAboutsController::class, 'edit'])->name('landing_abouts.edit');
-    Route::post('/update/{landingAbouts}', [LandingAboutsController::class, 'update'])->name('landing_abouts.update');
-    Route::delete('/delete/{landingAbouts}', [LandingAboutsController::class, 'destroy'])->name('landing_abouts.delete');
-});
-
-Route::group(['prefix' => 'landing-driver', 'middleware' => 'permission:landing_driver'], function () {
-    Route::get('/', [LandingDriverController::class, 'index'])->name('landing_driver.index');
-    Route::middleware('remove_empty_query')->get('/list', [LandingDriverController::class, 'list'])->name('landing_driver.list');
-    Route::get('/create', [LandingDriverController::class, 'create'])->name('landing_driver.create');
-    Route::post('/store', [LandingDriverController::class, 'store'])->name('landing_driver.store');
-    Route::get('/edit/{id}', [LandingDriverController::class, 'edit'])->name('landing_driver.edit');
-    Route::post('/update/{landingDriver}', [LandingDriverController::class, 'update'])->name('landing_driver.update');
-    Route::delete('/delete/{landingDriver}', [LandingDriverController::class, 'destroy'])->name('landing_driver.delete');
-});
-
-Route::group(['prefix' => 'landing-user', 'middleware' => 'permission:landing_user'], function () {
-    Route::get('/', [LandingUserController::class, 'index'])->name('landing_user.index');
-    Route::middleware('remove_empty_query')->get('/list', [LandingUserController::class, 'list'])->name('landing_user.list');
-    Route::get('/create', [LandingUserController::class, 'create'])->name('landing_user.create');
-    Route::post('/store', [LandingUserController::class, 'store'])->name('landing_user.store');
-    Route::get('/edit/{id}', [LandingUserController::class, 'edit'])->name('landing_user.edit');
-    Route::post('/update/{landingUser}', [LandingUserController::class, 'update'])->name('landing_user.update');
-    Route::delete('/delete/{landingUser}', [LandingUserController::class, 'destroy'])->name('landing_user.delete');
-});
-
-// landingsite-Header-Footer 
-Route::group(['prefix' => 'landing-header', 'middleware' => 'permission:header_footer'], function () {
-    Route::get('/', [LandingHeaderController::class, 'home'])->name('landing_header.index');
-    Route::get('/list', [LandingHeaderController::class, 'list'])->name('landing_header.list');
-    Route::get('/create', [LandingHeaderController::class, 'create'])->name('landing_header.create');
-    Route::post('/store', [LandingHeaderController::class, 'store'])->name('landing_header.store');
-    Route::get('/edit/{id}', [LandingHeaderController::class, 'edit'])->name('landing_header.edit');
-    Route::post('/update/{landingHeader}', [LandingHeaderController::class, 'update'])->name('landing_header.update');
-    Route::delete('/delete/{landingHeader}', [LandingHeaderController::class, 'destroy'])->name('landing_header.delete');
-    Route::get('/get-color-settings', [LandingHeaderController::class, 'getColorSettings']);
-    Route::post('/update-color-settings', [LandingHeaderController::class, 'updateColorSettings']);
-});
-
-// landingsite-Quick Links 
-Route::group(['prefix' => 'landing-quicklink', 'middleware' => 'permission:landing_quicklinks'], function () {
-    Route::get('/', [LandingQuickLinkController::class, 'index'])->name('landing_quicklink.index');
-    Route::get('/list', [LandingQuickLinkController::class, 'list'])->name('landing_quicklink.list');
-    Route::get('/create', [LandingQuickLinkController::class, 'create'])->name('landing_quicklink.create');
-    Route::post('/store', [LandingQuickLinkController::class, 'store'])->name('landing_quicklink.store');
-    Route::get('/edit/{id}', [LandingQuickLinkController::class, 'edit'])->name('landing_quicklink.edit');
-    Route::post('/update/{landingQuickLink}', [LandingQuickLinkController::class, 'update'])->name('landing_quicklink.update');
-    Route::delete('/delete/{landingQuickLink}', [LandingQuickLinkController::class, 'destroy'])->name('landing_quicklink.delete');
-});
-
-// landingsite-Contact 
-Route::group(['prefix' => 'landing-contact', 'middleware' => 'permission:landing_contact'], function () {
-    Route::get('/', [LandingContactController::class, 'index'])->name('landing_contact.index');
-    Route::get('/list', [LandingContactController::class, 'list'])->name('landing_contact.list');
-    Route::get('/create', [LandingContactController::class, 'create'])->name('landing_contact.create');
-    Route::post('/store', [LandingContactController::class, 'store'])->name('landing_contact.store');
-    Route::get('/edit/{id}', [LandingContactController::class, 'edit'])->name('landing_contact.edit');
-    Route::post('/update/{landingContact}', [LandingContactController::class, 'update'])->name('landing_contact.update');
-    Route::delete('/delete/{landingContact}', [LandingContactController::class, 'destroy'])->name('landing_contact.delete');
-});
-// landingsite-Contact 
-Route::group(['prefix' => 'landing-contact'], function () {
-    Route::post('/contactmessage', [LandingContactController::class, 'contact_message'])->name('landing_contact.contactmessage');
-});
 // single landing page
 Route::group(['prefix' => 'single-landing-page', 'middleware' => 'permission:single_landing_page'], function () {
     Route::get('/', [SingleLandingPageController::class, 'index'])->name('singlelandingpage.index');
@@ -120,7 +45,7 @@ Route::group(['prefix' => 'single-landing-page', 'middleware' => 'permission:sin
 });
 // single landing page
 Route::group(['prefix' => 'single-landing-page'], function () {
-    Route::post('/contactmessage', [SingleLandingPageController::class, 'contact_message'])->name('singlelandingpage.contactmessage');
+    Route::post('/contactmessage', [SingleLandingPageController::class, 'contact_message'])->middleware('throttle:5,10')->name('singlelandingpage.contactmessage');
 });
 
 // single-landingsite-Header-Footer 
@@ -136,3 +61,49 @@ Route::group(['prefix' => 'single-landing-header-footer', 'middleware' => 'permi
     Route::post('/update-color-settings', [SinglePageLandingHeaderController::class, 'updateColorSettings']);
 });
 
+
+// Landing CMS: module cards, legal pages and AI translate (same permission as the single landing page)
+Route::group(['prefix' => 'landing-modules', 'middleware' => 'permission:single_landing_page'], function () {
+    Route::get('/', [LandingModuleController::class, 'index'])->name('landing_modules.index');
+    Route::get('/list', [LandingModuleController::class, 'list'])->name('landing_modules.list');
+    Route::get('/edit/{id}', [LandingModuleController::class, 'edit'])->name('landing_modules.edit');
+    Route::post('/update/{id}', [LandingModuleController::class, 'update'])->name('landing_modules.update');
+    Route::post('/toggle/{id}', [LandingModuleController::class, 'toggle'])->name('landing_modules.toggle');
+    Route::post('/reorder', [LandingModuleController::class, 'reorder'])->name('landing_modules.reorder');
+});
+
+Route::group(['prefix' => 'landing-legal-pages', 'middleware' => 'permission:single_landing_page'], function () {
+    Route::get('/', [LandingPageController::class, 'index'])->name('landing_pages.index');
+    Route::get('/list', [LandingPageController::class, 'list'])->name('landing_pages.list');
+    Route::get('/edit/{id}', [LandingPageController::class, 'edit'])->name('landing_pages.edit');
+    Route::post('/update/{id}', [LandingPageController::class, 'update'])->name('landing_pages.update');
+});
+
+Route::post('/landing-cms/translate', [LandingTranslateController::class, 'translate'])
+    ->middleware('permission:single_landing_page')
+    ->name('landing_cms.translate');
+
+Route::group(['prefix' => 'landing-sections', 'middleware' => 'permission:single_landing_page'], function () {
+    Route::get('/', [LandingSectionController::class, 'index'])->name('landing_sections.index');
+    Route::get('/list', [LandingSectionController::class, 'list'])->name('landing_sections.list');
+    Route::get('/edit/{id}', [LandingSectionController::class, 'edit'])->name('landing_sections.edit');
+    Route::post('/update/{id}', [LandingSectionController::class, 'update'])->name('landing_sections.update');
+    Route::post('/toggle/{id}', [LandingSectionController::class, 'toggle'])->name('landing_sections.toggle');
+    Route::post('/reorder', [LandingSectionController::class, 'reorder'])->name('landing_sections.reorder');
+});
+
+Route::group(['prefix' => 'landing-applications', 'middleware' => 'permission:single_landing_page'], function () {
+    Route::get('/', [LandingApplicationController::class, 'index'])->name('landing_applications.index');
+    Route::get('/list', [LandingApplicationController::class, 'list'])->name('landing_applications.list');
+    Route::get('/export', [LandingApplicationController::class, 'export'])->name('landing_applications.export');
+    Route::post('/update/{id}', [LandingApplicationController::class, 'update'])->name('landing_applications.update');
+    Route::delete('/delete/{id}', [LandingApplicationController::class, 'destroy'])->name('landing_applications.delete');
+});
+
+Route::group(['prefix' => 'landing-newsletter', 'middleware' => 'permission:single_landing_page'], function () {
+    Route::get('/', [LandingSubscriberController::class, 'index'])->name('landing_newsletter.index');
+    Route::get('/list', [LandingSubscriberController::class, 'list'])->name('landing_newsletter.list');
+    Route::get('/export', [LandingSubscriberController::class, 'export'])->name('landing_newsletter.export');
+    Route::post('/toggle/{id}', [LandingSubscriberController::class, 'toggle'])->name('landing_newsletter.toggle');
+    Route::delete('/delete/{id}', [LandingSubscriberController::class, 'destroy'])->name('landing_newsletter.delete');
+});

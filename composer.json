@@ -43,7 +43,13 @@
         "psr-4": {
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
+            "Database\\Seeders\\": "database/seeders/",
+            "Modules\\Courier\\": "modules/Courier/",
+            "Modules\\Ecommerce\\": "modules/Ecommerce/",
+            "Modules\\FoodDelivery\\": "modules/FoodDelivery/",
+            "Modules\\Grocery\\": "modules/Grocery/",
+            "Modules\\Pharmacy\\": "modules/Pharmacy/",
+            "Modules\\WhatsApp\\": "modules/WhatsApp/"
         },
          "files": [
             "app/Helpers/helpers.php"

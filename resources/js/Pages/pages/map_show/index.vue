@@ -22,7 +22,7 @@ export default {
   setup(props) {
     const { t } = useI18n();
     const form = useForm({
-      map_show: props.settings ? props.settings.map_show || 'classic_layout' : 'classic_layout',
+      map_show: 'morden_layout',
     });
 
     const errors = ref({});
@@ -100,31 +100,18 @@ export default {
                 <div class="col-lg-6">
                   <div class="mb-5">
                     <div class="card rounded border border-2 shadow-lg" style="width: 19rem;">
-                      <label class="map_show_true">
-                        <img class="rounded p-2 map-img" alt="show_map" src="@assets/images/show-map.jpeg" width="100%" height="250px" />
-                        <h5 class="text-center mt-3">{{ t('with_map') || 'With Map' }}</h5>
-                        <div class="form-check form-check-success" style="margin-left: 140px;">
-                          <input type="radio" :disabled="app_for === 'demo'" name="map_show" value="classic_layout" class="form-check-input" v-model="form.map_show" />
-                        </div>
-                      </label>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-lg-6">
-                  <div class="mb-5">
-                    <div class="card rounded border border-2 shadow-lg" style="width: 19rem;">
                       <label class="map_show_false">
-                        <img class="rounded p-2 map-img" alt="hide_map" src="@assets/images/hide-map.jpeg" width="100%" height="250px" />
-                        <h5 class="text-center mt-3">{{ t('without_map') || 'Without Map' }}</h5>
+                        <img class="rounded p-2 map-img" alt="super_app_home" src="@assets/images/hide-map.jpeg" width="100%" height="250px" />
+                        <h5 class="text-center mt-3">{{ t('super_app_home') || 'Super App Home' }}</h5>
                         <div class="form-check form-check-success" style="margin-left: 140px;">
-                          <input type="radio" :disabled="app_for === 'demo'" name="map_show" value="morden_layout" class="form-check-input" v-model="form.map_show" />
+                          <input type="radio" :disabled="app_for === 'demo'" name="map_show" value="morden_layout" class="form-check-input" v-model="form.map_show" checked />
                         </div>
                       </label>
                     </div>
                   </div>
                 </div>
               </div>
+              <p class="text-muted mb-0">Classic map home layout has been removed. The user app always uses the modern super-app home.</p>
               <div class="text-end mt-3">
                 <button type="submit" class="btn btn-primary">{{ t('update') || 'Update' }}</button>
               </div>

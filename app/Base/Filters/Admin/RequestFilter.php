@@ -174,7 +174,12 @@ class RequestFilter implements FilterContract
     }
     public function transport_type($builder, $value = 'all'){
         if($value !== 'all'){
-            $builder->where('transport_type',$value);
+            $values = array_values(array_filter(array_map('trim', explode(',', $value))));
+            if (count($values) > 1) {
+                $builder->whereIn('transport_type', $values);
+            } elseif (count($values) === 1) {
+                $builder->where('transport_type', $values[0]);
+            }
         }
     }
     public function is_bid_ride($builder, $value = 'all'){

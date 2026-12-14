@@ -176,7 +176,6 @@ export default {
                     params.status = filter.status;
                 }
                 // Debug: Check what params are being sent
-                console.log("Params sent:", params);
 
                 const response = await axios.get(`/rental-package-types/list`, { params });
                 results.value = response.data.results;

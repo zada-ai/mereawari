@@ -96,17 +96,25 @@ elseif ($referrer && $referrer->hasRole('driver') && $isDriver) {
     $requiredSpentOrEarn = $driverEarnCond;
 }
 
-// Ride count condition
+// Ride count condition (taxi/delivery only — food trips use separate settlement)
 if ($enableByRideCount === 1) {
 
     if ($isUser) {
         $completedRides = Request::where('user_id', $user->id)
             ->where('is_completed', 1)
+            ->where(function ($q) {
+                $q->whereNull('transport_type')
+                    ->orWhere('transport_type', '!=', 'food');
+            })
             ->count();
 
     } elseif ($isDriver && $user->driver) {
         $completedRides = Request::where('driver_id', $user->driver->id)
             ->where('is_completed', 1)
+            ->where(function ($q) {
+                $q->whereNull('transport_type')
+                    ->orWhere('transport_type', '!=', 'food');
+            })
             ->count();
     } else {
         $completedRides = 0;
@@ -117,7 +125,7 @@ if ($enableByRideCount === 1) {
     }
 }
 
-// Earning/spent condition
+// Earning/spent condition (exclude food bills from taxi referral thresholds)
 if (!$conditionsMet && $enableByEarning === 1) {
 
     if ($isUser) {
@@ -125,6 +133,10 @@ if (!$conditionsMet && $enableByEarning === 1) {
             ->join('requests', 'request_bills.request_id', '=', 'requests.id')
             ->where('requests.user_id', $user->id)
             ->where('requests.is_completed', 1)
+            ->where(function ($q) {
+                $q->whereNull('requests.transport_type')
+                    ->orWhere('requests.transport_type', '!=', 'food');
+            })
             ->sum('request_bills.total_amount');
 
         if ($totalSpent >= $requiredSpentOrEarn) {
@@ -137,6 +149,10 @@ if (!$conditionsMet && $enableByEarning === 1) {
             ->join('requests', 'request_bills.request_id', '=', 'requests.id')
             ->where('requests.driver_id', $user->driver->id)
             ->where('requests.is_completed', 1)
+            ->where(function ($q) {
+                $q->whereNull('requests.transport_type')
+                    ->orWhere('requests.transport_type', '!=', 'food');
+            })
             ->sum('request_bills.driver_commision');
 
         if ($totalEarned >= $requiredSpentOrEarn) {
@@ -481,6 +497,10 @@ public static function checkAndApplyDriverReferral(User $user)
             if ($enableRideCond == 1 && $rideTarget > 0) {
                 $completedRides = Request::where('driver_id', $driverId)
                     ->where('is_completed', 1)
+                    ->where(function ($q) {
+                        $q->whereNull('transport_type')
+                            ->orWhere('transport_type', '!=', 'food');
+                    })
                     ->count();
 
                 if ($completedRides >= $rideTarget) {
@@ -493,6 +513,10 @@ public static function checkAndApplyDriverReferral(User $user)
                     ->join('requests', 'request_bills.request_id', '=', 'requests.id')
                     ->where('requests.driver_id', $driverId)
                     ->where('requests.is_completed', 1)
+                    ->where(function ($q) {
+                        $q->whereNull('requests.transport_type')
+                            ->orWhere('requests.transport_type', '!=', 'food');
+                    })
                     ->sum('request_bills.driver_commision');
 
                 if ($totalEarning >= $earnTarget) {
@@ -511,6 +535,10 @@ public static function checkAndApplyDriverReferral(User $user)
             if ($enableRideCond == 1 && $rideTarget > 0) {
                 $completedRides = Request::where('driver_id', $driverId)
                     ->where('is_completed', 1)
+                    ->where(function ($q) {
+                        $q->whereNull('transport_type')
+                            ->orWhere('transport_type', '!=', 'food');
+                    })
                     ->count();
 
                 if ($completedRides >= $rideTarget) {
@@ -523,6 +551,10 @@ public static function checkAndApplyDriverReferral(User $user)
                     ->join('requests', 'request_bills.request_id', '=', 'requests.id')
                     ->where('requests.driver_id', $driverId)
                     ->where('requests.is_completed', 1)
+                    ->where(function ($q) {
+                        $q->whereNull('requests.transport_type')
+                            ->orWhere('requests.transport_type', '!=', 'food');
+                    })
                     ->sum('request_bills.driver_commision');
 
                 if ($totalEarning >= $earnTarget) {

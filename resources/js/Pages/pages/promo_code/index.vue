@@ -263,7 +263,6 @@ export default {
   },
   mounted() {
         this.filter.service_location_id = this.selectedLocation;
-        console.log("this.filter.service_location_id",this.filter.service_location_id);
         this.fetchDatas();
         const savedPage = localStorage.getItem("promo-code/list");
         if(savedPage){

@@ -1426,7 +1426,7 @@ href="{{ config('app.url') }}terms" rel="noreferrer"
 target="_blank">
 Terms</a>
 <a style="text-decoration: none; color: #000000"
-href="mailto:dilip@misoftwares.com" rel="noreferrer"
+href="mailto:dhilipkumar.kgcas@gmail.com" rel="noreferrer"
 target="_blank">
 
 | Questions? Email us at  {{ $invoice['mail_from_address'] }}

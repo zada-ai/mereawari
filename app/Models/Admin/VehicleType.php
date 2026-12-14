@@ -32,8 +32,7 @@ class VehicleType extends Model
     protected $fillable = [
          'name', 'icon', 'capacity','is_accept_share_ride','active','company_key',
          'description','supported_vehicles','short_description','size',
-         'is_taxi', 'icon_types_for','trip_dispatch_type',
-         'weekly_banner_promotion_amount','monthly_banner_promotion_amount'
+         'is_taxi', 'icon_types_for','trip_dispatch_type','map_icon'
     ];
 
     /**
@@ -51,7 +50,7 @@ class VehicleType extends Model
      * @var array
      */
     public $deletableFiles = [
-        'icon'
+        'icon', 'map_icon'
     ];
 
     /**
@@ -120,6 +119,16 @@ class VehicleType extends Model
         return Storage::disk(env('FILESYSTEM_DRIVER'))->url(file_path($this->uploadPath(), $value));
     }
 
+    /** Full URL of the optional top-view map marker image. */
+    public function getMapIconAttribute($value)
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        return Storage::disk(env('FILESYSTEM_DRIVER'))->url(file_path($this->uploadPath(), $value));
+    }
+
     /**
      * The default file upload path.
      *
@@ -179,29 +188,5 @@ class VehicleType extends Model
     public function subVehicleTypeDetail()
     {
         return $this->hasMany(SubVehicleType::class, 'vehicle_type_id', 'id');
-    }
-
-    public static function bannerAmountCaseSql(string $planColumn): string
-    {
-        return "CASE
-                    WHEN {$planColumn} = 'weekly' THEN vt.weekly_banner_promotion_amount
-                    WHEN {$planColumn} = 'monthly' THEN vt.monthly_banner_promotion_amount
-                    ELSE 0
-                END";
-    }
-
-    public static function resolveDriverBannerContext(int $userId)
-    {
-        return \Illuminate\Support\Facades\DB::table('drivers as d')
-            ->join('driver_vehicle_types as dvt', 'dvt.driver_id', '=', 'd.id')
-            ->join('vehicle_types as vt', 'vt.id', '=', 'dvt.vehicle_type')
-            ->select(
-                'd.id as driver_id',
-                'd.banner_promotion_plan',
-                \Illuminate\Support\Facades\DB::raw(self::bannerAmountCaseSql('d.banner_promotion_plan') . ' AS banner_promotion_amount')
-            )
-            ->where('d.user_id', $userId)
-            ->where('dvt.signed_vehicle', true)
-            ->first();
     }
 }

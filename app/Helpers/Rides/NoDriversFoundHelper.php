@@ -44,6 +44,11 @@ trait NoDriversFoundHelper
             // $body = custom_trans('no_driver_found_body',[],$request_detail->userDetail->lang);
             Log::info('nodriverfound');
 
+            // Food delivery owns customer copy via FoodDelivery notifications; still cancel the trip.
+            if (($request_detail->transport_type ?? null) === 'food') {
+                continue;
+            }
+
             if ($request_detail->userDetail()->exists()) {
 
                 if($request_detail->userDetail->fcm_token){

@@ -23,7 +23,7 @@ class BannerImageModel extends Model
      */
     protected $keyType = 'string';
 
-    protected $fillable = ['title','bannertype','image','active','imageurl','appmodule_id','description','button_name','previewimage', 'enable_banner_button', 'banner_bg_color','banner_title_color','banner_description_color','banner_button_color','banner_button_text_color','banner_layout'];
+    protected $fillable = ['title','bannertype','image','active','imageurl','appmodule_id','description','button_name','previewimage', 'enable_banner_button', 'banner_bg_color','banner_title_color','banner_description_color','banner_button_color','banner_button_text_color'];
 
     public $deletableFiles = [
         'image'

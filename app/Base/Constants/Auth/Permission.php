@@ -272,7 +272,7 @@ const TOGGLE_MAIL_TEMPLATE = 'toggle-mail-template';
 /* ongoing request view */
     const ONGOING_REQUEST_VIEW = 'ongoing-request-view';
 
-/* dispatch monitor view */
+/* dispatch monitor */
     const DISPATCH_MONITOR_VIEW = 'dispatch-monitor-view';
 
 /* delivery req view*/
@@ -549,11 +549,6 @@ const DISPATHCER_CHAT = 'dispatcher-chat';
     const FRANCHISE_OWNER_REPORT= 'franchise-owner-report';
 
     const FRANCHISE_ADDONS = 'franchise_addons';
-
-// Franchiser Referral Settings
-    const FRANCHISER_REFERRAL_SETTINGS_VIEW = 'franchiser-referral-settings-view';
-    const FRANCHISER_REFERRAL_TRACKING_VIEW = 'franchiser-referral-tracking-view';
-
 //single landing page
 
    const SINGLE_LANDING_HOME = 'single_landing_page';
@@ -585,7 +580,17 @@ const DISPATHCER_CHAT = 'dispatcher-chat';
     const OPEN_AI_SETUP = 'open-ai-setup';
     const SOCIAL_AUTH_SETTINGS = 'social-auth-settings';
 
-//popular cities
+    // WhatsApp Booking Agent addon
+    const WHATSAPP = 'whatsapp';
+    const WHATSAPP_CONFIGURATION = 'whatsapp_configuration';
+    const WHATSAPP_SESSIONS = 'whatsapp_sessions';
+    const WHATSAPP_CONVERSATIONS = 'whatsapp_conversations';
+    const WHATSAPP_MESSAGE_LOGS = 'whatsapp_message_logs';
+    const WHATSAPP_TEMPLATES = 'whatsapp_templates';
+    const WHATSAPP_REPORTS = 'whatsapp_reports';
+    const WHATSAPP_FLOW_EDITOR = 'whatsapp_flow_editor';
+
+    //popular cities
     const VIEW_POPULAR_CITIES = 'view-popular-cities';
     const DELETE_POPULAR_CITIES = 'delete-popular-cities';
     const EDIT_POPULAR_CITIES = 'edit-popular-cities';

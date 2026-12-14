@@ -1,0 +1,12 @@
+<script>
+import StoreOwnerQueueList from '../../../Components/StoreOwnerQueueList.vue';
+
+export default {
+  components: { StoreOwnerQueueList },
+  props: { app_for: String },
+};
+</script>
+
+<template>
+  <StoreOwnerQueueList queue="pending" title="Pending Store Owners" :app_for="app_for" />
+</template>

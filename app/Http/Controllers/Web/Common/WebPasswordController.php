@@ -38,11 +38,18 @@ class WebPasswordController extends BaseController
     }
 
     /**
-     * Redirect to unauthorized exception page
+     * Show the "set a new password" form for a password-reset link.
      */
-    public function createPassword(Request $request)
+    public function createPassword(Request $request, $token, $email)
     {
-        return view('common.createPassword', compact('request'));
+        $user = $this->resolveUserFromEmail($email);
+        $tokenValid = $user && $this->broker->tokenExists($user, $token);
+
+        return view('common.createPassword', [
+            'token' => $token,
+            'email' => $email,
+            'tokenValid' => $tokenValid,
+        ]);
     }
 
     public function updatePassword(PasswordUpdateRequest $request, $token, $email)
@@ -50,19 +57,20 @@ class WebPasswordController extends BaseController
         $user = $this->resolveUserFromEmail($email);
 
         if (!$user || !$this->broker->tokenExists($user, $token)) {
-            $this->throwCustomValidationException(
-                'The password reset token is invalid or has expired.',
-                'password'
-            );
+            return back()->withErrors([
+                'password' => 'The password reset token is invalid or has expired.',
+            ]);
         }
 
         $password = $request->input('password');
 
         $user->forceFill(['password' => bcrypt($password)])->save();
 
-        $message = trans('succes_messages.department_added_succesfully');
+        $this->broker->deleteToken($user);
 
-        return redirect('login')->with('success', $message);
+        return redirect()
+            ->route('password.reset.form', ['token' => $token, 'email' => $email])
+            ->with('success', 'Your password has been updated. You can now log in from the app.');
     }
 
     /**

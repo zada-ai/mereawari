@@ -83,7 +83,6 @@ export default {
             map.on(L.Draw.Event.DELETED, function (event) {
                 const layers = event.layers;
                 layers.eachLayer(function (layer) {
-                    console.log('Deleted layer:', layer);
                     // Remove layer from your polygons array
                     polygons = polygons.filter(p => p !== layer);
                 });

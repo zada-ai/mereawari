@@ -33,6 +33,7 @@ use App\Mail\WelcomeMail;
 use Illuminate\Support\Facades\Mail;
 use App\Jobs\Mails\SendMailNotification;
 use App\Models\MailOtp;
+use App\Services\Auth\OtpVerificationService;
 use App\Mail\OtpMail;
 use App\Http\Requests\Auth\Registration\ValidateEmailOTPRequest;
 use App\Http\Requests\Auth\Registration\SendRegistrationMailOTPRequest;
@@ -133,34 +134,12 @@ class UserRegistrationController extends LoginController
 
         $email = $request->input('email');
 
-        $mail_otp_exists =  MailOtp::where('email', $email)->exists();
-        $otp = mt_rand(100000, 999999);
-        if(env('APP_FOR') == 'demo') {
-            $otp = 123456;
+        $otp = app(OtpVerificationService::class)->issueEmail((string) $email);
+
+        if (!OtpVerificationService::testModeEnabled()) {
+            Mail::to($email)->send(new OtpMail($otp));
         }
 
-        if($mail_otp_exists == false)
-        {
-
-        $newOTP = MailOtp::create([
-            'email' => $email,
-            'otp' => $otp,
-            'verified' => false,
-        ]);
-
-
-          Mail::to($email)->send(new OtpMail($otp));
-
-        }else{
-
-           $mailOtp = MailOtp::where('email', $email)->first();
-
-
-           $mailOtp->update(['otp' => $otp,'verified'=>false]);
-
-           Mail::to($email)->send(new OtpMail($otp));
-
-        }
         return response()->json(['success'=>true]);
 
     }
@@ -175,18 +154,10 @@ class UserRegistrationController extends LoginController
      */
     public function validateEmailOTP(ValidateEmailOTPRequest $request)
     {
-        $otp = $request->otp;
-        $email = $request->email;
-
-        $verify_otp = MailOtp::where('email' ,$email)->where('otp', $otp)->exists();
-
-
-        if ($verify_otp == false)
-        {
+        // Expiring, attempt-limited server-side check; marks the e-mail verified on success.
+        if (!app(OtpVerificationService::class)->confirmEmail((string) $request->email, (string) $request->otp)) {
             $this->throwCustomValidationException(['message' => "The otp provided has Invaild" ]);
         }
-
-        MailOtp::where('email' ,$email)->where('otp', $otp)->update(['verified' => true]);
 
         return response()->json(['success'=>true]);
     }
@@ -222,14 +193,8 @@ class UserRegistrationController extends LoginController
              $validate_exists_email = $this->user->belongsTorole(Role::USER)->where('email', $request->email)->exists();
 
         if ($validate_exists_email) {
-
-             if($request->is_web){
-
-                $user = $this->user->belongsTorole(Role::USER)->where('email', $request->email)->first();
-
-                return $this->authenticateAndRespond($user, $request, $needsToken=true);
-
-            }
+            // Never hand out a session/token for an existing account from the (unauthenticated)
+            // registration endpoint - that would be a login without any credential.
             $this->throwCustomException('Provided email has already been taken');
         }
 
@@ -244,15 +209,13 @@ class UserRegistrationController extends LoginController
         $validate_exists_mobile = $this->user->belongsTorole(Role::USER)->where('mobile', $mobile)->exists();
 
         if ($validate_exists_mobile) {
-
-            if($request->is_web){
-
-                $user = $this->user->belongsTorole(Role::USER)->where('mobile', $mobile)->first();
-
-                return $this->authenticateAndRespond($user, $request, $needsToken=true);
-
-            }
+            // Never hand out a token for an existing account from the unauthenticated register endpoint.
             $this->throwCustomException('Provided mobile has already been taken');
+        }
+
+        // Registering must be backed by a server-side proof that the caller owns this mobile number.
+        if (!app(OtpVerificationService::class)->verifyMobileForRequest($request, (string) $mobile)) {
+            $this->throwCustomException('Mobile number is not verified. Please verify the OTP first.');
         }
 
         if (!$country_data) {
@@ -475,16 +438,8 @@ class UserRegistrationController extends LoginController
             $profile['name'] = $displayName;
         }
 
-        if (empty($profile['email']) && $this->requestHasAny($request, ['email'])) {
-            $profile['email'] = (string) $this->requestValue($request, ['email']);
-        }
-
-        if (empty($profile['provider_id'])) {
-            $userIdentifier = (string) $this->requestValue($request, ['user_identifier', 'userIdentifier'], '');
-            if ($userIdentifier !== '') {
-                $profile['provider_id'] = $userIdentifier;
-            }
-        }
+        // Identity (subject / e-mail) comes ONLY from the verified Apple token. The client-supplied
+        // email / user_identifier are unauthenticated and must never select or link an account.
 
         return $profile;
     }
@@ -831,36 +786,54 @@ class UserRegistrationController extends LoginController
      * @response {"success":true,"message":"password_updated_successfuly"}
      */
     public function updatePassword(Request $request)
-{
- 
-    $user = User::whereHas('roles', function ($q) {
-            $q->where('slug', Role::USER); // OR ->where('id', Role::USER)
-        })
-        ->where(function ($q) use ($request) {
-            if ($request->filled('email')) {
-                $q->where('email', $request->email);
-            }
+    {
+        $request->validate([
+            'password' => 'required|string|min:6|max:100',
+            'email' => 'required_without:mobile|nullable|email',
+            'mobile' => 'required_without:email|nullable|string|max:18',
+        ]);
 
-            if ($request->filled('mobile')) {
-                $q->where('mobile', $request->mobile);
-            }
-        })
-        ->first();
+        $otpService = app(OtpVerificationService::class);
+        $mobile = $request->filled('mobile') ? (string) $request->mobile : null;
+        $email = $request->filled('email') ? (string) $request->email : null;
 
-    if (!$user) {
+        // Identity of the account is decided by the proof, never by the request alone.
+        if ($mobile) {
+            $proved = $otpService->verifyMobileForRequest($request, $mobile);
+        } else {
+            $proved = $otpService->consumeVerifiedEmail($email);
+        }
+
+        if (!$proved) {
+            return response()->json([
+                'success' => false,
+                'message' => custom_api_trans('invalid_otp_provided')
+            ], 422);
+        }
+
+        $user = User::whereHas('roles', function ($q) {
+                $q->where('slug', Role::USER);
+            })
+            ->when($mobile, fn ($q) => $q->where('mobile', $mobile), fn ($q) => $q->where('email', $email))
+            ->first();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => custom_api_trans('user_not_found')
+            ], 404);
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password)
+        ]);
+
+        // Sign out every existing session of the account.
+        $user->tokens()->delete();
+
         return response()->json([
-            'success' => false,
-            'message' => 'User not found'
-        ], 404);
+            'success' => true,
+            'message' => custom_api_trans('password_updated_successfully')
+        ]);
     }
-
-    $user->update([
-        'password' => Hash::make($request->password)
-    ]);
-
-    return response()->json([
-        'success' => true,
-        'message' => 'Password updated successfully'
-    ]);
-}
 }

@@ -18,6 +18,8 @@ use App\Models\Admin\SubscriptionDetail;
 use App\Models\Payment\UserWalletHistory;
 use App\Models\Payment\OwnerWalletHistory;
 use App\Models\Payment\DriverWalletHistory;
+use App\Services\Payments\VerifiedPayment;
+use App\Services\Payments\PaymentVerificationException;
 use App\Base\Constants\Masters\WalletRemarks;
 use App\Jobs\Notifications\SendPushNotification;
 
@@ -27,6 +29,36 @@ trait StorePaymentDetailForRideHelper
 
     protected function validatePay($request)
     {
+
+        if (! empty($request['food_order_id']) && class_exists(\Modules\FoodDelivery\Services\FoodPaymentValidator::class)) {
+            $validator = app(\Modules\FoodDelivery\Services\FoodPaymentValidator::class);
+            $request = $validator->normalizePaymentParams($request);
+            $validator->assertCanPay($request);
+        }
+
+        if (! empty($request['courier_order_id']) && class_exists(\Modules\Courier\Services\CourierPaymentValidator::class)) {
+            $validator = app(\Modules\Courier\Services\CourierPaymentValidator::class);
+            $request = $validator->normalizePaymentParams($request);
+            $validator->assertCanPay($request);
+        }
+
+        if (! empty($request['grocery_order_id']) && class_exists(\Modules\Grocery\Services\GroceryPaymentValidator::class)) {
+            $validator = app(\Modules\Grocery\Services\GroceryPaymentValidator::class);
+            $request = $validator->normalizePaymentParams($request);
+            $validator->assertCanPay($request);
+        }
+
+        if (! empty($request['pharmacy_order_id']) && class_exists(\Modules\Pharmacy\Services\PharmacyPaymentValidator::class)) {
+            $validator = app(\Modules\Pharmacy\Services\PharmacyPaymentValidator::class);
+            $request = $validator->normalizePaymentParams($request);
+            $validator->assertCanPay($request);
+        }
+
+        if (! empty($request['ecommerce_order_id']) && class_exists(\Modules\Ecommerce\Services\EcommercePaymentValidator::class)) {
+            $validator = app(\Modules\Ecommerce\Services\EcommercePaymentValidator::class);
+            $request = $validator->normalizePaymentParams($request);
+            $validator->assertCanPay($request);
+        }
 
         $payment = $this->validatePayment($request);
 
@@ -45,6 +77,26 @@ trait StorePaymentDetailForRideHelper
             }
             $currency = $user->countryDetail->currency_code ?? "PHP";
             $payment_params['currency'] = $currency;
+
+            if (! empty($payment_params['food_order_id']) && empty($payment_params['payment_for'])) {
+                $payment_params['payment_for'] = 'food';
+            }
+
+            if (! empty($payment_params['courier_order_id']) && empty($payment_params['payment_for'])) {
+                $payment_params['payment_for'] = 'courier';
+            }
+
+            if (! empty($payment_params['grocery_order_id']) && empty($payment_params['payment_for'])) {
+                $payment_params['payment_for'] = 'grocery';
+            }
+
+            if (! empty($payment_params['pharmacy_order_id']) && empty($payment_params['payment_for'])) {
+                $payment_params['payment_for'] = 'pharmacy';
+            }
+
+            if (! empty($payment_params['ecommerce_order_id']) && empty($payment_params['payment_for'])) {
+                $payment_params['payment_for'] = 'ecommerce';
+            }
 
             PaymentRequest::create($payment_params);
 
@@ -78,6 +130,26 @@ trait StorePaymentDetailForRideHelper
             $query = $query->where('request_id',$request['request_id']);
             $payment_for = null;
         }
+        if(isset($request['food_order_id']) && $request['food_order_id']){
+            $query = $query->where('food_order_id',$request['food_order_id']);
+            $payment_for = null;
+        }
+        if(isset($request['courier_order_id']) && $request['courier_order_id']){
+            $query = $query->where('courier_order_id',$request['courier_order_id']);
+            $payment_for = null;
+        }
+        if(isset($request['grocery_order_id']) && $request['grocery_order_id']){
+            $query = $query->where('grocery_order_id',$request['grocery_order_id']);
+            $payment_for = null;
+        }
+        if(isset($request['pharmacy_order_id']) && $request['pharmacy_order_id']){
+            $query = $query->where('pharmacy_order_id',$request['pharmacy_order_id']);
+            $payment_for = null;
+        }
+        if(isset($request['ecommerce_order_id']) && $request['ecommerce_order_id']){
+            $query = $query->where('ecommerce_order_id',$request['ecommerce_order_id']);
+            $payment_for = null;
+        }
         if($payment_for){
             $query = $query->where('payment_for',$request['payment_for']);
         }
@@ -92,10 +164,102 @@ trait StorePaymentDetailForRideHelper
         return $payment;
     }
 
+    /**
+     * The ONLY safe way to settle a payment: the provider has confirmed it server-side.
+     *
+     * Runs under a row lock so concurrent callbacks (browser return + webhook) settle once, is
+     * idempotent for an already-settled payment, and refuses under-payment, a currency mismatch or a
+     * provider payment id that already settled another payment.
+     *
+     * @throws PaymentVerificationException
+     */
+    protected function settleVerifiedPayment($payment_id, VerifiedPayment $verified, $database)
+    {
+        return DB::transaction(function () use ($payment_id, $verified, $database) {
+            $payment = PaymentRequest::where('id', $payment_id)->lockForUpdate()->first();
+
+            if (!$payment) {
+                throw new PaymentVerificationException('Payment not found');
+            }
+
+            if ($payment->status === 'S' || $payment->is_paid) {
+                return $payment; // already settled: callbacks are idempotent
+            }
+
+            if ($payment->status === 'F') {
+                throw new PaymentVerificationException('Payment was marked failed');
+            }
+
+            if ($verified->amount + 0.009 < (float) $payment->amount) {
+                Log::warning('payment_verification_amount_mismatch', [
+                    'payment' => $payment->id, 'gateway' => $verified->gateway,
+                    'expected' => $payment->amount, 'paid' => $verified->amount,
+                ]);
+                throw new PaymentVerificationException('Paid amount is lower than the amount due');
+            }
+
+            if ($verified->currency && $payment->currency
+                && strcasecmp($verified->currency, $payment->currency) !== 0
+                && env('APP_FOR') !== 'demo') {
+                Log::warning('payment_verification_currency_mismatch', [
+                    'payment' => $payment->id, 'gateway' => $verified->gateway,
+                    'expected' => $payment->currency, 'paid' => $verified->currency,
+                ]);
+                throw new PaymentVerificationException('Paid currency does not match');
+            }
+
+            $reused = PaymentRequest::where('gateway', $verified->gateway)
+                ->where('gateway_reference', $verified->reference)
+                ->where('id', '!=', $payment->id)
+                ->exists();
+            if ($reused) {
+                Log::warning('payment_verification_reference_reused', [
+                    'payment' => $payment->id, 'gateway' => $verified->gateway, 'reference' => $verified->reference,
+                ]);
+                throw new PaymentVerificationException('This provider payment was already used');
+            }
+
+            $payment->forceFill([
+                'gateway' => $verified->gateway,
+                'gateway_reference' => $verified->reference,
+                'amount_paid' => $verified->amount,
+                'currency_paid' => $verified->currency,
+                'verified_at' => now(),
+            ])->save();
+
+            return $this->makePayment($payment->id, $database);
+        });
+    }
+
     protected function makePayment($payment_id,$database)
     {
         PaymentRequest::where('id',$payment_id)->update(['is_paid'=>true,'status'=>'S']);
         $payment = $this->getPayment($payment_id);
+
+        if ($payment->payment_for === 'food' && ! empty($payment->food_order_id)
+            && class_exists(\Modules\FoodDelivery\Services\FoodPaymentSettlementService::class)) {
+            return app(\Modules\FoodDelivery\Services\FoodPaymentSettlementService::class)->settle($payment, $database);
+        }
+
+        if ($payment->payment_for === 'courier' && ! empty($payment->courier_order_id)
+            && class_exists(\Modules\Courier\Services\CourierPaymentSettlementService::class)) {
+            return app(\Modules\Courier\Services\CourierPaymentSettlementService::class)->settle($payment, $database);
+        }
+
+        if ($payment->payment_for === 'grocery' && ! empty($payment->grocery_order_id)
+            && class_exists(\Modules\Grocery\Services\GroceryPaymentSettlementService::class)) {
+            return app(\Modules\Grocery\Services\GroceryPaymentSettlementService::class)->settle($payment, $database);
+        }
+
+        if ($payment->payment_for === 'pharmacy' && ! empty($payment->pharmacy_order_id)
+            && class_exists(\Modules\Pharmacy\Services\PharmacyPaymentSettlementService::class)) {
+            return app(\Modules\Pharmacy\Services\PharmacyPaymentSettlementService::class)->settle($payment, $database);
+        }
+
+        if ($payment->payment_for === 'ecommerce' && ! empty($payment->ecommerce_order_id)
+            && class_exists(\Modules\Ecommerce\Services\EcommercePaymentSettlementService::class)) {
+            return app(\Modules\Ecommerce\Services\EcommercePaymentSettlementService::class)->settle($payment, $database);
+        }
 
         $amount = ($payment->amount);
         $payment_for = $payment->payment_for;
@@ -253,6 +417,11 @@ trait StorePaymentDetailForRideHelper
               
                 $request_detail->update(['is_paid' => true]);
 
+                // Food trips: driver share is credited by FoodDriverEarningsService on settlement.
+                // Do not also credit taxi TRIP_COMMISSION here (would double-pay the driver).
+                if (($request_detail->transport_type ?? null) === 'food' || ! empty($request_detail->food_order_id)) {
+                    return $payment;
+                }
 
                 $driver_commision = $request_detail->requestBill->driver_commision;
                 if($request_detail->driverDetail->owner()->exists())

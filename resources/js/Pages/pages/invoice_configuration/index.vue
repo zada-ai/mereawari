@@ -36,7 +36,6 @@ export default {
   },
   setup(props) {
     const { t } = useI18n();
-    console.log(props.invoice_configuration);
     const form = useForm({
       privacy_policy_link: props.invoice_configuration ? props.invoice_configuration.privacy_policy_link || "" : "",
       terms_and_conditions_link: props.invoice_configuration ? props.invoice_configuration.terms_and_conditions_link || "" : "",

@@ -148,7 +148,6 @@ export default {
       try {
           const response = await axios.get(`/referral-translation/referral-condition`);
           results.value = response.data.data;
-          console.log("results.value",results.value);
       } catch (error) {
           console.error(t('error_fetching_onboarding_screen'), error);
       }
@@ -157,7 +156,6 @@ export default {
       try {
           const response = await axios.get(`/referral-translation/driver-referral-condition`);
           driverResults.value = response.data.data;
-          console.log("driverResults.value",driverResults.value);
       } catch (error) {
           console.error(t('error_fetching_onboarding_screen'), error);
       }
@@ -203,7 +201,7 @@ export default {
                 <div class="referralScreen">                 
                   <div class="overlap">                    
                     <div class="card banner-cards rounded-0" style="background-color: #001CAD;">
-                      <div class="fs-15  text-white" 
+                      <div class="fs-12  text-white" 
                           v-html="results.user_banner?.data.description">
                       </div>                     
                     </div>
@@ -371,7 +369,7 @@ export default {
 .referralScreen{
   width: 300px;
   height: 550px;
-  background-image: url(/images/referral.png);
+  background-image: url(/images/referral.jpeg);
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
@@ -379,7 +377,7 @@ export default {
 .cards{
   position: relative;
   top: 165px;
-  left: 14px;
+  left: 16px;
   z-index: 2;
   width: 248px;
   height: 217px;

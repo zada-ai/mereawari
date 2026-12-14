@@ -16,7 +16,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Rebytes'),
 
     /*
     |--------------------------------------------------------------------------
@@ -180,8 +180,7 @@ return [
         App\Providers\UBServiceProvider::class,
         App\Base\Libraries\Access\AccessServiceProvider::class,
         App\Providers\TranslationServiceProvider::class,
-        App\Providers\UpdateServiceProvider::class,
-        App\Providers\ZoneWiseServiceProvider::class, // ZONEWISE 
+        App\Providers\UpdateServiceProvider::class, 
         
 
 

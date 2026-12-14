@@ -110,7 +110,13 @@ class SupportTicket extends Model
     }
     public function getUserNameAttribute()
     {
-        return $this->user?->name ?? $this->driver?->name;
+        if ($this->user) {
+            return $this->user->name;
+        }
+        if ($this->driver) {
+            return $this->driver->name;
+        }
+        return null;
     }
 
     public function getAdminNameAttribute()

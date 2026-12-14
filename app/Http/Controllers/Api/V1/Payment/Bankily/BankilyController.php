@@ -59,7 +59,6 @@ class BankilyController extends ApiController
                 'client_id' => 'ebankily',
             ],
         ]);
-        dd($response);
 
         $result = $response->getBody()->getContents();
 
@@ -82,14 +81,13 @@ class BankilyController extends ApiController
                 'client_id' => 'ebankily',
             ],
         ]);
-        dd($response);
 
         $result = $response->getBody()->getContents();
 
         return $this->respondSuccess($result);
 
     }
-    
+
     /**
      * Initialize Payment
      * 
@@ -130,8 +128,8 @@ class BankilyController extends ApiController
 
         $result = $response->getBody()->getContents();
 
-        dd($result);
-
+        // parseXmlResponse is not defined on this controller (or a parent) -
+        // this call will throw until a real implementation is added here.
         $parsedData = $this->parseXmlResponse($result);
 
         // dd($parsedData['status']);

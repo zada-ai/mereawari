@@ -64,7 +64,6 @@ export default {
       }
       loading.value = true;
       try {
-        console.log("Form Data:", form.data()); // Log form data
         const response = await axios.post('/report/owner-report-download', form.data(), {
           responseType: 'blob',
         });

@@ -69,8 +69,6 @@ export default {
 
         const disable_options = props.disable_options;
 
-console.log("disable_options");
-console.log(disable_options);
 
         // Calculate the maximum value from the earnings data
         const maxValue = Math.max(...(props.earningsChartData.values || []));
@@ -465,7 +463,6 @@ console.log(disable_options);
                 const response = await axios.get(`/download-driver-report/${id}`,  {
                 responseType: 'blob', // Expecting a file blob response
                 });
-                console.log("response",response);
                 
                 // Create a URL for the file blob
                 const url = window.URL.createObjectURL(new Blob([response.data]));

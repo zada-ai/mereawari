@@ -273,7 +273,7 @@ export default {
                                 </thead>
                                 <tbody v-if="results.length > 0">
                                     <tr v-for="(result, index) in results" :key="index">
-                                        <td>{{ result.hero_para }}</td>
+                                        <td>{{ stripHtmlTags(result.hero_para) }}</td>
                                         <td>{{ result.language }}</td>
                                         <td>
                                             <div class="dropdown">

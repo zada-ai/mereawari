@@ -1,0 +1,3586 @@
+{
+    "@@locale": "en",
+    "login": "Login",
+    "signup": "Signup",
+    "welcome": "Welcome",
+    "continueN": "Continue",
+    "continueAsGuestText": "Continue as Guest",
+    "browseWithoutAccountText": "Browse restaurants and menus without signing in. You'll need to log in to place an order or book a ride.",
+    "selectContry": "Select Country",
+    "emailAddressOrMobileNumber": "Email address or mobile number",
+    "email": "Email",
+    "and": "and",
+    "byContinuing": "By continuing, you agree to the",
+    "terms": "terms of service",
+    "privacyPolicy": "privacy policy",
+    "select": "Select",
+    "chooseLanguage": "Select Language",
+    "mobile": "Mobile",
+    "validEmailMobile": "Please enter valid email or mobile number",
+    "enterEmailMobile": "Please enter email or mobile number",
+    "cancel": "Cancel",
+    "otpSendContent": "An One Time Password (OTP) has been sent to this number or email",
+    "passwordContent": "Please enter the password you have set for the number or email below",
+    "change": "CHANGE",
+    "password": "Password",
+    "signInUsingOtp": "Sign in using OTP",
+    "enterYourPassword": "Enter your password",
+    "forgetPassword": "Forget Password",
+    "enterOtp": "Enter OTP",
+    "signInUsingPass": "Sign in using password",
+    "resendOtp": "Resend OTP",
+    "confirm": "Confirm",
+    "register": "Register",
+    "name": "Name",
+    "enterYourName": "Enter your name",
+    "enterYourMobile": "Enter your mobile number",
+    "validMobile": "Please enter valid mobile number",
+    "enterYourEmail": "Enter your email address",
+    "validEmail": "Please enter valid email address",
+    "skip": "Skip",
+    "isThisCorrect": "Is this correct ? ",
+    "edit": "Edit",
+    "duration": "Duration",
+    "distance": "Distance",
+    "typeofRide": "Type of Ride",
+    "fareBreakup": "Fare Breakup",
+    "basePrice": "Base Price",
+    "distancePrice": "Distance Price",
+    "timePrice": "Time Price",
+    "waitingPrice": "Waiting Price",
+    "convenienceFee": "Convenience Fee",
+    "discount": "Discount",
+    "taxes": "Taxes",
+    "tripSummary": "Trip Summary",
+    "enterUserName": "Please enter user name",
+    "enterEmail": "Please enter email address",
+    "enterMobile": "Please enter mobile number",
+    "enterPassword": "Please enter password",
+    "validPassword": "Please enter valid password",
+    "gender": "Gender",
+    "selectGender": "Select Gender",
+    "minPassRequired": "minimum 8 characters required",
+    "requiredField": "Required field",
+    "enterNewPassword": "Enter your new password",
+    "applyRefferal": "Apply Refferal",
+    "enterRefferalCode": "Enter refferal code",
+    "apply": "Apply",
+    "myAccount": "My Account",
+    "personalInformation": "Personal Information",
+    "notifications": "Notifications",
+    "history": "History",
+    "payment": "Payment",
+    "referEarn": "Refer & Earn",
+    "changeLanguage": "Change Language",
+    "favoriteLocation": "Favorite Location",
+    "sos": "SOS",
+    "deleteAccount": "Delete Account",
+    "general": "General",
+    "mapAppearance": "Map Appearance",
+    "chatWithUs": "Chat With Us",
+    "makeComplaint": "Make Complaint",
+    "faq": "FAQ",
+    "privacyPolicyAccounts": "Privacy Policy",
+    "mobileNumber": "Mobile Number",
+    "emailAddress": "Email Address ",
+    "changePassword": "Change Password",
+    "logout": "Logout",
+    "whereAreYouGoing": "Where are you going ?",
+    "service": "Service",
+    "taxi": "Taxi",
+    "commercial": "Commercial",
+    "sendAndReceive": "Send and Receive Packages with Ease",
+    "ourParcelService": "Our parcel services make sending and receiving packages simple and convenient",
+    "sendParcel": "Send Parcel",
+    "receiveParcel": "Receive Parcel",
+    "menu": "Menu",
+    "update": "Update",
+    "youCanEdit": "You can edit your *** here",
+    "noNotification": "No notifications available",
+    "historyDetails": "History Details",
+    "cancelled": "Cancelled",
+    "upcoming": "Upcoming",
+    "completed": "Completed",
+    "cash": "Cash",
+    "wallet": "Wallet",
+    "card": "Card",
+    "upi": "Upi",
+    "mins": "mins",
+    "km": "KM",
+    "regular": "Regular",
+    "rental": "Rental 111",
+    "bidding": "Bidding",
+    "walletBalance": "Wallet Balance",
+    "transferMoney": "Transfer Money",
+    "addMoney": "Add Money",
+    "recentTransactions": "Recent Transactions",
+    "enterAmountHere": "Enter Amount Here",
+    "enterMobileNumber": "Enter Mobile Number",
+    "pay": "Pay",
+    "shareYourInviteCode": "Share your invite code",
+    "invite": "Invite",
+    "favorites": "Favorites",
+    "home": "Home",
+    "work": "Work",
+    "addMore": "Add More",
+    "tapAddAddress": "Tap to add address",
+    "newaddress": "New Address",
+    "save": "Save",
+    "delete": "Delete",
+    "deleteAddress": "Are you sure you want to delete this address?",
+    "deleteAddressSubText": "It will be removed from all services",
+    "deleteSos": "Delete Sos",
+    "deleteContact": "Are you sure to Delete this Contact?",
+    "yes": "Yes",
+    "no": "No",
+    "addContact": "Add a Contact",
+    "nososContacts": "No SOS contacts found.",
+    "addContactsText": "Add contacts now to ensure your safety.",
+    "selectContact": "Select Contact",
+    "adminChat": "Admin Chat",
+    "typeMessage": "Type a message...",
+    "chooseComplaint": "Choose your complaint",
+    "complaintdetails": "Complaint Details",
+    "writeYourComplaint": "Write your complaint here...",
+    "submit": "Submit",
+    "complaintLength": "Complaint must be at least * characters long.",
+    "complaintSubmited": "Complaint has been submitted",
+    "settings": "Settings",
+    "comeBackSoon": "Come back soon!",
+    "logoutText": "Are you sure do you want to Logout?",
+    "deleteText": "Deleting your account will erase all personal data. Do you want to proceed?",
+    "deleteDetailText": "We have received your request to delete your account. It will be deactivated within ** hours and permanently deleted after *** days, along with any unused credits, promotions, or rewards.",
+    "noHistory": "No history found.",
+    "noHistoryText": "Make a new booking to view it here.",
+    "pickupAddress": "Pickup address",
+    "destinationAddress": "Destination address",
+    "addStopAddress": "Add stop address",
+    "selectFromMap": "Select from Map",
+    "searching": "Searching...",
+    "searchResult": "Search Result",
+    "minimumSearchLength": "Please enter minimum * characters to search",
+    "searchPlaces": "Search places",
+    "confirmLocation": "Confirm Location",
+    "recentSearchHistory": "Search History",
+    "receiverDetails": "Receiver Details",
+    "receiveMyself": "Receive MySelf",
+    "instructions": "Instructions",
+    "optional": "optional",
+    "selectReceiver": "Select Receiver",
+    "senderDetails": "Sender Details",
+    "sendMyself": "Send MySelf",
+    "onDemand": "On Demand",
+    "rideDetails": "Ride details",
+    "preference": "Select Your Preference",
+    "luggage": "Luggage",
+    "pet": "Pet",
+    "rideNow": "Ride Now",
+    "coupon": "Coupon",
+    "now": "Now",
+    "reset": "Reset",
+    "scheduleRide": "Schedule Ride",
+    "applyCoupon": "Apply Coupon",
+    "applyCouponText": "Apply coupon to claim the offer",
+    "couponInvalid": "Please enter valid coupon code",
+    "choosePayment": "Choose Payment",
+    "rideFare": "Ride Fare",
+    "estimateFare": "Total estimated fare.",
+    "infoText": "The price may change if you modify the pickup or drop-off location.",
+    "infoWaitingPrice": "Waiting charges of *** per minute apply after the driver has been waiting for * minutes.",
+    "pickupLocation": "Pickup Location",
+    "dropLocation": "Drop Location",
+    "offerYourFare": "Offer Your Fare",
+    "minimumRecommendedFare": "Recommended fare minimum ***",
+    "createRequest": "Create Request",
+    "discoverYourDriver": "Discover your Driver",
+    "bookingDetails": "Booking Details",
+    "manageRide": "Manage Ride",
+    "cancelRide": "Cancel Ride",
+    "cancelRideText": "Do you want to cancel this ride?",
+    "lookingNearbyDrivers": "Looking For Nearby Drivers",
+    "currentFare": "Current Fare",
+    "onTheWay": "Driver is on the way",
+    "driverArriveText": "The driver will arrive within ** minutes be ready to meet him.",
+    "rideCharge": "Ride Charge",
+    "selectCancelReason": "Please select the reason for cancellation",
+    "driverArrived": "Driver Arrived",
+    "arrivedMessage": "After * minutes, a *** /min surcharge applies for additional waiting time.",
+    "reachingDestination": "Reaching Destination",
+    "leaveFeedback": "Leave Feedback",
+    "lastRideReview": "How was your last ride with *?",
+    "addReview": "Add Review",
+    "loadingUnloadingTimeInfo": "Free ** mins of loading-unloading time included",
+    "tripFare": "Trip Fare",
+    "amountPayable": "Amount Payable",
+    "goodsType": "Goods Type",
+    "selectGoodsType": "Select goods type",
+    "sender": "Sender",
+    "receiver": "Receiver",
+    "payAt": "Pay at",
+    "changeLower": "Change",
+    "readBeforeBooking": "Read before booking",
+    "deliveryInfoLoadingTime": "The fare includes ** minutes of free loading and unloading time.",
+    "deliveryInfoLoadingCharged": "Additional loading or unloading time will be charged at *** per minute.",
+    "deliveryInfoFare": "The fare may vary if there are changes in the route or location.",
+    "deliveryInfoParkingCharge": "Customers are responsible for any parking charges incurred.",
+    "deliveryInfoOverloading": "Overloading is strictly prohibited.",
+    "loose": "Loose",
+    "qty": "Qty",
+    "remove": "Remove",
+    "notifyAdmin": "Notify Admin",
+    "sosContacts": "SOS Contats",
+    "sosRideEmergencyText": "By clicking this button, the admin will be notified that you are in an emergency.",
+    "notifiedSuccessfully": "Notified Successfully.",
+    "view": "View",
+    "onGoingRides": "OnGoing Rides",
+    "arrived": "Arrived",
+    "tripStarted": "Trip Started",
+    "loadShipmentProof": "Load Shipment Proof",
+    "uploadShipmentProof": "Upload Shipment Proof",
+    "complaintListEmpty": "No complaint list available.",
+    "enterTheCredentials": "Please enter the credentials",
+    "failedUpdateDetails": "Failed to update details",
+    "clearNotifications": "Clear Notifications",
+    "clearNotificationsText": "Are you sure you clear all notifications?",
+    "clearAll": "Clear all",
+    "deleteNotification": "Delete Notification",
+    "deleteNotificationText": "Are you sure to Delete this Notification?",
+    "returnTrip": "Return trip",
+    "oneWayTrip": "One way trip",
+    "noDataAvailable": "No data available.",
+    "mapSettings": "Map Settings",
+    "googleMap": "Google Map",
+    "openStreet": "Open Street",
+    "paymentMethods": "Payment Methods",
+    "selectCards": "Select Cards",
+    "selectCardText": "You can choose which card numbers you want to display in the list of payment methods on the invoice.",
+    "addCard": "Add Card",
+    "success": "Success",
+    "okText": "OK",
+    "referralCodeCopy": "Referral code copied to clipboard!",
+    "referralInviteText": "Join me on **! using my invite code **** To make easy your ride",
+    "rideLater": "Ride later",
+    "rideLaterCancelText": "Are you sure you want to cancel this ride?",
+    "updateSuccess": "Details updated successfully",
+    "updateText": "Update ***",
+    "paymentSuccess": "Payment Success!",
+    "paymentFailed": "Payment Failed!",
+    "paymenyHistoryEmpty": "No payment history yet.",
+    "paymenyHistoryEmptyText": "Start your journey by booking a ride today!",
+    "cameraText": "Camera",
+    "galleryText": "Gallery",
+    "male": "Male",
+    "female": "Female",
+    "preferNotSay": "Prefer not to say",
+    "user": "User",
+    "driver": "Driver",
+    "noRidesFound": "No Rides Found",
+    "accepted": "Accepted",
+    "done": "Done",
+    "exclusiveOffers": "Exclusive offers",
+    "pleaseSelectReceiver": "Please select the receiver",
+    "pleaseEnterQuantity": "Please enter quantity",
+    "driverArrivedLocation": "Driver has arrived at the location",
+    "reachingDestinationInMinutes": "Reaching Destination in *** minutes",
+    "noDriverFound": "No Drivers Found. Try Again Later.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "availableDrivers": "Available drivers",
+    "offeredRideFare": "Offered ride fare ***",
+    "pleaseSelectCredentials": "Please select credentials",
+    "pleaseGiveRatings": "Please give ratings",
+    "rideCancelled": "Ride Cancelled",
+    "rideCancelledByDriver": "Ride was cancelled by driver",
+    "rideScheduledSuccessfully": "Ride scheduled successfully",
+    "paymentMethod": "Payment Method",
+    "tax": "Tax",
+    "adminCommission": "Admin Commission",
+    "total": "Total",
+    "back": "Back",
+    "minimumRideFareError": "Offer ride fare must be greater than minimum fare.",
+    "maximumRideFareError": "Offer ride fare must lesser than maximum fare.",
+    "ratings": "Ratings",
+    "totalRides": "Total Rides",
+    "others": "OTHERS",
+    "national": "National",
+    "normal": "Normal",
+    "openBody": "Open Body",
+    "packBody": "Pack Body",
+    "capacity": "Capacity",
+    "capacityContent": "You can select the desired passenger range here",
+    "category": "Category",
+    "categoryContent": "Select your preferred vehicle category below",
+    "permit": "Permit",
+    "permitContent": "Select the appropriate permit below",
+    "bodyType": "Body Type",
+    "bodyTypeContent": "Select your preferred body type below",
+    "applyFilter": "Apply Filters",
+    "pleaseSelectVehicle": "Please select the vehicle",
+    "notValidPhoneNumber": "The provided phone number is not valid",
+    "otpSendTo": "OTP send to ***",
+    "otpForLogin": "Otp for Login",
+    "testOtp": "Login to your account with test OTP ***",
+    "enterValidOtp": "Please enter valid OTP",
+    "verifySuccess": "Verified Successfully",
+    "pleaseEnterOtp": "please enter the OTP",
+    "selectProfileImage": "Select Profile Image",
+    "pleaseEnterRefferalCode": "Please enter referral code",
+    "loginSuccess": "Login Successfully",
+    "passCheck": "Password Changed Successfully",
+    "minComplaintText": "Complaint text must be more than *** characters",
+    "registerSuccess": "Registered Successfully",
+    "noInternetConnection": "No Internet Connection",
+    "noInternetCheckContent": "Please check your internet settings",
+    "recentSearchRoutes": "Search Routes",
+    "delivery": "Delivery",
+    "foodDelivery": "Food Delivery",
+    "grocery": "Grocery",
+    "foodDeliveryComingSoon": "Food delivery is coming soon. Browse restaurants and order your favourite meals here.",
+    "foodOrderingUnavailable": "Food ordering unavailable",
+    "foodOrderingDisabledMessage": "Food delivery is not enabled for customer ordering right now. Please try again later or contact support.",
+    "setDeliveryLocation": "Set delivery location",
+    "deliveryLocationRequired": "Set your delivery location to browse restaurants near you.",
+    "changeDeliveryLocation": "Change delivery location",
+    "foodDeliverTo": "Deliver to",
+    "foodOrderDeliciousMeals": "Order delicious meals from restaurants near you",
+    "foodTopRestaurants": "Top picks for you",
+    "foodPopularRestaurants": "Popular near you",
+    "foodPopularCuisines": "Cravings by cuisine",
+    "foodRecommendedForYou": "RECOMMENDED FOR YOU",
+    "foodVegMode": "VEG MODE",
+    "foodNearAndFast": "Near & Fast",
+    "foodOffers": "Offers",
+    "foodCuratedForYou": "Handpicked restaurants you'll love",
+    "foodTrendingNearYou": "Trending in your area",
+    "foodExploreByTaste": "Explore by taste",
+    "foodSeeAll": "See all",
+    "foodMenuItems": "Dishes",
+    "foodSearchHint": "Search restaurants, cuisines, or your favourite dishes",
+    "foodOrderNow": "Order now",
+    "foodFilters": "Filters",
+    "foodFilterSort": "Sort",
+    "foodFilterFastDelivery": "Fast delivery",
+    "foodFilterRatings": "Ratings",
+    "foodFilterDistance": "Distance",
+    "foodFilterCuisines": "Cuisines",
+    "foodSortBy": "Sort by",
+    "foodUnderMins": "Under {mins} mins",
+    "@foodUnderMins": {
+        "placeholders": {
+            "mins": {
+                "type": "int"
+            }
+        }
+    },
+    "foodWithinKm": "Within {km} km",
+    "@foodWithinKm": {
+        "placeholders": {
+            "km": {
+                "type": "int"
+            }
+        }
+    },
+    "foodClearFilters": "Clear all",
+    "foodApplyFilters": "Apply filters",
+    "foodMinRating": "Minimum rating",
+    "foodMaxDistance": "Max distance",
+    "foodMaxDeliveryTime": "Max delivery time",
+    "foodWithOffers": "With offers",
+    "foodAny": "Any",
+    "foodSortNearest": "Nearest",
+    "foodSortTopRated": "Top rated",
+    "foodSortFastest": "Fastest",
+    "foodSortPopular": "Popular",
+    "foodTryDifferentFilters": "Try adjusting your filters to see more restaurants.",
+    "foodClearCart": "Clear cart",
+    "foodClearCartConfirm": "Remove all items from your cart?",
+    "foodCustomize": "Customizable",
+    "foodAddOns": "Add-ons",
+    "foodViewCart": "View cart",
+    "foodItemsAdded": "{count, plural, =1{1 item added} other{{count} items added}}",
+    "foodHideNonVeg": "Hide non-veg",
+    "foodVegOnlyFilter": "Veg only filter",
+    "foodSearchMenu": "Search menu",
+    "foodNavBrowse": "Browse",
+    "foodNavDelivery": "Delivery",
+    "foodNavCart": "Cart",
+    "foodItemsInCart": "{count, plural, =1{1 item} other{{count} items}}",
+    "foodCartConflictTitle": "Different restaurant",
+    "foodCartConflictMessage": "Your cart has items from another restaurant. Clear the cart to continue.",
+    "foodPayNow": "Pay now",
+    "foodTrackOrder": "Track order",
+    "foodRateOrder": "Rate your order",
+    "foodRateOrderSubtitle": "All sections are optional — share feedback only where you want.",
+    "foodRateStore": "Restaurant",
+    "foodRateDriver": "Delivery partner",
+    "foodFoodRating": "Food Rating",
+    "foodDeliveryRating": "Delivery Rating",
+    "foodPastOrders": "Past Orders",
+    "foodActiveOrders": "Live orders",
+    "foodReorder": "Reorder",
+    "foodOrderedOn": "Ordered",
+    "foodBillTotal": "Bill Total",
+    "foodRateItems": "Your dishes",
+    "foodSkipRating": "Skip for now",
+    "foodSubmitRating": "Submit feedback",
+    "foodThanksForRating": "Thanks for your feedback!",
+    "foodRatingSubmitted": "Feedback submitted",
+    "foodRatingPoor": "Needs improvement",
+    "foodRatingFair": "Could be better",
+    "foodRatingGood": "Good",
+    "foodRatingGreat": "Great",
+    "foodRatingExcellent": "Excellent!",
+    "foodStoreCommentHint": "Optional comment about the restaurant",
+    "foodDriverCommentHint": "Optional comment about delivery",
+    "foodItemCommentHint": "Optional comment for this dish",
+    "foodDriverAssigned": "Driver assigned",
+    "foodDriverOnTheWay": "Driver is on the way",
+    "foodArrivedAtRestaurant": "Arrived at restaurant",
+    "foodArrivingSoon": "Arriving soon",
+    "foodWaitingForDriver": "Finding a driver…",
+    "foodLiveTracking": "Live tracking",
+    "foodDeliveryOtp": "Delivery OTP",
+    "foodTrackStepPlaced": "Placed",
+    "foodTrackStepAccepted": "Accepted",
+    "foodTrackStepPreparing": "Preparing",
+    "foodTrackStepReady": "Ready",
+    "foodTrackStepDriver": "Driver",
+    "foodTrackStepOnTheWay": "On the way",
+    "foodTrackStepDelivered": "Delivered",
+    "foodRestaurant": "Restaurant",
+    "foodOrderNo": "Order",
+    "foodOrderItems": "Order items",
+    "foodMoreItems": "more items",
+    "foodOrderAmount": "Order amount",
+    "foodOrderTotal": "Order total",
+    "foodOnWayToRestaurant": "Heading to restaurant",
+    "foodOnWayToCustomer": "Heading to customer",
+    "foodCancelDelivery": "Cancel delivery",
+    "foodCancelDeliverySure": "Are you sure you want to cancel this delivery?",
+    "foodCancelReasonTitle": "Why are you cancelling?",
+    "foodCancelConfirm": "Confirm cancellation",
+    "foodCancelFeeBreakdown": "Fee breakdown",
+    "foodCancelYouPay": "You pay",
+    "foodCancelRefundAmount": "Refund amount",
+    "foodCancelWarningPreparing": "Your food is being prepared. Cancelling now will incur a fee.",
+    "foodCancelSuccess": "Order cancelled",
+    "foodCompleteDelivery": "Complete delivery",
+    "foodCompleteDeliverySure": "Mark this delivery as complete?",
+    "foodSubtotal": "Subtotal",
+    "foodDeliveryFee": "Delivery fee",
+    "foodServiceTax": "Service tax",
+    "foodConvenienceFee": "Convenience fee",
+    "foodDiscount": "Discount",
+    "foodOrderNotes": "Delivery notes (optional)",
+    "foodPaymentMethods": "Payment method",
+    "foodCashOnDelivery": "Cash on delivery",
+    "foodCodBlocked": "Clear cancellation fee",
+    "foodCancelFeeDueCheckout": "Cancellation fee due: {amount}. Add wallet balance to clear it, or pay online.",
+    "@foodCancelFeeDueCheckout": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "foodWalletPayment": "Wallet",
+    "foodOnlinePayment": "Online payment",
+    "foodSelectPaymentGateway": "Choose payment gateway",
+    "foodNoPaymentGateways": "No online payment methods are enabled.",
+    "foodPaymentFailed": "Payment failed",
+    "foodCheckoutFeeNote": "Delivery fees and taxes are calculated when your order is placed.",
+    "foodRestaurantInfo": "Restaurant",
+    "foodStoreAddress": "Store address",
+    "foodChangeAddress": "Change",
+    "foodAddMoreItems": "Add more",
+    "foodApplyPromo": "Apply",
+    "foodApplyPromoTitle": "Apply promo",
+    "foodAvailablePromos": "Available promos",
+    "foodNoPromosAvailable": "No promo codes available right now.",
+    "foodEnterPromoCode": "Enter promo code",
+    "foodPromoSave": "Save {amount}",
+    "@foodPromoSave": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "foodPromoApplied": "{code} applied",
+    "@foodPromoApplied": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "foodMinOrderWarning": "Minimum order is {amount}. Add more items to checkout.",
+    "@foodMinOrderWarning": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "foodRefundPending": "Refund pending",
+    "foodRefundCompleted": "Refund completed",
+    "foodRefundDeclined": "Refund declined",
+    "foodRefundPendingHint": "Your refund request is under review. We’ll update you once it’s processed.",
+    "foodRefundCompletedHint": "The refund amount has been credited / processed.",
+    "foodRefundDeclinedHint": "This refund request was declined. Contact support if you need help.",
+    "foodRefundAmount": "Refund amount",
+    "foodCancellationFee": "Cancellation fee",
+    "foodRefundedOn": "Refunded on",
+    "foodBillDetails": "Bill details",
+    "foodPlaceOrder": "Place order",
+    "foodSetDeliveryLocation": "Set delivery location",
+    "foodFreeDelivery": "Free",
+    "foodProceedToCheckout": "Proceed to checkout",
+    "foodOrderSummary": "Order summary",
+    "foodOrderHistory": "Food orders",
+    "browseRestaurants": "Browse Restaurants",
+    "foodCartEmptyTitle": "Your cart is empty",
+    "foodCartEmptyMessage": "Discover restaurants near you and add your favourite dishes — they'll appear here ready to checkout.",
+    "foodCartEmptyHintFast": "Fast delivery",
+    "foodCartEmptyHintFresh": "Fresh & hot",
+    "foodCartEmptyHintOffers": "Great offers",
+    "searchFood": "Search Food",
+    "myCart": "My Cart",
+    "checkout": "Checkout",
+    "orderHistory": "Order History",
+    "addToCart": "Add to Cart",
+    "selectPackage": "Select Package",
+    "pleaseSelectGoodsType": "Please Select Goods Type",
+    "enterCardDetails": "Enter Card Details",
+    "saveCard": "Save Card",
+    "selectedPackage": "Selected Package",
+    "otherReason": "Other Reason",
+    "locationAccess": "Location access is needed for running the app, please enable it in settings and tap done",
+    "openSetting": "Open Setting",
+    "additional": "Additional",
+    "baseDistancePrice": "Base Distance Price",
+    "locationPermissionAllow": "allow location permission to get your current location",
+    "addStop": "Add Stop",
+    "outStation": "Outstation",
+    "pleaseSelectReturnDate": "Please select return date",
+    "getDropOff": "Get Dropped off",
+    "roundTrip": "Round Trip",
+    "keepTheCarTillReturn": "Keep the car till return",
+    "leaveOn": "Leave On",
+    "returnBy": "Return By",
+    "selectDate": "Select Date",
+    "offeredRide": "Offered Ride",
+    "myOfferedFare": "My Offered Fare",
+    "assigned": "Assigned",
+    "unAssigned": "Unassigned",
+    "biddingLimitCrossed": "Bidding Limit Crossed",
+    "chooseAdriver": "Choose a Driver",
+    "noBidRideContent": "No bids yet for your ride. We're finding drivers—please check back soon!",
+    "decline": "Decline",
+    "welcomeUser": "Welcome, User",
+    "minTime": "Min",
+    "pleaseEnterTheValidData": "Please enter the valid data",
+    "registeredSuccessfully": "Registered Successfully",
+    "lowWalletBalance": "Low wallet balance",
+    "getYourCurrentLocation": "allow location permission to get your current location",
+    "serviceNotAvailable": "Service not available for this location",
+    "cancellationFee": "Cancellation Fee",
+    "ride": "Ride",
+    "additionalCharges": "Additional Charges",
+    "showAppreciationTip": "Show appreciation with a tip!",
+    "addTip": "Add Tip",
+    "tips": "Tips",
+    "waitingChargeText": "a * /min surcharge applies for additional waiting time.",
+    "addTipError": "Please fill the tips field",
+    "pickMeHere": "Pick me here",
+    "payNow": "Pay Now",
+    "paid": "Paid",
+    "supportTicket": "Support Ticket",
+    "cardDetails": "Card Details",
+    "cards": "Cards",
+    "createTicket": "Create Ticket",
+    "title": "Title",
+    "selectTitle": "Select Title",
+    "selectArea": "Select Area",
+    "description": "Description :",
+    "enterDescription": "Enter Description",
+    "ticketId": "Ticket ID :",
+    "titleColonText": "Title :",
+    "assignTo": "Assigned to :",
+    "requestType": "Request Type",
+    "closed": "Closed",
+    "opened": "Opened",
+    "acknowledged": "Acknowledged",
+    "viewTicket": "View Ticket :",
+    "deleteCardText": "Are you sure, you want to delete this card ?",
+    "supportType": "Support Type :",
+    "notAssigned": "Not Assigned",
+    "attachments": "Attachments : ",
+    "send": "Send ",
+    "fillTheMessageField": "Please Fill the message field",
+    "supportEmptyText": "No support tickets found.",
+    "supportEmptySubText": "Need help? Create a new support request.",
+    "replyText": "Reply",
+    "messageText": "Message",
+    "enterMessage": "Enter Message...",
+    "fileLimitReached": "File Limit Reached",
+    "messageSuccessText": "Reply Message Sent Successfully",
+    "noMessagesHere": "No Messages Here",
+    "noAttachmentsText": "No Attachments Here",
+    "uploadMaxFile": "Upload File (Max: 8 Files)",
+    "filesUploaded": "File(s) Uploaded",
+    "noVehicleTypes": "No vehicle types available for this location",
+    "alert": "Alert",
+    "fillTheRequiredField": "Please Fill the required field",
+    "requestId": "Request ID",
+    "ticketCreated": "Ticket Created",
+    "admin": "Admin",
+    "reportIssues": "Report Issue",
+    "pending": "Pending",
+    "permissionDeniedText": "Permission denied",
+    "colorText": "Color",
+    "savedCards": "Saved Cards",
+    "downloadInvoice": "Download Invoice",
+    "addInstructions": "Add Instructions",
+    "clear": "Clear",
+    "invoiceSendContent": "Invoice send to your registered email",
+    "airportSurgefee": "Airport Surge Fee",
+    "uploadFile": "Upload File",
+    "searchByVehicleNumber": "Search by vehicle number",
+    "satellite": "Satellite",
+    "terrain": "Terrain",
+    "hybrid": "Hybrid",
+    "refresh": "Refresh",
+    "maxDistanceTitle": "Distance is too long",
+    "maxDistanceText": "Please make sure your route is within the limit.",
+    "changeRoute": "Change Route",
+    "viewAll": "View All",
+    "convertToOutstation": "Do you want to convert ride to Outstation?",
+    "preferenceTotal": "Preference Charges",
+    "preferenceNotAvailable": "Preference Not Available",
+    "selectSeats": "Select seats",
+    "shareRide": "Share ride",
+    "yourAccount": "Your Account",
+    "help": "Help",
+    "benefits": "Benefits",
+    "addProfilePhoto": "Add a Profile Photo so the driver can recognize you",
+    "smsVerification": "We'll send an SMS code for verification",
+    "tripId": "Trip ID",
+    "next": "Next",
+    "selectRecipientType": "Select recipient type and enter details",
+    "yourId": "Your ID",
+    "yourReferralCode": "Your Referral Code",
+    "referAndEarn": "Refer and Earn",
+    "referralHistory": "Referral History",
+    "howItWorks": "How It Works",
+    "addFromContact": "Add from Contact",
+    "addManually": "Add Manually",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "phoneNumber": "Phone Number",
+    "helpCenter": "Help Center",
+    "verify": "Verify",
+    "copy": "Copy",
+    "noReferralHistoryFound": "No Referral History Found",
+    "referralContentIsUnavailablePleaseTryAgainLater": "Referral content is unavailable. Please try again later.",
+    "nameRequired": "Name is required",
+    "phoneNumberRequired": "Phone number is required",
+    "noCardsAdded": "No Cards Added",
+    "noWalletHistory": "No Wallet History",
+    "enterNameIdOrPassport": "Please enter your name as it appears on your ID or passport.",
+    "enterYourGender": "Please enter your gender.",
+    "pleaseEnterMobileOrEmail": "Please enter your mobile number or email to continue.",
+    "dontHaveAnAccount": "Dont Have an Account?",
+    "signUsingOtp": "Sign in using OTP",
+    "signUsingPassword": "Sign in using Password",
+    "signIn": "Sign In",
+    "verifyYourAccount": "Verify Your Account",
+    "sendCode": "We've sent a 6-digit code to",
+    "changeNumber": "Change Number",
+    "verifyOtp": "Verify OTP",
+    "free": "Free",
+    "enterValidMobile": "Please enter valid mobile number",
+    "pleaseEnterMobileNumber": "please enter mobile number",
+    "enterValidEmail": "Please enter valid email address",
+    "forgotPassword": "Forgot Password",
+    "sendOtp": "Send OTP",
+    "signUp": "Sign Up",
+    "getStarted": "Tell us a bit about yourself to get started.",
+    "fullName": "Full Name",
+    "alreadyHaveAccount": "Already Have an Account?",
+    "confirmOtpNumber": "We'll send a one-time password (OTP) to this number to confirm your identity.",
+    "verifyMobileNumber": "Verify your mobile number",
+    "verifyPhone": "Verify Phone",
+    "updatePassword": "Update Password",
+    "userConnect": "User Connect",
+    "loginContent": "Login as User",
+    "addPrefrence": "AddPreference",
+    "preferences": "Preferences",
+    "planYourRide": "Plan your ride",
+    "changeEmail": "Change Email",
+    "verifyEmailId": "Verify your email id",
+    "verifyEmailText": "Verify Email",
+    "deliveryOutStation": "Delivery OutStation",
+    "deliveryRental": "Delivery Rental",
+    "deliveryRide": "Delivery Ride",
+    "pleaseContactAdminToBook": "Please contact admin to book your ride.",
+    "callAdmin": "Call Admin",
+    "transferText": "Transfer",
+    "saveUptoText": "Save 111 on your ride!",
+    "promoInfoText": "Use promo code 111 and save up to 222 on bookings above 333",
+    "tapToApply": "Tap to apply",
+    "couponAppliedSuccessfully": "Coupon applyed successfully",
+    "couponRemovedSuccessfully": "Coupon removed successfully",
+    "promoApplied": "111 applied",
+    "appliedPromoText": "111 savings with this coupon.",
+    "loadMore": "load more",
+    "agreeTermsText": "I agree to the",
+    "termsAndConditions": "Terms & Conditions",
+    "signupAgree": "By continuing, you agree to our",
+    "termsOfService": "Terms of Service",
+    "privacyPolicyText": "Privacy Policy.",
+    "theme": "Theme",
+    "online": "Online",
+    "selectRecipentTypeDetails": "Select recipient type and enter details.",
+    "choosePaymentMethods": "Choose Payment Method",
+    "backToHome": "Back to Home",
+    "noVehiclesAvailable": "No vehicles available",
+    "tripDetails": "Trip Details",
+    "giveRatings": "Give Ratings",
+    "skipForNow": "Skip for now",
+    "acceptTermsAndConditions": "Please accept Terms & Conditions to continue",
+    "permissionRequired": "Permission Required",
+    "contactsPermissionContent": "We need access to your contacts to add SOS contacts.",
+    "contactsPermissionSettingsContent": "Contacts access is disabled. Please enable it from Settings to continue.",
+    "tryAgain": "Try Again",
+    "openSettings": "Open Settings",
+    "activity": "Activity",
+    "invoiceDownloadedSuccessfully": "Invoice downloaded successfully!",
+    "invoiceDownloadFailed": "Invoice download failed. Please try again.",
+    "pickup": "Pickup",
+    "drop": "Drop",
+    "referralContentUnavailable": "Referral content is unavailable. Please try again later.",
+    "selected": "111 selected",
+    "pleaseTryAgainFewMoments": "Please try again in a few moments.",
+    "stop": "Stop 111",
+    "addAnyNotesRideSmoother": "Add any notes for the driver to make your ride smoother.",
+    "enterCouponCode": "Enter coupon code",
+    "myself": "Myself",
+    "saveCards": "SAVED CARDS",
+    "walletOption": "WALLET",
+    "onlinePayment": "ONLINE PAYMENT",
+    "verified": "Verified 111",
+    "veryBad": "Very Bad",
+    "bad": "Bad",
+    "good": "Good",
+    "veryGood": "Very Good",
+    "great": "Great",
+    "services": "Services",
+    "choosePickupLocation": "Choose pickup location",
+    "recentSearch": "Recent Search",
+    "activeJourney": "Active Journey",
+    "live": "LIVE",
+    "pickupTime": "Pickup Time:- ",
+    "someoneElseTakingThisRide": "Someone else taking this ride?",
+    "savedContacts": "Saved Contacts",
+    "chooseContact": "Choose contact",
+    "chooseLayout": "Choose Layout",
+    "classic": "Classic",
+    "modern": "Modern",
+    "selectedText": "Selected",
+    "noBookingsYet": "No bookings yet",
+    "youHaveAnyBookings": "You don’t have any bookings yet. Create one to get started.",
+    "bookNow": "Book Now",
+    "pricePerkm": "Price per km",
+    "pricePerMiles": "Price per mi",
+    "rideoptions": "Ride Options",
+    "activeride": "ACTIVE RIDE",
+    "requiredInfo": "Fill out this form",
+    "waitingForApprovelText": "Waiting for Approval",
+    "evaluatingProfile": "Your document didn't meet our requirements",
+    "tapToUploadImage": "Tap to Upload Image",
+    "pickImaeFrom": "Pick image from",
+    "profileDeclined": "Profile Declined",
+    "expiryDate": "Expiry Date",
+    "uploadDocument": "Upload Documents",
+    "profileApprove": "Please review the guidelines and resubmit",
+    "provideCompanyName": "Company name",
+    "reuploaded_declined": "Reuploaded and declined",
+    "reupload_document": "Reupload document",
+    "reuploaded_waiting_approval": "Reuploaded and waiting for approval",
+    "view_document": "View document",
+    "uploaded_approved": "Uploaded and approved",
+    "document": "Document",
+    "documents": "Documents",
+    "availableOffersText": "Available Offers",
+    "availableOffersSubText": "Apply a valid coupon code at checkout and the discount will be applied to your total fare.",
+    "onYourRidesText": "ON YOUR RIDE",
+    "addNewLocationText": "Add a new location",
+    "enterNameText": "Enter a name",
+    "saveImportantPlacesQuickAccessText": "Save your important places for quick access",
+    "tipText": "Tip:",
+    "favAddressAddSubText": "Add your Home and Work addresses to save time while booking.",
+    "historyFareBreakdownText": "Fare Breakdown",
+    "earningsFareText": "Earnings",
+    "tripEarningsText": "Trip Earnings",
+    "historyPageSubText": "View your past, upcoming and cancelled rides",
+    "historySummarySubText": "View summary and fare breakdown",
+    "historyTotalFareText": "Total Fare",
+    "noCompletedRidesText": "No Completed Rides",
+    "noCompletedRidesSubText": "You don't have any completed rides yet.",
+    "noUpcomingRidesText": "No Upcoming Rides",
+    "noUpcomingRidesSubText": "You don't have any upcoming rides.",
+    "noCancelledRidesText": "No Cancelled Rides",
+    "noCancelledRidesSubText": "You don't have any cancelled rides.",
+    "createNewRideText": "Create New Ride",
+    "createNewRideUpcomingShowText": "Your upcoming rides will appear here once you create them.",
+    "fareSummaryText": "Fare Summary",
+    "notificationPageEmptyText": "You're all caught up!",
+    "notificationPageEmptySubText": "No more notifications to show.",
+    "outstationPageSubText": "View your outstation rides history",
+    "profilePageSubText": "Manage your personal details",
+    "profilePageAddPhotoText": "Add a profile photo",
+    "profilePageAddPhotoSubText": "So users can recognize you easily",
+    "referalPageFriendsRewardsText": "More friends, more rewards!",
+    "faqPageSubText": "Frequently Asked Questions",
+    "chooseLayoutPageSubText": "Choose your preferred layout style",
+    "mapSettingsPageSubText": "Choose your preferred map style",
+    "sosAddTrustedContactText": "Add a trusted contact for your safety.",
+    "sosOnlyUseEmergencyText": "We'll only use this information in case of an emergency.",
+    "sosEmergencyContactsText": "Emergency Contacts",
+    "sosPageContactText": "Contact",
+    "sosPageContactsText": "Contacts",
+    "sosPageEmergencyCallText": "People we can call in an emergency",
+    "sosPageAddContactText": "+ Add a Contact",
+    "sosPageInfoSecureText": "Your information is kept secure",
+    "sosPageNoContactAddedText": "No contacts added",
+    "sosPageSecurityAndEmergenyText": "For your security, add at least one person that we can call in an emergency.",
+    "sosAddFromContactsText": "Add from contacts",
+    "createTicketSubText": "Raise a request and our team will get back to you.",
+    "createTickedAddMoreText": "+ Add More",
+    "createTicketDragDropText": "Drag & drop files here or ",
+    "createTicketBrowseText": "browse",
+    "createTicketMaxFilesText": "Max 8 files • png, jpg, jpeg, pdf, doc",
+    "createTicketClearButtonText": "Tap clear button to remove attachments",
+    "replayTicketText": "Reply to this ticket",
+    "walletAddCardLinkText": "Add a card to link to your wallet",
+    "walletTransactionSecureText": "Your transactions are safe and secure",
+    "cardListSavedCardsText": "Your Saved Cards",
+    "cardActiveText": "Active",
+    "noSaveCardText": "No saved cards yet",
+    "noSaveCardSubText": "Add your first card to manage payments easily and securely.",
+    "cardInformationSecureText": "Your card information is secure",
+    "cardInformationSecureSubText": "We use industry-standard encryption to keep your card details safe.",
+    "choosePaymentMethodSubText": "Select your preferred payment method to add money to your wallet",
+    "paymentMethodSecureAndEncryptedText": "Your payment information is secure and encrypted",
+    "wallectRecipientTypeText": "Recipient Type",
+    "walletAmountText": "Amount",
+    "walletTransferSecureText": "Your transfer is secure and encrypted",
+    "yourAccountLableText": "Manage your profile and settings",
+    "favoriteLocationLableText": "Manage your saved addresses",
+    "documentLableText": "Manage your documents",
+    "activityLableText": "Track your activity and history",
+    "notificationsLableText": "View your notifications",
+    "outstationLableText": "View your outstation history",
+    "benefitsLableText": "Track your performance and benefits",
+    "referalEarnLableText": "Invite friends & earn rewards",
+    "couponsLableText": "View your coupons",
+    "sosLableText": "Emergency contacts and alerts",
+    "settingsSectionLableText": "App preferences and profile options",
+    "languageLableText": "Select your preferred language",
+    "sectionLableText": "Profile and app settings",
+    "logoutLableText": "Sign out of your account",
+    "otpCodeLengthText": "Enter the 6-digit code",
+    "verificationCodeText": "We've sent a verification code to",
+    "codeValideTimeText": "Your code is valid for ",
+    "codeTimeText": "5 minutes",
+    "informationSecureText": "Your information is secure and encrypted",
+    "welcomeBackText": "Welcome Back!",
+    "loginToContinueText": "Login to continue",
+    "loginOptionsWithText": "or continue with",
+    "registerCreateYourAccountText": "Create your account",
+    "registerCreateYourAccountSubText": "Let's get you all set up.",
+    "registerEmailOptionlText": "Email Address (Optional)",
+    "registerEmalAddressText": "Email Address",
+    "signupmobilePageAgreementText": "By continuing, you agree to our ",
+    "signupmobilePageTermsText": "Terms of Service",
+    "signupmobilePageAndText": " and ",
+    "signupmobilePagePrivacyText": "Privacy Policy",
+    "createNewPasswordText": "Create a new password",
+    "createNewPasswordSubText": "Choose a strong password to keep your account secure.",
+    "newPasswordText": "New Password",
+    "passwordLengthText": "Password must be at least 8 characters",
+    "changePasswordCapsText": "CHANGE PASSWORD",
+    "changePasswordLowerText": "Change Password",
+    "enterNewPasswordText": "Enter your new password",
+    "biddingWaitingForDriversText": "Hang tight! We're finding the best drivers for you.",
+    "biddingChooseBestDriverText": "Choose the best driver for your ride.",
+    "biddingSafetyIsPriorityText": "Your safety is our priority",
+    "selectBookingSomeOneTakingText": "Someone else taking this ride?",
+    "onRideWaitingTimeText": "Waiting Time",
+    "onRideTripsDoneText": "111 trips done",
+    "onRideGoodsTypeText": "Goods Type",
+    "onRideQuantityText": "Quantity",
+    "onRideCancelReasonText": "Cancel Reason",
+    "onRideOtherReasonText": "Other Reason (Optional)",
+    "onRideOtherReasonSubText": "Please tell us the reason (optional)",
+    "onRideSaveYourTripText": "Save on your trip",
+    "scheduleRidePreferedDateText": "Select your preferred date and time",
+    "yourRideScheduleForText": "Your ride is scheduled for",
+    "invoicePageRequestIdCopiedText": "Request ID copied to clipboard",
+    "reviewTaPAtarRateText": "Tap a star to rate",
+    "reviewLeaveFeedBackOptionalText": "Leave Feedback (optional)",
+    "popularDestinationsText": "Popular destinations",
+    "noOngoingRidesText": "No Ongoing Rides",
+    "noOngoingRidesSubText": "You don't have any ongoing rides.",
+    "helloNameText": "Hello 111",
+    "helloText": "Hello",
+    "whereToTodayText": "Where to today?",
+    "parcelCollectInstructionText": "Your parcel will be collected from you",
+    "parcelDeliveredInstructionText": "Your parcel will be delivered to you",
+    "secureText": "Secure",
+    "yourParcelAlwaysSafeText": "Your parcels are always safe",
+    "fastText": "Fast",
+    "quickDeliveryText": "Quick delivery at your doorstep",
+    "supportText": "24/7 Support",
+    "supportSubText": "We're here to help you",
+    "selectLanguageSubText": "Select your preferred language",
+    "documentImageText": "111 Image",
+    "documentBackImageText": "111 Back Image",
+    "yourDocumentSecurelyStoredText": "Your document is securely stored and encrypted",
+    "documentsNeverShareInformationText": "We never share your information with anyone",
+    "documentUploadText": "Upload 111",
+    "documentFrontImageText": "111 Front Image",
+    "enterDocumentNameNumberText": "Enter 111 number",
+    "documentSelectExpiryDate": "Select expiry date",
+    "documentsEnterRequiredFieldsText": "Enter required field",
+    "documentsNeverShareInfoAnyOneText": "We never share your information with anyone",
+    "documentsTitleText": "Documents",
+    "documentsAllVerifedText": "All your documents are verified and up to date.",
+    "uploadRequiredDocumentVerifyText": "Upload the required documents to verify your profile.",
+    "documentNotUploadedText": "Document not uploaded",
+    "documentUploadAndApprovedText": "Uploaded & Approved",
+    "documentWaitingForApprovalText": "Waiting for approval",
+    "documentDeclinedText": "Declined",
+    "documentMissingText": "Document missing",
+    "whereto": "Where to?",
+    "profileText": "Profile",
+    "ordersText": "Orders",
+    "groceryCancel": "Cancel",
+    "groceryClearCart": "Clear cart",
+    "groceryClearCartConfirm": "Remove all items from your cart?",
+    "groceryMyCart": "My Cart",
+    "grocerySetDeliveryLocationToContinue": "Set your delivery location to continue",
+    "groceryProceedToCheckout": "Proceed to checkout",
+    "groceryCartEmpty": "Your cart is empty",
+    "groceryCartEmptyMessage": "Browse stores and add fresh groceries to get started.",
+    "groceryBrowseStores": "Browse stores",
+    "groceryLoginToContinue": "Please login to continue",
+    "groceryOrderPlaced": "Order placed!",
+    "groceryDone": "Done",
+    "groceryCheckout": "Checkout",
+    "groceryOrderSummary": "Order summary",
+    "groceryPaymentMethod": "Payment method",
+    "groceryCashOnDelivery": "Cash on delivery",
+    "groceryWallet": "Wallet",
+    "groceryLowBalance": "Low balance",
+    "groceryPayOnline": "Pay online",
+    "groceryPlaceOrder": "Place order",
+    "groceryShowLess": "Show less",
+    "groceryViewAll": "View all",
+    "groceryEnableLocationAccess": "Please enable location access",
+    "groceryAllowLocationPermission": "Please allow location permission",
+    "groceryDeliverHere": "Deliver here",
+    "groceryNoInternetConnection": "No internet connection",
+    "grocerySetDeliveryLocation": "Set delivery location",
+    "groceryNeedDeliveryLocation": "We need your delivery location to show nearby stores",
+    "groceryDeliverTo": "Deliver to",
+    "groceryUseCurrentLocation": "Use current location",
+    "groceryGetCurrentLocation": "Get your current location",
+    "groceryChangeLocation": "Change location",
+    "grocerySelectFromMap": "Select from map",
+    "groceryOpenSettings": "Open settings",
+    "groceryOrderingUnavailable": "Grocery ordering unavailable",
+    "groceryDeliveryUnavailableInArea": "Grocery delivery is temporarily unavailable in your area.",
+    "groceryNeedDeliveryLocationPeriod": "We need your delivery location to show nearby stores.",
+    "groceryStoresNearYou": "Stores near you",
+    "groceryFreshGroceriesDeliveredFast": "Fresh groceries, delivered fast",
+    "grocerySeeAll": "See all",
+    "groceryNoStoresFoundNearby": "No stores found nearby",
+    "groceryShopByCategory": "Shop by category",
+    "groceryExploreWhatStoresOffer": "Explore what stores offer",
+    "groceryTopStores": "Top stores",
+    "groceryPopularWithNeighbours": "Popular with your neighbours",
+    "grocerySearchForStoresOrProducts": "Search for stores or products",
+    "groceryOrder": "Order",
+    "groceryNoDataAvailable": "No data available",
+    "groceryOrderNotes": "Order notes",
+    "groceryOrderItems": "Order items",
+    "groceryCancelOrder": "Cancel order",
+    "groceryPayNow": "Pay Now",
+    "groceryRateOrder": "Rate Order",
+    "groceryTrackOrder": "Track Order",
+    "groceryLiveTracking": "Live tracking",
+    "groceryThanksForRating": "Thanks for rating your order!",
+    "groceryFeedbackHelpsImprove": "Your feedback helps us improve the store and delivery experience.",
+    "groceryRateTheStore": "Rate the store",
+    "groceryHowWasShoppingExperience": "How was your shopping experience?",
+    "groceryRateTheDriver": "Rate the driver",
+    "groceryDeliveryPartner": "Delivery partner",
+    "groceryHowWasDelivery": "How was your delivery?",
+    "groceryRateItems": "Rate items",
+    "groceryAnyCommentsOnItem": "Any comments on this item?",
+    "groceryOrderHistory": "Order History",
+    "groceryActiveOrders": "Active orders",
+    "groceryPastOrders": "Past orders",
+    "groceryNoOrdersYet": "No orders yet",
+    "groceryOrdersWillShowUpHere": "Your grocery orders will show up here once you place one.",
+    "groceryPaymentFailed": "Payment failed. Please try again.",
+    "grocerySelectPaymentGateway": "Select payment gateway",
+    "groceryTotal": "Total",
+    "grocerySearchGroceries": "Search groceries",
+    "groceryCategories": "Categories",
+    "groceryStores": "Stores",
+    "groceryProducts": "Products",
+    "groceryNoProductsMatchSearch": "No products match your search",
+    "groceryViewCart": "View cart",
+    "grocerySearchProductsInStore": "Search products in this store",
+    "groceryClosed": "CLOSED",
+    "groceryOffersForYou": "Offers for you",
+    "groceryNoStoresFound": "No stores found",
+    "groceryTryAdjustingFilters": "Try adjusting your filters",
+    "groceryClearFilters": "Clear filters",
+    "groceryFilters": "Filters",
+    "groceryTopRated": "Top rated",
+    "groceryFastest": "Fastest",
+    "groceryPopular": "Popular",
+    "groceryNearest": "Nearest",
+    "groceryClear": "Clear",
+    "grocerySortBy": "SORT BY",
+    "groceryFastestDelivery": "Fastest delivery",
+    "groceryMinRating": "MIN RATING",
+    "groceryMaxDistance": "MAX DISTANCE",
+    "groceryWithin2Km": "Within 2 km",
+    "groceryWithin5Km": "Within 5 km",
+    "groceryWithin10Km": "Within 10 km",
+    "groceryCategoryLabel": "CATEGORY",
+    "groceryApplyFilters": "Apply filters",
+    "groceryStartNewCart": "Start a new cart?",
+    "groceryCartConflictMessage": "Your cart has items from another store. Clear it to add items from this store.",
+    "groceryRefundProcessing": "Refund processing",
+    "groceryRefundProcessed": "Refund processed",
+    "groceryRefundFailed": "Refund failed",
+    "groceryRefundProcessingHint": "Your refund is being processed. We'll update you once it's complete.",
+    "groceryRefundCreditedMessage": "The refund amount has been credited to your original payment method.",
+    "groceryRefundFailedMessage": "This refund could not be processed. Contact support if you need help.",
+    "groceryTripNotAvailableYet": "Trip not available yet",
+    "groceryUnableToLoadTrip": "Unable to load trip",
+    "groceryDriverOnTheWay": "Driver is on the way",
+    "groceryOnTheWayToCustomer": "On the way to customer",
+    "groceryArrivedAtStore": "Arrived at store",
+    "groceryDriverHasArrived": "Driver has arrived",
+    "groceryPickingYourItems": "Picking your items",
+    "groceryOrderPacked": "Order packed",
+    "groceryReadyForPickup": "Ready for pickup",
+    "groceryDriverHeadingToStore": "Driver is heading to the store",
+    "groceryDriverArrivedAtStore": "Driver has arrived at the store",
+    "groceryPlaced": "Placed",
+    "groceryAccepted": "Accepted",
+    "groceryPickingItems": "Picking items",
+    "groceryPacked": "Packed",
+    "groceryDriverAssigned": "Driver assigned",
+    "groceryOnTheWay": "On the way",
+    "groceryDelivered": "Delivered",
+    "groceryTrackOrderLower": "Track order",
+    "grocerySubtotal": "Subtotal",
+    "groceryDeliveryFee": "Delivery fee",
+    "groceryFree": "FREE",
+    "groceryServiceTax": "Service tax",
+    "groceryConvenienceFee": "Convenience fee",
+    "groceryDiscount": "Discount",
+    "groceryBillDetails": "Bill details",
+    "groceryAddMore": "Add more",
+    "groceryApplyPromoCode": "Apply promo code",
+    "groceryEnterPromoCode": "Enter promo code",
+    "groceryApply": "Apply",
+    "groceryAvailablePromoCodes": "Available promo codes",
+    "groceryNoPromoCodesAvailable": "No promo codes available right now",
+    "groceryOrderCancelledSuccessfully": "Order cancelled successfully",
+    "groceryWhyAreYouCancelling": "Why are you cancelling?",
+    "groceryConfirmCancellation": "Confirm cancellation",
+    "groceryOrderCanNoLongerBeCancelled": "This order can no longer be cancelled.",
+    "groceryNoCancellationReasonsAvailable": "No cancellation reasons available",
+    "groceryCancellingMayIncurFee": "Cancelling now may incur a fee depending on order progress.",
+    "groceryPleaseTellUsMore": "Please tell us more",
+    "groceryFeeBreakdown": "Fee breakdown",
+    "groceryYouPay": "You pay",
+    "groceryRefundAmount": "Refund amount",
+    "groceryTitle": "Grocery",
+    "groceryFreshGroceriesDeliveredToDoor": "Fresh groceries delivered to your door",
+    "groceryOrderNow": "Order now",
+    "groceryDeliveryOtp": "Delivery OTP",
+    "groceryOnlinePayment": "Online payment",
+    "groceryPaid": "Paid",
+    "groceryReorder": "Reorder",
+    "groceryLive": "LIVE",
+    "groceryProgressPlaced": "Placed",
+    "groceryProgressPreparing": "Preparing",
+    "groceryProgressOutForDelivery": "Out for delivery",
+    "groceryProgressDelivered": "Delivered",
+    "groceryCancellationFee": "Cancellation fee",
+    "groceryNoPaymentGatewaysAvailable": "No payment gateways available",
+    "groceryStoreClosedRightNow": "Store is closed right now",
+    "groceryOutOfStock": "Out of stock",
+    "groceryOffer": "OFFER",
+    "groceryDelivery": "Delivery",
+    "groceryOrderAmount": "Order amount",
+    "groceryRatingSubmitted": "Rating submitted",
+    "groceryRateYourOrder": "Rate your order",
+    "groceryTellUsHowDeliveryWent": "Tell us how your delivery went",
+    "groceryRatingPoor": "Poor",
+    "groceryRatingFair": "Fair",
+    "groceryRatingGood": "Good",
+    "groceryRatingGreat": "Great",
+    "groceryRatingExcellent": "Excellent",
+    "groceryTapToRate": "Tap to rate",
+    "grocerySubmitRating": "Submit rating",
+    "grocerySkipForNow": "Skip for now",
+    "groceryViewDetails": "View details",
+    "groceryItemsInCart": "{count, plural, =1{· 1 item in cart} other{· {count} items in cart}}",
+    "@groceryItemsInCart": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "groceryItemsAdded": "{count, plural, =1{1 item added} other{{count} items added}}",
+    "@groceryItemsAdded": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "groceryMinimumOrderValueIs": "Minimum order value is {amount}",
+    "@groceryMinimumOrderValueIs": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryOrderPlacedSuccessMessage": "Your order #{orderNo} has been placed successfully.",
+    "@groceryOrderPlacedSuccessMessage": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryAddDeliveryNotesHint": "Add delivery notes (optional)",
+    "groceryMoreItemsHidden": "+{count} more",
+    "@groceryMoreItemsHidden": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "groceryMinutesShort": "{minutes} min",
+    "@groceryMinutesShort": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "groceryDistanceKm": "{distance} km",
+    "@groceryDistanceKm": {
+        "placeholders": {
+            "distance": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryMinOrderAmount": "Min order {amount}",
+    "@groceryMinOrderAmount": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryUseCode": "Use code {code}",
+    "@groceryUseCode": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryAny": "Any",
+    "groceryRefundedOn": "Refunded on: {date}",
+    "@groceryRefundedOn": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryReachingDestinationIn": "Reaching destination in {minutes} mins",
+    "@groceryReachingDestinationIn": {
+        "placeholders": {
+            "minutes": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryUnderMinutes": "Under {minutes} mins",
+    "@groceryUnderMinutes": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "groceryPromoApplied": "\"{code}\" applied",
+    "@groceryPromoApplied": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "grocerySavePromoAmount": "Save {amount}",
+    "@grocerySavePromoAmount": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryOrderNoLabel": "Order No: {orderNo}",
+    "@groceryOrderNoLabel": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryOrderedOn": "Ordered on: {date}",
+    "@groceryOrderedOn": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryPaymentLabel": "Payment: {method}",
+    "@groceryPaymentLabel": {
+        "placeholders": {
+            "method": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryPayNowLower": "Pay now",
+    "groceryStoreLabel": "Store",
+    "groceryItemsCountAndTotal": "{count, plural, =1{1 item} other{{count} items}} · {total}",
+    "@groceryItemsCountAndTotal": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "total": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryMoreItemsCount": "{count, plural, =1{+1 more item} other{+{count} more items}}",
+    "@groceryMoreItemsCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "groceryRateOrderLower": "Rate order",
+    "groceryAddButtonLabel": "ADD  +",
+    "groceryOrderHashNumber": "Order #{orderNo}",
+    "@groceryOrderHashNumber": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "groceryOrderNoValue": "Order No {orderNo}",
+    "@groceryOrderNoValue": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyEnableLocationAccess": "Please enable location access",
+    "pharmacyAllowLocationPermission": "Please allow location permission",
+    "pharmacyDeliverHere": "Deliver here",
+    "pharmacyNoInternetConnection": "No internet connection",
+    "pharmacySetDeliveryLocation": "Set delivery location",
+    "pharmacyNeedDeliveryLocation": "We need your delivery location to show nearby pharmacies",
+    "pharmacyDeliverTo": "Deliver to",
+    "pharmacyUseCurrentLocation": "Use current location",
+    "pharmacyGetCurrentLocation": "Get your current location",
+    "pharmacyChangeLocation": "Change location",
+    "pharmacySelectFromMap": "Select from map",
+    "pharmacyOpenSettings": "Open settings",
+    "pharmacyOffer": "OFFER",
+    "pharmacyClosed": "CLOSED",
+    "pharmacyMinutesShort": "{minutes} min",
+    "@pharmacyMinutesShort": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "pharmacyDistanceKm": "{distance} km",
+    "@pharmacyDistanceKm": {
+        "placeholders": {
+            "distance": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyDelivery": "Delivery",
+    "pharmacyOrderingUnavailable": "Pharmacy ordering unavailable",
+    "pharmacyDeliveryUnavailableInArea": "Pharmacy delivery is temporarily unavailable in your area.",
+    "pharmacyNeedDeliveryLocationPeriod": "We need your delivery location to show nearby pharmacies.",
+    "pharmacyStoresNearYou": "Pharmacies near you",
+    "pharmacyMedicinesDeliveredFast": "Medicines & essentials, delivered fast",
+    "pharmacySeeAll": "See all",
+    "pharmacyNoStoresFoundNearby": "No pharmacies found nearby",
+    "pharmacyShopByCategory": "Shop by category",
+    "pharmacyExploreWhatStoresOffer": "Explore what pharmacies offer",
+    "pharmacyTopStores": "Top pharmacies",
+    "pharmacyPopularWithNeighbours": "Popular with your neighbours",
+    "pharmacySearchForStoresOrProducts": "Search for pharmacies or medicines",
+    "pharmacyTitle": "Pharmacy",
+    "pharmacyMedicinesDeliveredToDoor": "Medicines & essentials delivered to your door",
+    "pharmacyOrderNow": "Order now",
+    "pharmacyBrowseStores": "Browse pharmacies",
+    "pharmacyNoStoresFound": "No pharmacies found",
+    "pharmacyTryAdjustingFilters": "Try adjusting your filters",
+    "pharmacyClearFilters": "Clear filters",
+    "pharmacyFilters": "Filters",
+    "pharmacyTopRated": "Top rated",
+    "pharmacyFastest": "Fastest",
+    "pharmacyPopular": "Popular",
+    "pharmacyNearest": "Nearest",
+    "pharmacyClear": "Clear",
+    "pharmacySortBy": "SORT BY",
+    "pharmacyFastestDelivery": "Fastest delivery",
+    "pharmacyMinRating": "MIN RATING",
+    "pharmacyAny": "Any",
+    "pharmacyMaxDistance": "MAX DISTANCE",
+    "pharmacyWithin2Km": "Within 2 km",
+    "pharmacyWithin5Km": "Within 5 km",
+    "pharmacyWithin10Km": "Within 10 km",
+    "pharmacyCategoryLabel": "CATEGORY",
+    "pharmacyApplyFilters": "Apply filters",
+    "pharmacySearchMedicinesAndStores": "Search medicines & pharmacies",
+    "pharmacyNoDataAvailable": "No data available",
+    "pharmacyCategories": "Categories",
+    "pharmacyStores": "Pharmacies",
+    "pharmacyProducts": "Products",
+    "pharmacyNoProductsMatchSearch": "No products match your search",
+    "pharmacySearchProductsInStore": "Search products in this store",
+    "pharmacyOffersForYou": "Offers for you",
+    "pharmacyUseCode": "Use code {code}",
+    "@pharmacyUseCode": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyMinOrderAmount": "Min order {amount}",
+    "@pharmacyMinOrderAmount": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyOutOfStock": "Out of stock",
+    "pharmacyRxRequired": "Rx required",
+    "pharmacyAddButtonLabel": "ADD  +",
+    "pharmacyAddDeliveryNotesHint": "Add delivery notes (optional)",
+    "pharmacyAddMore": "Add more",
+    "pharmacyApply": "Apply",
+    "pharmacyApplyPromoCode": "Apply promo code",
+    "pharmacyAvailablePromoCodes": "Available promo codes",
+    "pharmacyBillDetails": "Bill details",
+    "pharmacyCancel": "Cancel",
+    "pharmacyCartConflictMessage": "Your cart has items from another store. Clear it to add items from this store.",
+    "pharmacyCartEmpty": "Your cart is empty",
+    "pharmacyCartEmptyMessage": "Browse pharmacies and add medicines & essentials to get started.",
+    "pharmacyCashOnDelivery": "Cash on delivery",
+    "pharmacyCheckout": "Checkout",
+    "pharmacyChooseFromGallery": "Choose from gallery",
+    "pharmacyChoosePdf": "Choose PDF file",
+    "pharmacyChoosePrescriptionSource": "Take a photo or choose a file of your prescription",
+    "pharmacyClearCart": "Clear cart",
+    "pharmacyClearCartConfirm": "Remove all items from your cart?",
+    "pharmacyConvenienceFee": "Convenience fee",
+    "pharmacyDeliveryFee": "Delivery fee",
+    "pharmacyDiscount": "Discount",
+    "pharmacyDone": "Done",
+    "pharmacyEnterPromoCode": "Enter promo code",
+    "pharmacyFree": "FREE",
+    "pharmacyLoginToContinue": "Please login to continue",
+    "pharmacyLowBalance": "Low balance",
+    "pharmacyMyCart": "My Cart",
+    "pharmacyNoPaymentGatewaysAvailable": "No payment gateways available",
+    "pharmacyNoPromoCodesAvailable": "No promo codes available right now",
+    "pharmacyOrderPlaced": "Order placed!",
+    "pharmacyOrderSummary": "Order summary",
+    "pharmacyPayOnline": "Pay online",
+    "pharmacyPaymentFailed": "Payment failed. Please try again.",
+    "pharmacyPaymentMethod": "Payment method",
+    "pharmacyPlaceOrder": "Place order",
+    "pharmacyPrescriptionPendingReview": "A pharmacist will review it before your order is dispensed.",
+    "pharmacyPrescriptionRequiredMessage": "Your cart has an item that requires a prescription.",
+    "pharmacyPrescriptionUploaded": "Prescription uploaded",
+    "pharmacyProceedToCheckout": "Proceed to checkout",
+    "pharmacyReplace": "Replace",
+    "pharmacySelectPaymentGateway": "Select payment gateway",
+    "pharmacyServiceTax": "Service tax",
+    "pharmacySetDeliveryLocationToContinue": "Set your delivery location to continue",
+    "pharmacyShowLess": "Show less",
+    "pharmacyStartNewCart": "Start a new cart?",
+    "pharmacyStoreClosedRightNow": "Store is closed right now",
+    "pharmacySubtotal": "Subtotal",
+    "pharmacyTakePhoto": "Take a photo",
+    "pharmacyTotal": "Total",
+    "pharmacyUploadPrescription": "Upload prescription",
+    "pharmacyViewAll": "View all",
+    "pharmacyViewCart": "View cart",
+    "pharmacyWallet": "Wallet",
+    "pharmacyItemsAdded": "{count, plural, =1{1 item added} other{{count} items added}}",
+    "@pharmacyItemsAdded": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pharmacyItemsInCart": "{count, plural, =1{· 1 item in cart} other{· {count} items in cart}}",
+    "@pharmacyItemsInCart": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pharmacyMinimumOrderValueIs": "Minimum order value is {amount}",
+    "@pharmacyMinimumOrderValueIs": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyMoreItemsHidden": "+{count} more",
+    "@pharmacyMoreItemsHidden": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pharmacyOrderPlacedSuccessMessage": "Your order #{orderNo} has been placed successfully.",
+    "@pharmacyOrderPlacedSuccessMessage": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyPromoApplied": "\"{code}\" applied",
+    "@pharmacyPromoApplied": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacySavePromoAmount": "Save {amount}",
+    "@pharmacySavePromoAmount": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyUnderMinutes": "Under {minutes} mins",
+    "@pharmacyUnderMinutes": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "pharmacyRefundProcessing": "Refund processing",
+    "pharmacyRefundProcessed": "Refund processed",
+    "pharmacyRefundFailed": "Refund failed",
+    "pharmacyRefundProcessingHint": "Your refund is being processed. We'll update you once it's complete.",
+    "pharmacyRefundCreditedMessage": "The refund amount has been credited to your original payment method.",
+    "pharmacyRefundFailedMessage": "This refund could not be processed. Contact support if you need help.",
+    "pharmacyCancellationFee": "Cancellation fee",
+    "pharmacyRefundedOn": "Refunded on: {date}",
+    "@pharmacyRefundedOn": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyDeliveryOtp": "Delivery OTP",
+    "pharmacyItemsCountAndTotal": "{count, plural, =1{1 item} other{{count} items}} · {total}",
+    "@pharmacyItemsCountAndTotal": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "total": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyViewDetails": "View details",
+    "pharmacyMoreItemsCount": "{count, plural, =1{+1 more item} other{+{count} more items}}",
+    "@pharmacyMoreItemsCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pharmacyStoreLabel": "Store",
+    "pharmacyRateOrderLower": "Rate order",
+    "pharmacyReorder": "Reorder",
+    "pharmacyLive": "LIVE",
+    "pharmacyOrderHistory": "Order History",
+    "pharmacyActiveOrders": "Active orders",
+    "pharmacyPastOrders": "Past orders",
+    "pharmacyNoOrdersYet": "No orders yet",
+    "pharmacyOrdersWillShowUpHere": "Your pharmacy orders will show up here once you place one.",
+    "pharmacyOrder": "Order",
+    "pharmacyOrderNotes": "Order notes",
+    "pharmacyOrderItems": "Order items",
+    "pharmacyCancelOrder": "Cancel order",
+    "pharmacyPayNow": "Pay Now",
+    "pharmacyRateOrder": "Rate Order",
+    "pharmacyTrackOrder": "Track Order",
+    "pharmacyLiveTracking": "Live tracking",
+    "pharmacyPrescriptionStatus": "Prescription status",
+    "pharmacyPendingReview": "Pending review",
+    "pharmacyApprovedQty": "Approved {approved}/{requested}",
+    "@pharmacyApprovedQty": {
+        "placeholders": {
+            "approved": {
+                "type": "int"
+            },
+            "requested": {
+                "type": "int"
+            }
+        }
+    },
+    "pharmacyRejected": "Rejected",
+    "pharmacyRejectionReason": "Rejection reason: {reason}",
+    "@pharmacyRejectionReason": {
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyViewUploadedFile": "View uploaded file",
+    "pharmacyProgressPlaced": "Placed",
+    "pharmacyProgressAwaitingRx": "Rx Review",
+    "pharmacyProgressAccepted": "Accepted",
+    "pharmacyProgressDispensing": "Dispensing",
+    "pharmacyProgressReady": "Ready",
+    "pharmacyProgressDriverAssigned": "Driver Assigned",
+    "pharmacyProgressDelivered": "Delivered",
+    "pharmacyOrderNoLabel": "Order No: {orderNo}",
+    "@pharmacyOrderNoLabel": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyOrderedOn": "Ordered on: {date}",
+    "@pharmacyOrderedOn": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyOnlinePayment": "Online payment",
+    "pharmacyPayNowLower": "Pay now",
+    "pharmacyPaymentLabel": "Payment: {method}",
+    "@pharmacyPaymentLabel": {
+        "placeholders": {
+            "method": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyPaid": "Paid",
+    "pharmacyDriverAssigned": "Driver assigned",
+    "pharmacyTripNotAvailableYet": "Trip not available yet",
+    "pharmacyUnableToLoadTrip": "Unable to load trip",
+    "pharmacyOrderCancelledSuccessfully": "Order cancelled successfully",
+    "pharmacyWhyAreYouCancelling": "Why are you cancelling?",
+    "pharmacyConfirmCancellation": "Confirm cancellation",
+    "pharmacyOrderCanNoLongerBeCancelled": "This order can no longer be cancelled.",
+    "pharmacyNoCancellationReasonsAvailable": "No cancellation reasons available",
+    "pharmacyCancellingMayIncurFee": "Cancelling now may incur a fee depending on order progress.",
+    "pharmacyPleaseTellUsMore": "Please tell us more",
+    "pharmacyFeeBreakdown": "Fee breakdown",
+    "pharmacyYouPay": "You pay",
+    "pharmacyRefundAmount": "Refund amount",
+    "pharmacyRatingSubmitted": "Rating submitted",
+    "pharmacyRateYourOrder": "Rate your order",
+    "pharmacyOrderNoValue": "Order No {orderNo}",
+    "@pharmacyOrderNoValue": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyTellUsHowDeliveryWent": "Tell us how your delivery went",
+    "pharmacyRatingPoor": "Poor",
+    "pharmacyRatingFair": "Fair",
+    "pharmacyRatingGood": "Good",
+    "pharmacyRatingGreat": "Great",
+    "pharmacyRatingExcellent": "Excellent",
+    "pharmacyTapToRate": "Tap to rate",
+    "pharmacySubmitRating": "Submit rating",
+    "pharmacySkipForNow": "Skip for now",
+    "pharmacyThanksForRating": "Thanks for rating your order!",
+    "pharmacyFeedbackHelpsImprove": "Your feedback helps us improve the store and delivery experience.",
+    "pharmacyRateTheStore": "Rate the store",
+    "pharmacyHowWasShoppingExperience": "How was your shopping experience?",
+    "pharmacyRateTheDriver": "Rate the driver",
+    "pharmacyDeliveryPartner": "Delivery partner",
+    "pharmacyHowWasDelivery": "How was your delivery?",
+    "pharmacyRateItems": "Rate items",
+    "pharmacyAnyCommentsOnItem": "Any comments on this item?",
+    "myOrders": "My Orders",
+    "food": "Food",
+    "pharmacy": "Pharmacy",
+    "unifiedOrderItemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+    "@unifiedOrderItemsCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "unifiedActiveOrders": "Active orders",
+    "unifiedPastOrders": "Past orders",
+    "unifiedNoOrdersYet": "No orders yet",
+    "unifiedOrdersWillShowUpHere": "Your food, grocery, and pharmacy orders will show up here once you place one.",
+    "pharmacyStore": "Pharmacy",
+    "groceryStore": "Store",
+    "courierTitle": "Courier",
+    "courierTagline": "Send parcels across the city",
+    "courierSendParcel": "Send a Package",
+    "courierSendParcelHint": "Choose a pickup and one or more drop-offs. We'll find a driver.",
+    "courierMyParcels": "My parcels",
+    "courierInProgress": "In progress",
+    "courierPast": "Past",
+    "courierNoActive": "No parcels on the way.",
+    "courierNoPast": "No past parcels yet.",
+    "courierPickup": "Pickup",
+    "courierDropoff": "Drop-off",
+    "courierAddDropoff": "Add another drop-off",
+    "courierRemove": "Remove",
+    "courierChooseAddress": "Choose address",
+    "courierChangeAddress": "Change",
+    "courierSenderName": "Sender name",
+    "courierSenderMobile": "Sender mobile",
+    "courierRecipientName": "Recipient name",
+    "courierRecipientMobile": "Recipient mobile",
+    "courierInstructions": "Instructions for the driver (optional)",
+    "courierParcels": "Parcels",
+    "courierAddParcel": "Add parcel",
+    "courierParcelDescription": "What are you sending?",
+    "courierWeightKg": "Weight (kg)",
+    "courierFragile": "Fragile",
+    "courierSize": "Size",
+    "courierCollectFromRecipient": "Cash to collect from recipient (optional)",
+    "courierDeliverySpeed": "Delivery speed",
+    "courierStandard": "Standard",
+    "courierExpress": "Express",
+    "courierScheduled": "Scheduled",
+    "courierPickupTime": "Pickup time",
+    "courierChooseTime": "Choose a time",
+    "courierNoteForDriver": "Note for the driver (optional)",
+    "courierReviewAndPrice": "Review & get price",
+    "courierProblemPickupAddress": "Choose the pickup address.",
+    "courierProblemPickupContact": "Enter the sender's name and mobile number.",
+    "courierProblemDropoffAddress": "Choose every drop-off address.",
+    "courierProblemDropoffContact": "Enter the recipient's name and mobile number for every drop-off.",
+    "courierProblemParcel": "Add at least one parcel to each drop-off.",
+    "courierProblemSchedule": "Choose a pickup time.",
+    "courierReviewTitle": "Order Summary & Payment",
+    "courierRoute": "Route",
+    "courierPrice": "Price",
+    "courierBaseFare": "Base fare",
+    "courierDistanceFare": "Distance",
+    "courierExtraStops": "Extra stops",
+    "courierParcelSizeFare": "Parcel size & type",
+    "courierSurcharge": "Surcharge",
+    "courierTax": "Tax",
+    "courierTotal": "Total",
+    "courierGettingPrice": "Getting your price…",
+    "courierPriceUnavailable": "We couldn't price this parcel. Check the details and try again.",
+    "courierPayment": "Payment",
+    "courierPayCash": "Pay the driver in cash",
+    "courierPayWallet": "Pay from wallet",
+    "courierWalletLow": "Not enough wallet balance",
+    "courierRequireCode": "Require a delivery code",
+    "courierRequireCodeHint": "The recipient must read out a 4-digit code to receive the parcel.",
+    "courierStageSearching": "Finding a driver",
+    "courierStageDriverAssigned": "Driver on the way to pickup",
+    "courierStageInTransit": "On the way",
+    "courierStageDelivered": "Delivered",
+    "courierStageCancelled": "Cancelled",
+    "courierStageNoDriver": "No driver found",
+    "courierStageFailed": "Couldn't be delivered",
+    "courierYourDriver": "Your driver",
+    "courierCall": "Call",
+    "courierDeliveryCode": "Delivery code",
+    "courierShareCode": "Give this code to the recipient — the driver will ask for it.",
+    "courierStopDone": "Done",
+    "courierStopFailed": "Failed",
+    "courierStopWaiting": "Waiting",
+    "courierCancelOrder": "Cancel order",
+    "courierCancelConfirm": "Cancel this parcel? A wallet payment is refunded in full.",
+    "courierCancelConfirmFee": "Cancel this parcel? A driver has already taken it, so a cancellation fee of {amount} will be taken from your refund.",
+    "@courierCancelConfirmFee": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierCancelFeeKept": "A cancellation fee of {amount} was kept from your refund, because a driver had already accepted your parcel.",
+    "@courierCancelFeeKept": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierCancelFeeWarning": "Cancelling now will cost a fee of {amount}, because a driver has already accepted your parcel.",
+    "@courierCancelFeeWarning": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierCancelLocked": "It can't be cancelled once the driver has collected your parcel.",
+    "courierOrderCancelled": "Order cancelled",
+    "courierTimelinePlaced": "Order placed",
+    "courierTimelineDriver": "Driver assigned",
+    "courierTimelinePickupDone": "Parcel collected",
+    "courierTimelinePickupFailed": "Pickup failed",
+    "courierTimelineDropoffDone": "Parcel delivered",
+    "courierTimelineDropoffFailed": "Delivery failed",
+    "courierTimelineCancelled": "Cancelled",
+    "courierErrOutsideArea": "Sorry, we don't deliver from that pickup location yet.",
+    "courierErrInsufficientWallet": "Your wallet balance is too low for this order.",
+    "courierErrNoPricing": "Courier isn't priced for this area yet.",
+    "courierErrParcelTooLarge": "That parcel is bigger than we can carry.",
+    "courierErrAlreadyStarted": "Your parcel has already been collected, so this can't be cancelled.",
+    "courierDropoffN": "Drop-off {n}",
+    "@courierDropoffN": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "courierOrderNo": "Order {no}",
+    "@courierOrderNo": {
+        "placeholders": {
+            "no": {
+                "type": "String"
+            }
+        }
+    },
+    "courierDistanceKm": "{km} km",
+    "@courierDistanceKm": {
+        "placeholders": {
+            "km": {
+                "type": "String"
+            }
+        }
+    },
+    "courierWalletBalance": "Balance: {amount}",
+    "@courierWalletBalance": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierPlaceOrderWithPrice": "Place order · {amount}",
+    "@courierPlaceOrderWithPrice": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierRecipientPaysCash": "Recipient pays {amount} in cash",
+    "@courierRecipientPaysCash": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierStopsAndParcels": "{stops} stops · {parcels} parcels",
+    "@courierStopsAndParcels": {
+        "placeholders": {
+            "stops": {
+                "type": "int"
+            },
+            "parcels": {
+                "type": "int"
+            }
+        }
+    },
+    "courierSizeAuto": "Automatic",
+    "courierCancelWhy": "Why are you cancelling?",
+    "courierCancelNoteHint": "Tell us a little more",
+    "courierCancelKeep": "Keep my parcel",
+    "courierCancelRefundLine": "{amount} will go back to your wallet",
+    "@courierCancelRefundLine": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierCancelFeeLine": "Cancellation fee: {amount}",
+    "@courierCancelFeeLine": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierCancelFreeUntil": "Free to cancel until {time}",
+    "@courierCancelFreeUntil": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "courierCancelNothingCharged": "Nothing has been charged, so there is nothing to refund.",
+    "courierErrCancelReason": "Please choose a reason (and add a note if asked).",
+    "courierCancelledReason": "Reason: {reason}",
+    "@courierCancelledReason": {
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "courierParcelDelivery": "Parcel delivery",
+    "courierReturnBannerTitle": "Return trip",
+    "courierReturnBannerText": "We couldn’t deliver {orderNo}, so your parcel is on its way back to you.",
+    "@courierReturnBannerText": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "courierReturnViewOriginal": "View {orderNo}",
+    "@courierReturnViewOriginal": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "courierReturnTitle": "Parcel coming back",
+    "courierReturnReturning": "We couldn’t deliver this parcel. The driver is bringing it back to you.",
+    "courierReturnReturned": "Your parcel is back with you.",
+    "courierReturnFailed": "We couldn’t complete the return. Our team will contact you.",
+    "courierReturnCodeHint": "Give the driver this code when your parcel arrives:",
+    "courierReturnViewTrip": "View return trip",
+    "courierReturnOfLabel": "Return of {orderNo}",
+    "@courierReturnOfLabel": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "courierReturnFeePaid": "Return fee {amount}, paid from your wallet",
+    "@courierReturnFeePaid": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierReturnFeeCash": "Return fee {amount}, paid to the driver in cash when your parcel arrives",
+    "@courierReturnFeeCash": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierReturnFeeUnpaid": "Return fee {amount} is still owed: your wallet couldn’t cover it.",
+    "@courierReturnFeeUnpaid": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierReturnFeeWaived": "No return fee: it was waived.",
+    "courierReturnFeeAmount": "Return fee {amount}",
+    "@courierReturnFeeAmount": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierTimelineReturnStarted": "Coming back to you",
+    "courierTimelineReturned": "Back with you",
+    "courierTimelineReturnFailed": "Return not completed",
+    "courierPromoTitle": "Promo code",
+    "courierPromoHint": "Enter a promo code",
+    "courierPromoApply": "Apply",
+    "courierPromoRemove": "Remove",
+    "courierPromoApplied": "{code} applied",
+    "@courierPromoApplied": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "courierPromoLine": "Promo {code}",
+    "@courierPromoLine": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "courierErrPromoInvalid": "That promo code isn’t valid.",
+    "courierErrPromoExpired": "That promo code has expired.",
+    "courierErrPromoUsedUp": "That promo code has already been used up.",
+    "courierErrPromoMin": "This delivery is below the minimum for that promo code.",
+    "courierErrPromoNotEligible": "That promo code doesn’t apply to this delivery.",
+    "courierShareTracking": "Share tracking link",
+    "courierShareText": "Track my parcel {orderNo}: {url}",
+    "@courierShareText": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            },
+            "url": {
+                "type": "String"
+            }
+        }
+    },
+    "courierTipSent": "Thank you! Your tip is on its way to the driver.",
+    "courierRatingThanks": "Thanks for your feedback!",
+    "courierErrTip": "We couldn’t send that tip. Please try again.",
+    "courierErrRating": "We couldn’t save your rating.",
+    "courierRateTitle": "How was your delivery?",
+    "courierRateSubmit": "Send feedback",
+    "courierRateSkip": "Not now",
+    "courierRateCommentHint": "Anything else? (optional)",
+    "courierYourRating": "Your rating",
+    "courierTipTitle": "Tip your driver",
+    "courierTipHint": "100% goes to the driver. Paid from your wallet.",
+    "courierTipSend": "Send {amount}",
+    "@courierTipSend": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierTipNone": "No tip",
+    "courierTipAtCheckout": "Tip the driver (optional)",
+    "courierTipCheckoutHint": "Held until delivery, and refunded if the parcel isn’t delivered.",
+    "courierTipGiven": "You tipped {amount}. Thank you!",
+    "@courierTipGiven": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierTipHeld": "Tip of {amount} · goes to the driver on delivery",
+    "@courierTipHeld": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierTagOnTime": "On time",
+    "courierTagPolite": "Polite",
+    "courierTagCarefulHandling": "Careful handling",
+    "courierTagGoodCommunication": "Good communication",
+    "courierTagLate": "Late",
+    "courierTagRude": "Rude",
+    "courierTagCarelessHandling": "Careless handling",
+    "courierTagPoorCommunication": "Poor communication",
+    "courierItems": "Items",
+    "courierParcelItem": "Parcel",
+    "courierCategoryTitle": "Type of item",
+    "courierCategoriesTitle": "What are you sending?",
+    "courierCategoryBlocked": "Sorry, we can’t carry {name}.",
+    "@courierCategoryBlocked": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "courierErrCategoryNotAllowed": "We can’t carry that kind of item. Please choose another type.",
+    "courierProgress": "Progress",
+    "courierErrCashUnavailable": "Cash payment isn't available right now. Please pay from your wallet.",
+    "courierRefundedToWallet": "Refunded to your wallet",
+    "courierCodPayoutTitle": "Cash collected for you",
+    "courierCodPayoutPending": "{amount} will be added to your wallet on {date}.",
+    "@courierCodPayoutPending": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            },
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "courierCodPayoutSoon": "{amount} will be added to your wallet soon.",
+    "@courierCodPayoutSoon": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierCodPayoutPaid": "{amount} was added to your wallet.",
+    "@courierCodPayoutPaid": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "courierPartialRefundTitle": "Refund for undelivered parcels",
+    "courierPartialRefundBody": "{amount} was added to your wallet for {count} parcel(s) that didn't arrive.",
+    "@courierPartialRefundBody": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceTitle": "Marketplace",
+    "ecommerceSearchHint": "Search products, brands, categories",
+    "ecommerceDeliveringTo": "Delivering to",
+    "ecommerceSetLocation": "Set delivery location",
+    "ecommerceCategories": "Categories",
+    "ecommerceBrands": "Shop by brand",
+    "ecommerceNewArrivals": "New arrivals",
+    "ecommerceDeals": "Deals",
+    "ecommerceSeeAll": "See all",
+    "ecommerceNotServiceableTitle": "We don't deliver here yet",
+    "ecommerceNotServiceableBody": "Pick a different delivery location to see what's available.",
+    "ecommerceLocationRequiredTitle": "Where should we deliver?",
+    "ecommerceLocationRequiredBody": "Set your delivery location to see products from sellers near you.",
+    "ecommerceNothingHere": "Nothing here yet",
+    "ecommerceNothingHereBody": "No sellers near you have listed products yet. Check back soon.",
+    "ecommerceTryAgain": "Try again",
+    "ecommerceLoadFailed": "We couldn't load this. Check your connection and try again.",
+    "ecommerceSortRelevance": "Relevance",
+    "ecommerceSortNewest": "Newest",
+    "ecommerceSortPriceAsc": "Price: low to high",
+    "ecommerceSortPriceDesc": "Price: high to low",
+    "ecommerceSortBy": "Sort by",
+    "ecommerceFilters": "Filters",
+    "ecommerceFilterCategory": "Category",
+    "ecommerceFilterBrand": "Brand",
+    "ecommerceFilterPrice": "Price range",
+    "ecommerceMinPrice": "Min",
+    "ecommerceMaxPrice": "Max",
+    "ecommerceInStockOnly": "In stock only",
+    "ecommerceApplyFilters": "Apply",
+    "ecommerceClearFilters": "Clear all",
+    "ecommerceAllCategories": "All categories",
+    "ecommerceAnyBrand": "Any brand",
+    "ecommerceNoResults": "No products found",
+    "ecommerceNoResultsBody": "Try different words or fewer filters.",
+    "ecommerceResultsCount": "{count, plural, =1{1 product} other{{count} products}}",
+    "@ecommerceResultsCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceSuggestionProducts": "Products",
+    "ecommerceSuggestionBrands": "Brands",
+    "ecommerceSuggestionCategories": "Categories",
+    "ecommerceOutOfStock": "Out of stock",
+    "ecommercePercentOff": "{percent}% off",
+    "@ecommercePercentOff": {
+        "placeholders": {
+            "percent": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceFromPrice": "From {price}",
+    "@ecommerceFromPrice": {
+        "placeholders": {
+            "price": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceAddToCart": "Add to cart",
+    "ecommerceAddedToCart": "Added to your cart",
+    "ecommerceQuantity": "Quantity",
+    "ecommerceUnavailableCombo": "This combination isn't available",
+    "ecommerceOnlyLeft": "Only {count} left",
+    "@ecommerceOnlyLeft": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceInStockCount": "{count} in stock",
+    "@ecommerceInStockCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceSoldOut": "Sold out",
+    "ecommerceDescription": "Description",
+    "ecommerceSpecs": "Specifications",
+    "ecommerceSoldBy": "Sold by",
+    "ecommerceHandlingFee": "Handling fee {price}",
+    "@ecommerceHandlingFee": {
+        "placeholders": {
+            "price": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceNoHandlingFee": "No handling fee",
+    "ecommerceFreeDeliveryAbove": "Free delivery above {price}",
+    "@ecommerceFreeDeliveryAbove": {
+        "placeholders": {
+            "price": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceReturnWindow": "{days}-day returns",
+    "@ecommerceReturnWindow": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceNotReturnable": "Not returnable",
+    "ecommerceDeliveryNote": "Delivery cost is shown at checkout.",
+    "ecommerceProductNotFound": "This product isn't available at your location.",
+    "ecommerceSellerClosed": "Currently closed",
+    "ecommerceSellerOpen": "Open",
+    "ecommerceSellerProducts": "{count, plural, =1{1 product} other{{count} products}}",
+    "@ecommerceSellerProducts": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceSellerNotFound": "This seller doesn't deliver to your location.",
+    "ecommerceSearchInSeller": "Search this seller",
+    "ecommerceNewSeller": "New",
+    "ecommercePackedInMins": "Packed in about {mins} min",
+    "@ecommercePackedInMins": {
+        "placeholders": {
+            "mins": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceCartTitle": "Your Cart",
+    "ecommerceCartEmpty": "Your cart is empty",
+    "ecommerceCartEmptyBody": "Browse the marketplace and add something you like.",
+    "ecommerceStartShopping": "Start shopping",
+    "ecommerceItemsTotal": "Items total",
+    "ecommerceCheckout": "Checkout",
+    "ecommerceCheckoutBlocked": "Fix the items marked below to continue",
+    "ecommerceCheckoutComingSoon": "Checkout is coming in the next update.",
+    "ecommerceClearCart": "Clear cart",
+    "ecommerceClearCartConfirm": "Remove everything from your cart?",
+    "ecommerceRemove": "Remove",
+    "ecommerceCancel": "Cancel",
+    "ecommerceLineOutOfStock": "Out of stock - remove it to continue",
+    "ecommerceLineInsufficient": "Only {count} available - reduce the quantity",
+    "@ecommerceLineInsufficient": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceLineUnavailable": "No longer available - remove it",
+    "ecommerceLineSellerClosed": "This seller isn't taking orders right now",
+    "ecommerceLineSellerUnavailable": "This seller doesn't deliver to your location",
+    "ecommercePriceChanged": "Price changed from {old} to {current}",
+    "@ecommercePriceChanged": {
+        "placeholders": {
+            "old": {
+                "type": "String"
+            },
+            "current": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommercePricesChangedBanner": "Some prices changed since you added these items",
+    "ecommerceAcceptPrices": "Accept new prices",
+    "ecommerceFreeDeliveryProgress": "Add {amount} more from this seller for free delivery",
+    "@ecommerceFreeDeliveryProgress": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceFreeDeliveryReached": "You get free delivery from this seller",
+    "ecommerceSellerSubtotal": "Subtotal",
+    "ecommerceSignInRequired": "Please sign in to use your cart",
+    "ecommerceSignIn": "Sign in",
+    "ecommerceCartBadge": "Cart",
+    "ecommerceAllowLocationPermission": "Please allow location permission",
+    "ecommerceChangeLocation": "Change location",
+    "ecommerceDeliverHere": "Deliver here",
+    "ecommerceDeliverTo": "Deliver to",
+    "ecommerceEnableLocationAccess": "Please enable location access",
+    "ecommerceGetCurrentLocation": "Get your current location",
+    "ecommerceNeedDeliveryLocation": "We need your delivery location to show nearby pharmacies",
+    "ecommerceNoInternetConnection": "No internet connection",
+    "ecommerceOpenSettings": "Open settings",
+    "ecommerceSelectFromMap": "Select from map",
+    "ecommerceSetDeliveryLocation": "Set delivery location",
+    "ecommerceUseCurrentLocation": "Use current location",
+    "ecommerceHomeTagline": "Shop from sellers near you, delivered to your door",
+    "ecommerceShopNow": "Shop now",
+    "ecommerceCheckoutTitle": "Checkout",
+    "ecommerceChangeAddress": "Change",
+    "ecommerceContactDetails": "Contact details",
+    "ecommerceContactName": "Name",
+    "ecommerceContactPhone": "Phone number",
+    "ecommerceFieldAddressRequired": "Set a delivery address first",
+    "ecommerceFieldPhoneRequired": "Enter a phone number we can reach you on",
+    "ecommercePaymentMethod": "Payment method",
+    "ecommercePayCash": "Cash on delivery",
+    "ecommercePayCashHint": "Pay when your order arrives",
+    "ecommercePayWallet": "Wallet",
+    "ecommercePayWalletBalance": "Balance {amount}",
+    "@ecommercePayWalletBalance": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommercePayWalletTooLow": "Your wallet balance is too low for this order",
+    "ecommercePayOnline": "Pay online",
+    "ecommercePayOnlineHint": "Card, UPI and more",
+    "ecommercePayOnlineUnavailable": "Online payment isn't available right now",
+    "ecommerceOrderSummary": "Order summary",
+    "ecommerceDeliveryFee": "Delivery",
+    "ecommerceDeliveryFree": "Free",
+    "ecommerceHandling": "Handling",
+    "ecommerceConvenienceFee": "Convenience fee",
+    "ecommercePromoCode": "Promo code",
+    "ecommercePromoHint": "Enter a code",
+    "ecommercePromoApply": "Apply",
+    "ecommercePromoRemove": "Remove",
+    "ecommercePromoDiscount": "Promo discount",
+    "ecommercePromoAvailable": "Available codes",
+    "ecommercePromoSave": "Save {amount}",
+    "@ecommercePromoSave": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceOffersBadge": "Offers",
+    "ecommerceTaxLabel": "Tax",
+    "ecommerceGrandTotal": "Total",
+    "ecommercePlaceOrder": "Place order",
+    "ecommerceShippingBlocked": "We can't deliver {seller}'s items to this address. Remove them from your cart or change the address.",
+    "@ecommerceShippingBlocked": {
+        "placeholders": {
+            "seller": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceQuoteChangedTitle": "Prices changed",
+    "ecommerceQuoteChangedBody": "Some prices or delivery costs changed. Your new total is {total}. Check it, then place the order again.",
+    "@ecommerceQuoteChangedBody": {
+        "placeholders": {
+            "total": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceReview": "Review",
+    "ecommerceBackToCart": "Back to cart",
+    "ecommercePaymentTitle": "Pay online",
+    "ecommerceSelectGateway": "Choose how to pay",
+    "ecommerceAmountToPay": "Amount to pay",
+    "ecommercePaymentVerifying": "Confirming your payment…",
+    "ecommercePaymentFailedTitle": "Payment not completed",
+    "ecommercePaymentFailedBody": "We haven't received your payment yet. You can try again while the payment time lasts.",
+    "ecommercePaymentExpiredBody": "The payment time for this order has ended and the items were released.",
+    "ecommerceNoGateways": "No payment methods are available right now.",
+    "ecommerceTryPaymentAgain": "Try again",
+    "ecommerceOrderPlacedTitle": "Order Placed Successfully!",
+    "ecommerceOrderPlacedBody": "Order {orderNo} has been sent to the sellers. You'll be notified as they confirm it.",
+    "@ecommerceOrderPlacedBody": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceOrderAwaitingPaymentBody": "Order {orderNo} is waiting for your payment. The sellers will see it once you've paid.",
+    "@ecommerceOrderAwaitingPaymentBody": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommercePaymentReceivedTitle": "Payment received",
+    "ecommerceViewOrder": "View order",
+    "ecommerceContinueShopping": "Continue shopping",
+    "ecommerceMyOrders": "My orders",
+    "ecommerceNoOrders": "No orders yet",
+    "ecommerceNoOrdersBody": "Orders you place on the marketplace appear here.",
+    "ecommerceOrderNumber": "Order {orderNo}",
+    "@ecommerceOrderNumber": {
+        "placeholders": {
+            "orderNo": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceSellersCount": "{count, plural, =1{1 seller} other{{count} sellers}}",
+    "@ecommerceSellersCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceStatusAwaitingPayment": "Awaiting payment",
+    "ecommerceStatusProcessing": "Processing",
+    "ecommerceStatusPacked": "Packed",
+    "ecommerceStatusPartlyDelivered": "Partly delivered",
+    "ecommerceTotalPurchases": "{count} total purchases",
+    "@ecommerceTotalPurchases": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceSearchOrdersHint": "Search orders, products, sellers",
+    "ecommerceOrderStatusSection": "Order Status",
+    "ecommerceOrderTimeSection": "Order Time",
+    "ecommerceFilterOnTheWay": "On the way",
+    "ecommerceFilterDelivered": "Delivered",
+    "ecommerceFilterCancelled": "Cancelled",
+    "ecommerceFilterReturned": "Returned",
+    "ecommerceFilterLast30": "Last 30 days",
+    "ecommerceFilterOlder": "Older",
+    "ecommerceTrackOrder": "Track order",
+    "ecommerceBuyItAgain": "Buy it again",
+    "ecommerceBuyAgainShort": "Buy Again",
+    "ecommerceDownloadInvoice": "Download invoice",
+    "ecommerceInvoiceSub": "Official tax receipt",
+    "ecommerceRateDeliveryTitle": "Rate your delivery experience",
+    "ecommerceRateDeliveryHint": "Help the delivery partner improve the service",
+    "ecommerceRateDeliverySubmit": "Submit rating",
+    "ecommerceRateCommentHint": "Add a comment (optional)",
+    "ecommerceTagOnTime": "On time",
+    "ecommerceTagPolite": "Polite",
+    "ecommerceTagCarefulHandling": "Careful handling",
+    "ecommerceTagGoodCommunication": "Good communication",
+    "ecommerceTagLate": "Late",
+    "ecommerceTagRude": "Rude",
+    "ecommerceTagCarelessHandling": "Careless handling",
+    "ecommerceTagPoorCommunication": "Poor communication",
+    "ecommerceBuyAgainNone": "None of these items can be bought right now.",
+    "ecommerceInvoiceOpenFailed": "Could not open the invoice.",
+    "ecommerceViewCart": "View cart",
+    "ecommerceDeliveryRatedYou": "You rated this delivery {rating} of 5",
+    "@ecommerceDeliveryRatedYou": {
+        "placeholders": {
+            "rating": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceBuyAgainAdded": "{count, plural, =1{1 item added to your cart} other{{count} items added to your cart}}",
+    "@ecommerceBuyAgainAdded": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceBuyAgainPartial": "{added} added, {skipped} not available right now",
+    "@ecommerceBuyAgainPartial": {
+        "placeholders": {
+            "added": {
+                "type": "int"
+            },
+            "skipped": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceShipsInPackages": "Ships in {count} packages",
+    "@ecommerceShipsInPackages": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceShipsInPackagesBody": "Each seller sends its own package, so they may arrive on different days.",
+    "ecommerceShipsInPackagesCartBody": "Each seller sends its own package, so they may arrive on different days. You will see when each one arrives at checkout.",
+    "ecommerceApplyAction": "Apply",
+    "ecommerceClearFilterAction": "Clear Filter",
+    "ecommerceDetails": "Details",
+    "ecommerceViewDetails": "View details",
+    "ecommerceSeeMoreItems": "See more ({count} more items)",
+    "@ecommerceSeeMoreItems": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ecommerceRefundedLabel": "Refunded",
+    "ecommerceNoOrdersMatch": "No orders match",
+    "ecommerceNoOrdersMatchBody": "Try a different word or clear the filters.",
+    "ecommerceOrderMeta": "{date} • {items} • {sellers}",
+    "@ecommerceOrderMeta": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            },
+            "items": {
+                "type": "String"
+            },
+            "sellers": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceSellerOne": "1 seller",
+    "ecommerceClearFiltersAction": "Clear filters",
+    "ecommercePackageOf": "Package {index} of {total}",
+    "@ecommercePackageOf": {
+        "placeholders": {
+            "index": {
+                "type": "String"
+            },
+            "total": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommercePackagesSummary": "{total} packages · {delivered} delivered · {onTheWay} on the way",
+    "@ecommercePackagesSummary": {
+        "placeholders": {
+            "total": {
+                "type": "String"
+            },
+            "delivered": {
+                "type": "String"
+            },
+            "onTheWay": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceArrivingBy": "Arriving by {when}",
+    "@ecommerceArrivingBy": {
+        "placeholders": {
+            "when": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceRunningLate": "Running late",
+    "ecommerceEstimateWasNow": "Was {was} · now {now}",
+    "@ecommerceEstimateWasNow": {
+        "placeholders": {
+            "was": {
+                "type": "String"
+            },
+            "now": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceDeliveredAt": "Delivered {when}",
+    "@ecommerceDeliveredAt": {
+        "placeholders": {
+            "when": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceOtpVerified": "OTP verified delivery",
+    "ecommerceReturnTill": "Return till {date}",
+    "@ecommerceReturnTill": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommercePayPaidOnline": "Paid online",
+    "ecommercePayPaidWallet": "Paid with wallet",
+    "ecommercePayCod": "Cash on delivery",
+    "ecommercePayCodHint": "Pay each package's amount to its courier when it arrives.",
+    "ecommercePayGatewayRef": "{gateway} · ref {reference}",
+    "@ecommercePayGatewayRef": {
+        "placeholders": {
+            "gateway": {
+                "type": "String"
+            },
+            "reference": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceToday": "Today",
+    "ecommerceTomorrow": "Tomorrow",
+    "ecommerceBillSummary": "Bill summary",
+    "ecommercePerPackage": "Per package",
+    "ecommerceShowDetails": "Show details",
+    "ecommerceHideDetails": "Hide details",
+    "ecommerceCancelledCount": "{count} cancelled",
+    "@ecommerceCancelledCount": {
+        "placeholders": {
+            "count": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceOrderArriveEstimate": "Whole order by {when}",
+    "@ecommerceOrderArriveEstimate": {
+        "placeholders": {
+            "when": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceStatusCancelled": "Cancelled",
+    "ecommerceSubPendingPayment": "Awaiting payment",
+    "ecommerceSubPlaced": "Waiting for the seller",
+    "ecommerceSubConfirmed": "Confirmed by the seller",
+    "ecommerceSubPacked": "Packed, ready for delivery",
+    "ecommerceSubRejected": "Declined by the seller",
+    "ecommerceSubCancelled": "Cancelled",
+    "ecommerceSubExpired": "Not confirmed in time",
+    "ecommerceOrderDetail": "Order details",
+    "ecommercePayNow": "Pay now",
+    "ecommercePayWithin": "Pay within {time}",
+    "@ecommercePayWithin": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommercePayTimeOver": "The payment time has ended",
+    "ecommerceCancelOrder": "Cancel order",
+    "ecommerceCancelItems": "Cancel these items",
+    "ecommerceCancelConfirmTitle": "Cancel these items?",
+    "ecommerceCancelConfirmBody": "They go back on sale and can't be restored.",
+    "ecommerceCancelRefundWallet": "{amount} will be refunded to your wallet.",
+    "@ecommerceCancelRefundWallet": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceCancelRefundGateway": "{amount} will be refunded to your payment method. Our team processes it, which can take a few days.",
+    "@ecommerceCancelRefundGateway": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceCancelNoCharge": "You have not been charged for these items.",
+    "ecommerceCancelFeeApplies": "Cancellation fee: {fee}. {refund} will be refunded.",
+    "@ecommerceCancelFeeApplies": {
+        "placeholders": {
+            "fee": {
+                "type": "String"
+            },
+            "refund": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceCancelFeeUnpaid": "A cancellation fee of {fee} applies. You have not been charged yet.",
+    "@ecommerceCancelFeeUnpaid": {
+        "placeholders": {
+            "fee": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceCancellationFeeKept": "Cancellation fee kept: {fee}",
+    "@ecommerceCancellationFeeKept": {
+        "placeholders": {
+            "fee": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceCancelReasonHint": "Reason (optional)",
+    "ecommerceKeepOrder": "Keep order",
+    "ecommerceRefundCompleted": "{amount} refunded",
+    "@ecommerceRefundCompleted": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceRefundPending": "Refund of {amount} requested. We'll send it to your payment method soon.",
+    "@ecommerceRefundPending": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceRefundDeclined": "We couldn't process the refund of {amount}. Please contact support.",
+    "@ecommerceRefundDeclined": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceDeliveryCode": "Delivery code",
+    "ecommerceDeliveryCodeHint": "Give this code to the courier when your order arrives",
+    "ecommerceProgress": "Progress",
+    "ecommerceEventAwaitingPayment": "Waiting for payment",
+    "ecommerceEventPlaced": "Sent to the seller",
+    "ecommerceEventConfirmed": "Seller confirmed",
+    "ecommerceEventPacked": "Packed and ready",
+    "ecommerceEventRejected": "Declined by the seller",
+    "ecommerceEventCancelled": "Cancelled",
+    "ecommerceEventExpired": "Expired",
+    "ecommerceDeliveryAddressLabel": "Delivery address",
+    "ecommerceRefundedTotal": "Refunded",
+    "ecommerceOrderNotFound": "We couldn't find this order.",
+    "ecommerceMyOrdersEntry": "My marketplace orders",
+    "ecommerceSubCourierAssigned": "Courier assigned",
+    "ecommerceSubOutForDelivery": "Out for delivery",
+    "ecommerceSubDelivered": "Delivered",
+    "ecommerceSubDeliveryFailed": "Delivery failed",
+    "ecommerceSubReturned": "Delivery failed, returned to seller",
+    "ecommerceSubNoCourier": "No courier available",
+    "ecommerceEventCourierAssigned": "A courier is on the way to the seller",
+    "ecommerceEventPickedUp": "Picked up and on its way to you",
+    "ecommerceEventDelivered": "Delivered",
+    "ecommerceEventDeliveryFailed": "Delivery failed",
+    "ecommerceEventNoCourier": "No courier found",
+    "ecommerceCourierLookingFor": "Finding a courier to collect your parcel",
+    "ecommerceCourierAssigned": "{name} will collect your parcel from the seller",
+    "@ecommerceCourierAssigned": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceCourierOnTheWay": "{name} is on the way. Share your delivery code only when you receive the parcel.",
+    "@ecommerceCourierOnTheWay": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceCourierNoneFound": "We could not find a courier yet. You can cancel this order for a full refund.",
+    "ecommerceCourierFailedYou": "The delivery could not be completed. Your items are refunded; the delivery charge is kept.",
+    "ecommerceCourierFailedUs": "The delivery could not be completed. You are refunded in full.",
+    "ecommerceReturnItems": "Return items",
+    "ecommerceReturnChoose": "What do you want to return?",
+    "ecommerceReturnUntil": "Return until {date}",
+    "@ecommerceReturnUntil": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceReturnWhy": "Why are you returning it?",
+    "ecommerceReturnNoteHint": "Tell us more (optional)",
+    "ecommerceReturnPhotos": "Photos",
+    "ecommerceReturnPhotosNeeded": "Add a photo that shows the problem.",
+    "ecommerceReturnAddPhoto": "Add photo",
+    "ecommerceReturnRefundSummary": "Your refund",
+    "ecommerceReturnRefundItems": "Items",
+    "ecommerceReturnRefundTax": "Tax",
+    "ecommerceReturnRefundHandling": "Handling fee",
+    "ecommerceReturnRefundShipping": "Delivery charge back",
+    "ecommerceReturnPickupCharge": "Return pickup charge",
+    "ecommerceReturnRefundTotal": "Refund to your wallet",
+    "ecommerceReturnWalletNote": "The refund is added to your wallet once the seller has checked the parcel.",
+    "ecommerceReturnCourierNote": "A courier collects the parcel from your delivery address. You will get a pickup code.",
+    "ecommerceReturnNeedsApproval": "The seller answers first. If they do not answer in time, the return is approved.",
+    "ecommerceReturnSend": "Send return request",
+    "ecommerceReturnCannotNotReturnable": "Cannot be returned",
+    "ecommerceReturnCannotWindow": "Return period ended",
+    "ecommerceReturnCannotAlready": "Already returned",
+    "ecommerceReturnReasonDefective": "Defective or not working",
+    "ecommerceReturnReasonDamaged": "Arrived damaged",
+    "ecommerceReturnReasonWrongItem": "Wrong item sent",
+    "ecommerceReturnReasonNotAsDescribed": "Not as described",
+    "ecommerceReturnReasonChangedMind": "Changed my mind",
+    "ecommerceReturnPickupCode": "Pickup code",
+    "ecommerceReturnPickupHint": "Give this code to the courier when they collect the parcel.",
+    "ecommerceReturnCourierComing": "{name} will collect the parcel",
+    "@ecommerceReturnCourierComing": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceReturnFindingCourier": "Finding a courier to collect it",
+    "ecommerceReturnNoCourier": "No courier yet. You can wait or cancel the return.",
+    "ecommerceReturnCancel": "Cancel return",
+    "ecommerceReturnCancelAsk": "Cancel this return?",
+    "ecommerceReturnKeep": "Keep it",
+    "ecommerceReturnAppeal": "Ask support to review",
+    "ecommerceReturnAppealHint": "Why should it be approved?",
+    "ecommerceReturnAnswerBy": "The seller answers by {time}. No answer means approved.",
+    "@ecommerceReturnAnswerBy": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceReturnRejectedBy": "Declined by the seller: {reason}",
+    "@ecommerceReturnRejectedBy": {
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceReturnAppealUntil": "You can ask support to review this until {time}.",
+    "@ecommerceReturnAppealUntil": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceReturnRefundedNote": "Refunded to your wallet.",
+    "ecommerceReturnViewLatest": "Return {no} · {status}",
+    "@ecommerceReturnViewLatest": {
+        "placeholders": {
+            "no": {
+                "type": "String"
+            },
+            "status": {
+                "type": "String"
+            }
+        }
+    },
+    "ecommerceReturnStatusRequested": "Waiting for the seller",
+    "ecommerceReturnStatusApproved": "Approved, arranging pickup",
+    "ecommerceReturnStatusScheduled": "Pickup scheduled",
+    "ecommerceReturnStatusPickedUp": "On its way back to the seller",
+    "ecommerceReturnStatusReceived": "Received by the seller",
+    "ecommerceReturnStatusRefunded": "Refunded",
+    "ecommerceReturnStatusRejected": "Declined by the seller",
+    "ecommerceReturnStatusDisputed": "With support",
+    "ecommerceReturnStatusAdminRejected": "Declined by support",
+    "ecommerceReturnStatusCancelled": "Cancelled",
+    "ecommerceReturnStatusLapsed": "Pickup missed",
+    "ecommercePayCashUnavailable": "Cash on delivery is not available for this order.",
+    "ecommerceReturnNeedsSupport": "Because of your recent returns, our support team checks this request before it goes further.",
+    "ecommerceReturnStatusSupportReview": "Support is checking your request.",
+    "ecommerceMyReturns": "My returns",
+    "ecommerceNoReturns": "No returns yet",
+    "ecommerceNoReturnsHint": "When you return something from a delivered order, it shows up here.",
+    "ecommerceReviewsTitle": "Ratings and reviews",
+    "ecommerceReviewsCount": "{count, plural, =1{1 review} other{{count} reviews}}",
+    "ecommerceReviewsNone": "No reviews yet",
+    "ecommerceReviewsMore": "Show more reviews",
+    "ecommerceReviewEdited": "edited",
+    "ecommerceReviewSellerReply": "Reply from the seller",
+    "ecommerceQuestionsTitle": "Questions and answers",
+    "ecommerceQuestionsNone": "No questions yet. Ask the seller.",
+    "ecommerceQuestionAsk": "Ask a question",
+    "ecommerceQuestionHint": "Ask the seller about this product",
+    "ecommerceQuestionSend": "Send",
+    "ecommerceQuestionSent": "Sent. It shows here once the seller has answered.",
+    "ecommerceQuestionAnswerLabel": "Seller",
+    "ecommerceRateItems": "Rate your items",
+    "ecommerceRateItem": "Rate",
+    "ecommerceWriteReview": "Write a review",
+    "ecommerceReviewStars": "Your rating",
+    "ecommerceReviewTitleHint": "Headline (optional)",
+    "ecommerceReviewBodyHint": "What did you think? (optional)",
+    "ecommerceReviewPhotos": "Photos (up to 3)",
+    "ecommerceReviewSubmit": "Post review",
+    "ecommerceReviewThanks": "Thank you for your review.",
+    "ecommerceNothingToReview": "Nothing to review right now.",
+    "ecommerceYouSave": "You save {amount}",
+    "@ecommerceYouSave": {"placeholders": {"amount": {"type": "String"}}},
+    "recentOrders": "Recent Orders",
+    "homeSearchHint": "Search food, groceries, medicines & more",
+    "homeSearchPrompt": "Type at least 2 letters to search every service",
+    "homeSearchNoResults": "Nothing found for “{query}”",
+    "homeSearchFailed": "Couldn't search {service}",
+    "@homeSearchNoResults": {"placeholders": {"query": {"type": "String"}}},
+    "@homeSearchFailed": {"placeholders": {"service": {"type": "String"}}},
+    "homeOffersTitle": "Offers for you",
+    "homeOfferPercentOff": "{percent}% OFF",
+    "homeOfferUpTo": "Up to {amount}",
+    "homeOfferMin": "Min. {amount}",
+    "homeOfferValidTill": "Valid till {date}",
+    "homeOfferCopied": "Code {code} copied",
+    "homeOfferUseCode": "Use code",
+    "@homeOfferPercentOff": {"placeholders": {"percent": {"type": "String"}}},
+    "@homeOfferUpTo": {"placeholders": {"amount": {"type": "String"}}},
+    "@homeOfferMin": {"placeholders": {"amount": {"type": "String"}}},
+    "@homeOfferValidTill": {"placeholders": {"date": {"type": "String"}}},
+    "@homeOfferCopied": {"placeholders": {"code": {"type": "String"}}},
+    "homePopularNearby": "Popular Stores Near You",
+    "homeHubMins": "{mins} min",
+    "homeHubKm": "{km} km",
+    "@homeHubMins": {"placeholders": {"mins": {"type": "String"}}},
+    "@homeHubKm": {"placeholders": {"km": {"type": "String"}}},
+    "homeActiveOrders": "Active Orders",
+    "homeRecentSearches": "Recent searches",
+    "homeModuleTimeRange": "{min}–{max} mins",
+    "homeModuleTimeSingle": "{mins} mins",
+    "@homeModuleTimeRange": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}},
+    "@homeModuleTimeSingle": {"placeholders": {"mins": {"type": "String"}}},
+    "homeExplore": "Explore",
+    "homeReorder": "Reorder",
+    "homeRate": "Rate",
+    "homeToday": "Today",
+    "homeYesterday": "Yesterday",
+    "homeOrderItems": "{count} items",
+    "@homeOrderItems": {"placeholders": {"count": {"type": "int"}}},
+    "courierPayOnline": "Pay online",
+    "courierPayOnlineHint": "You'll choose a payment method next. A driver is found once it's paid.",
+    "courierStageAwaitingPayment": "Waiting for payment",
+    "courierPayNow": "Pay now",
+    "courierPaySelect": "Choose a payment method",
+    "courierPayNone": "No payment methods are available right now.",
+    "courierPayFailed": "The payment wasn't completed. You can try again from your parcel.",
+    "courierPaySuccess": "Payment received. We're finding a driver.",
+    "courierPayDueHint": "Pay soon, or this parcel is cancelled automatically.",
+    "courierErrOnline": "Online payment isn't available right now.",
+    "courierReportProblem": "Report a problem",
+    "courierReportTitle": "What went wrong?",
+    "courierReportReasonDamaged": "The parcel arrived damaged",
+    "courierReportReasonNotReceived": "The parcel never arrived",
+    "courierReportReasonWrongCharge": "I was charged the wrong amount",
+    "courierReportReasonDriverConduct": "A problem with the driver",
+    "courierReportReasonOther": "Something else",
+    "courierReportNoteHint": "Tell us what happened",
+    "courierReportAddPhoto": "Add a photo",
+    "courierReportPhotosNeeded": "Please add a photo of the damage.",
+    "courierReportSend": "Send report",
+    "courierReportUntil": "You can report a problem until {date}.",
+    "@courierReportUntil": {"placeholders": {"date": {"type": "String"}}},
+    "courierReportSent": "Thanks, we'll look into it.",
+    "courierReportOpen": "Your report is being reviewed",
+    "courierReportRefunded": "We put {amount} back in your wallet",
+    "@courierReportRefunded": {"placeholders": {"amount": {"type": "String"}}},
+    "courierReportDeclined": "We reviewed your report and couldn't offer a refund",
+    "courierErrReport": "We couldn't send your report. Check the details and try again.",
+    "ecommerceAdd": "Add",
+    "ecommerceEndsIn": "Ends in {time}",
+    "@ecommerceEndsIn": {"placeholders": {"time": {"type": "String"}}},
+    "ecommerceTopDiscount": "Top Discount",
+    "ecommerceInDemand": "In Demand",
+    "ecommerceAddToWishlist": "Add to wishlist",
+    "ecommerceRemoveFromWishlist": "Remove from wishlist",
+    "ecommerceDecreaseQuantity": "Decrease quantity",
+    "ecommerceIncreaseQuantity": "Increase quantity",
+    "ecommerceSortDiscount": "Biggest discount",
+    "ecommerceOnSaleOnly": "On sale only",
+    "ecommerceExplore": "Explore",
+    "ecommerceTrendingNow": "Trending now",
+    "ecommerceTopPicks": "Top picks",
+    "ecommerceMoreBelow": "More below",
+    "ecommerceDealsOfTheDay": "Deals of the day",
+    "ecommercePickedForYou": "Picked for you",
+    "ecommerceCuratedForYou": "Curated based on your interests",
+    "ecommerceTopRated": "Top rated",
+    "ecommerceExploreAllOffers": "Explore all offers",
+    "ecommerceExplorePicks": "Explore more picks",
+    "ecommerceTopBrands": "Top brands",
+    "ecommerceViewAll": "View all",
+    "ecommerceAllBrands": "All",
+    "ecommerceUpToPercentOff": "Up to {percent}% off",
+    "@ecommerceUpToPercentOff": {"placeholders": {"percent": {"type": "int"}}},
+    "ecommerceSort": "Sort",
+    "ecommerceFilter": "Filter",
+    "ecommerceAll": "All",
+    "ecommerceOptionsAvailable": "{count} available",
+    "@ecommerceOptionsAvailable": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceTotalSavings": "Total savings: {amount} on this order",
+    "@ecommerceTotalSavings": {"placeholders": {"amount": {"type": "String"}}},
+    "ecommerceApplied": "Applied",
+    "ecommerceHassleFree": "Hassle-free",
+    "ecommerceReturnDaysTitle": "{days}-Day Returns",
+    "@ecommerceReturnDaysTitle": {"placeholders": {"days": {"type": "int"}}},
+    "ecommerceFreeDeliveryLabel": "Free Delivery",
+    "ecommerceOrderAbove": "Order > {amount}",
+    "@ecommerceOrderAbove": {"placeholders": {"amount": {"type": "String"}}},
+    "ecommerceCodAvailable": "COD Available",
+    "ecommercePayOnArrival": "Pay on arrival",
+    "ecommerceDeliveryAndServices": "Delivery & services",
+    "ecommerceChange": "Change",
+    "ecommerceDeliveredInAbout": "Usually delivered in about {duration}",
+    "@ecommerceDeliveredInAbout": {"placeholders": {"duration": {"type": "String"}}},
+    "ecommerceDurationMins": "{count, plural, =1{1 min} other{{count} mins}}",
+    "@ecommerceDurationMins": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceDurationHours": "{count, plural, =1{1 hr} other{{count} hrs}}",
+    "@ecommerceDurationHours": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceDurationDays": "{count, plural, =1{1 day} other{{count} days}}",
+    "@ecommerceDurationDays": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceDeliveryFeeAtCheckout": "The delivery fee is shown at checkout",
+    "ecommerceCodHere": "Cash on Delivery available at this location",
+    "ecommerceCodUnavailable": "Cash on delivery is not available for this order",
+    "ecommerceEasyReturns": "Easy returns within {days} days",
+    "@ecommerceEasyReturns": {"placeholders": {"days": {"type": "int"}}},
+    "ecommerceDispatchedWithin": "Dispatched within {duration} by {seller}",
+    "@ecommerceDispatchedWithin": {"placeholders": {"duration": {"type": "String"}, "seller": {"type": "String"}}},
+    "ecommerceDispatchesIn": "Dispatches in {duration}",
+    "@ecommerceDispatchesIn": {"placeholders": {"duration": {"type": "String"}}},
+    "ecommerceVerifiedSeller": "Verified seller",
+    "ecommerceAvailableOffers": "Available offers",
+    "ecommerceYouMayAlsoLike": "You may also like",
+    "ecommerceSimilarNearby": "Similar products near you",
+    "ecommerceExploreAll": "Explore all",
+    "ecommerceImageCounter": "{index} / {total}",
+    "@ecommerceImageCounter": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+    "ecommerceSellerRatingLabel": "{rating} Seller",
+    "@ecommerceSellerRatingLabel": {"placeholders": {"rating": {"type": "String"}}},
+    "ecommerceTimeLeft": "{time} left",
+    "@ecommerceTimeLeft": {"placeholders": {"time": {"type": "String"}}},
+    "ecommerceOffersAndDeals": "Offers & deals",
+    "ecommerceColorsAvailable": "{count} colors available",
+    "@ecommerceColorsAvailable": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceSelectedOption": "Selected {name}:",
+    "@ecommerceSelectedOption": {"placeholders": {"name": {"type": "String"}}},
+    "ecommerceOutOfFive": "out of 5",
+    "ecommerceVerifiedBuyer": "Verified Buyer",
+    "ecommerceAddPlus": "+ Add",
+    "ecommerceCartFreeDeliveryMore": "Add {amount} more for Free Delivery",
+    "@ecommerceCartFreeDeliveryMore": {"placeholders": {"amount": {"type": "String"}}},
+    "ecommerceCartFreeDeliveryMoreFrom": "Add {amount} more from {store} for Free Delivery",
+    "@ecommerceCartFreeDeliveryMoreFrom": {"placeholders": {"amount": {"type": "String"}, "store": {"type": "String"}}},
+    "ecommerceCartFreeDeliveryUnlocked": "You've unlocked Free Delivery",
+    "ecommerceStoreSubtotalItems": "{count, plural, =1{Store Subtotal (1 item):} other{Store Subtotal ({count} items):}}",
+    "@ecommerceStoreSubtotalItems": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceCouponsAndOffers": "Coupons & Bank Offers",
+    "ecommerceViewAllOffers": "View All Offers",
+    "ecommerceSaveUpTo": "Save upto {amount}",
+    "@ecommerceSaveUpTo": {"placeholders": {"amount": {"type": "String"}}},
+    "ecommerceOffersAvailable": "{count, plural, =1{1 Coupon & Offer Available} other{{count} Coupons & Offers Available}}",
+    "@ecommerceOffersAvailable": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceCouponSaved": "{code} applied - you save {amount}",
+    "@ecommerceCouponSaved": {"placeholders": {"code": {"type": "String"}, "amount": {"type": "String"}}},
+    "ecommerceCouponNoneWork": "No coupon works for this cart yet",
+    "ecommerceCouponApply": "Apply",
+    "ecommerceCouponRemove": "Remove",
+    "ecommerceCouponApplied": "Applied",
+    "ecommerceCouponExtraOff": "Extra {amount} OFF",
+    "@ecommerceCouponExtraOff": {"placeholders": {"amount": {"type": "String"}}},
+    "ecommerceCouponEnter": "Have a coupon code?",
+    "ecommerceOrderDetails": "Order Details",
+    "ecommerceTotalItems": "{count, plural, =1{1 Total Item} other{{count} Total Items}}",
+    "@ecommerceTotalItems": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceBagTotalMrp": "Bag Total (MRP)",
+    "ecommerceStoreDiscount": "Store Discount",
+    "ecommerceCouponLine": "Coupon ({code})",
+    "@ecommerceCouponLine": {"placeholders": {"code": {"type": "String"}}},
+    "ecommerceEstimatedDelivery": "Estimated Delivery",
+    "ecommerceAtCheckout": "At checkout",
+    "ecommerceTaxesAndFees": "Taxes & Fees",
+    "ecommerceTotalAmount": "Total Amount",
+    "ecommerceCartTotalNote": "Delivery and taxes at checkout",
+    "ecommerceYouAreSaving": "Yay! You're saving {amount} on this order",
+    "@ecommerceYouAreSaving": {"placeholders": {"amount": {"type": "String"}}},
+    "ecommerceRelatedToCart": "Related to Your Cart",
+    "ecommerceFrequentlyBought": "Frequently bought with items in your bag",
+    "ecommerceTotalPayable": "Total payable",
+    "ecommerceViewBillDetails": "View Bill Details",
+    "ecommerceTrustGenuine": "100% Genuine",
+    "ecommerceTrustGenuineSub": "Products",
+    "ecommerceTrustReturns7": "7 Days Easy",
+    "ecommerceTrustReturnsSub": "Return Policy",
+    "ecommerceTrustSecure": "Secure",
+    "ecommerceTrustSecureSub": "256-Bit SSL",
+    "ecommerceEstimatedDeliveryBy": "Estimated delivery by",
+    "ecommerceEstimatedDeliveryColon": "Estimated Delivery:",
+    "ecommerceDayToday": "Today, {date}",
+    "@ecommerceDayToday": {"placeholders": {"date": {"type": "String"}}},
+    "ecommerceDayTomorrow": "Tomorrow, {date}",
+    "@ecommerceDayTomorrow": {"placeholders": {"date": {"type": "String"}}},
+    "ecommerceVerified": "Verified",
+    "ecommerceEdit": "Edit",
+    "ecommerceLimitExceeded": "Limit Exceeded",
+    "ecommerceWalletBalanceTitle": "Wallet Balance",
+    "ecommerceSufficient": "Sufficient",
+    "ecommerceLowBalance": "Low balance",
+    "ecommerceDeductedDirectly": "{amount} will be deducted directly",
+    "@ecommerceDeductedDirectly": {"placeholders": {"amount": {"type": "String"}}},
+    "ecommerceItemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+    "@ecommerceItemsCount": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceSubtotal": "Subtotal",
+    "ecommerceFinalPayable": "Final Payable",
+    "ecommerceWalletPayTag": "Wallet Pay",
+    "ecommerceQtyLabel": "Qty: {count}",
+    "@ecommerceQtyLabel": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceSslSafe": "256-Bit SSL Safe",
+    "ecommerceEasyReturns7": "Easy 7-Day Returns",
+    "ecommerceBuyerProtection": "100% Buyer Protection",
+    "ecommerceOrderConfirmed": "ORDER CONFIRMED",
+    "ecommerceOrderLabel": "Order",
+    "ecommerceOrderIdCopied": "Order ID copied",
+    "ecommerceOrderSentToSellers": "Your order has been sent to the sellers. You'll be notified as it progresses.",
+    "ecommerceViewOrderDetails": "View Order Details",
+    "ecommerceCopyOrderId": "Copy order ID",
+    "ecommerceWishlistSignIn": "Sign in to save items to your wishlist",
+    "ecommerceWishlistTitle": "Wishlist",
+    "ecommerceFromYourWishlist": "From Your Wishlist",
+    "ecommerceWishlistItems": "({count, plural, =1{1 item} other{{count} items}})",
+    "@ecommerceWishlistItems": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceMoveToCart": "Move to Cart",
+    "ecommerceMoveAllToCart": "Move all to cart",
+    "ecommerceChooseOptions": "Choose options",
+    "ecommerceWishlistEmptyTitle": "Nothing saved yet",
+    "ecommerceWishlistEmptyBody": "Tap the heart on any product to save it for later.",
+    "ecommerceWishlistMoved": "{count, plural, =1{1 item moved to your cart} other{{count} items moved to your cart}}",
+    "@ecommerceWishlistMoved": {"placeholders": {"count": {"type": "int"}}},
+    "ecommerceWishlistMovedPartial": "{moved} moved to your cart. {left} still need a choice or are sold out.",
+    "@ecommerceWishlistMovedPartial": {"placeholders": {"moved": {"type": "int"}, "left": {"type": "int"}}},
+    "ecommerceWishlistNothingMoved": "Nothing could move: these need a choice or are sold out.",
+    "ecommerceWishlistRemoved": "Removed from wishlist",
+    "ecommerceUndo": "Undo",
+    "ecommerceWishlistSeeAll": "See all",
+    "ecommerceWishlistSignInBody": "Sign in to see the items you saved.",
+    "courierMoreOptions": "More options",
+    "courierEstimatedFare": "Estimated fare",
+    "courierInclTaxesDistance": "incl. taxes & distance",
+    "courierMaxWeight": "Max {kg} kg",
+    "@courierMaxWeight": {
+            "placeholders": {
+                    "kg": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierSelectItemType": "Select type of item",
+    "courierHandleWithCare": "Handle with care (Fragile)",
+    "courierBookingNotice": "Courier assigned instantly upon booking. Direct doorstep pickup & live delivery tracking pin provided.",
+    "courierPriceDetails": "Price details",
+    "courierFastest": "Fastest",
+    "courierIncludesFees": "Includes taxes & service fees",
+    "courierPaymentMethod": "Payment method",
+    "courierPayCashShort": "Cash",
+    "courierPayCashHint": "Pay exact amount at delivery",
+    "courierDistanceChip": "{km} km distance",
+    "@courierDistanceChip": {
+            "placeholders": {
+                    "km": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierDeliveriesCount": "{count} deliveries",
+    "@courierDeliveriesCount": {
+            "placeholders": {
+                    "count": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierStopEnRoute": "En route",
+    "courierStepN": "Step {n}",
+    "@courierStepN": {
+            "placeholders": {
+                    "n": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierProgressSearching": "Driver assignment in progress",
+    "courierProgressPickup": "Pickup in progress",
+    "courierProgressDelivery": "Delivery in progress",
+    "courierNow": "Now",
+    "courierSearchingBadge": "Searching",
+    "courierRateYourCourier": "Rate your courier",
+    "courierFeedbackBadge": "Feedback",
+    "courierRateSubtitle": "Rate your experience with {name}",
+    "@courierRateSubtitle": {
+            "placeholders": {
+                    "name": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierWhatWentWell": "What went well?",
+    "courierTipForDriver": "Add tip for {name}",
+    "@courierTipForDriver": {
+            "placeholders": {
+                    "name": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierTipCustom": "Custom",
+    "courierTipGoesToDriver": "100% goes to driver",
+    "ecommerceTrackPackage": "Track package",
+    "ecommerceTrackTitle": "Track delivery",
+    "ecommerceTrackPreparing": "{seller} is getting your package ready",
+    "ecommerceTrackFindingCourier": "Finding a courier for your package",
+    "ecommerceTrackToSeller": "Courier is heading to {seller}",
+    "ecommerceTrackToYou": "Courier is on the way to you",
+    "ecommerceTrackDelivered": "Delivered",
+    "ecommerceTrackNotTrackable": "This package can't be tracked right now",
+    "ecommerceTrackMinutesAway": "About {minutes} min away",
+    "ecommerceTrackStale": "Courier's location was last updated a while ago",
+    "ecommerceTrackWaitingLocation": "Waiting for the courier's location\u2026",
+    "ecommerceTrackCourierLine": "{name} \u00b7 {vehicle}",
+    "ecommerceTrackCourierDefault": "Your courier",
+    "ecommerceTrackVehicleBike": "Bike",
+    "ecommerceTrackVehicleCar": "Car",
+    "ecommerceTrackVehicleVan": "Van",
+    "ecommerceTrackDeliveryCode": "Give this code to the courier",
+    "ecommerceTrackRunningLate": "Running a little late",
+    "ecommerceTrackMapUnavailable": "Map is unavailable for this package",
+    "ecommerceTrackLoadFailed": "Couldn't load tracking",
+    "ecommerceTrackRetry": "Try again",
+    "ecommerceTrackPackageChip": "Package {index} \u00b7 {seller}",
+    "@ecommerceTrackPreparing": {"placeholders": {"seller": {"type": "String"}}},
+    "@ecommerceTrackToSeller": {"placeholders": {"seller": {"type": "String"}}},
+    "@ecommerceTrackMinutesAway": {"placeholders": {"minutes": {"type": "String"}}},
+    "@ecommerceTrackCourierLine": {"placeholders": {"name": {"type": "String"}, "vehicle": {"type": "String"}}},
+    "@ecommerceTrackPackageChip": {"placeholders": {"index": {"type": "String"}, "seller": {"type": "String"}}},
+    "ecommerceTabHome": "Home",
+    "ecommerceTabOrders": "Orders",
+    "ecommerceTabBadgeInProgress": "{count} in progress",
+    "ecommerceTabBadgeSaved": "{count} saved",
+    "@ecommerceTabBadgeInProgress": {"placeholders": {"count": {"type": "int"}}},
+    "@ecommerceTabBadgeSaved": {"placeholders": {"count": {"type": "int"}}},
+    "homeDeliverTo": "Deliver to",
+    "homeEtaChip": "{minutes} min",
+    "homeUnreadNotifications": "{count} unread notifications",
+    "@homeEtaChip": {"placeholders": {"minutes": {"type": "String"}}},
+    "@homeUnreadNotifications": {"placeholders": {"count": {"type": "int"}}},
+    "homeServicesAndCategories": "Services & categories",
+    "homeSeeMore": "See more",
+    "homeSeeLess": "See less",
+    "homeSubtitleFood": "Restaurants",
+    "homeSubtitleGrocery": "Daily essentials",
+    "homeSubtitleTaxi": "Book a ride",
+    "homeSubtitleDelivery": "Send parcels",
+    "homeFlashDealsTitle": "Today's Flash Deals & Offers",
+    "homeFlashDealsSubtitle": "Handpicked discounts just for you",
+    "homeExploreAll": "Explore All",
+    "homeOfferCodeLine": "Code: {code}",
+    "@homeOfferCodeLine": {"placeholders": {"code": {"type": "String"}}},
+    "homePastOrdersTitle": "Past Orders & Re-order",
+    "homeTrack": "Track",
+    "homeActiveOrderItems": "{store} ({count, plural, =1{1 item} other{{count} items}})",
+    "@homeActiveOrderItems": {"placeholders": {"store": {"type": "String"}, "count": {"type": "int"}}},
+    "homePopularNearbySubtitle": "Open now and delivering to you",
+    "homeHubOffers": "Offers",
+    "homePromoTag": "ALL IN ONE APP",
+    "homePromoTitle": "Your Everyday Needs, Just a Tap Away",
+    "homePromoCta": "Explore All Services",
+    "homePromoAndMore": "and more\u2026",
+    "homeOffersTab": "Offers",
+    "pharmacyHomeLocalChemists": "Local Chemists Near You",
+    "pharmacyHomeLocalChemistsSub": "Open stores delivering near you",
+    "pharmacyHomeExploreAll": "Explore All Pharmacies",
+    "pharmacyHomeExploreSub": "Order directly from your favorite local chemist",
+    "pharmacyFilterAll": "All Stores",
+    "pharmacyFilterOpenNow": "Open now",
+    "pharmacyFilterQuick": "Under 20 min",
+    "pharmacyFilterTopRated": "Top rated",
+    "pharmacyFilterNoMatch": "No pharmacies match this filter",
+    "pharmacyOpenCaps": "OPEN",
+    "pharmacyClosedCaps": "CLOSED",
+    "pharmacyBrowseStore": "Browse Store",
+    "pharmacyHomeMins": "{mins} mins",
+    "pharmacyHomeKm": "{km} km",
+    "pharmacyHomeOffersTag": "Offers",
+    "pharmacyHomeOpenNowTag": "Open now",
+    "pharmacyRxPromoTag": "PRESCRIPTION",
+    "pharmacyRxPromoTitle": "Order with Prescription",
+    "pharmacyRxPromoSub": "Upload your Rx slip and a licensed chemist fulfils it",
+    "pharmacyRxPromoCta": "Upload Rx",
+    "pharmacyChipRxChecked": "Rx checked",
+    "pharmacyChipFastDelivery": "{mins}-min delivery",
+    "@pharmacyHomeMins": {"placeholders": {"mins": {"type": "String"}}},
+    "@pharmacyHomeKm": {"placeholders": {"km": {"type": "String"}}},
+    "@pharmacyChipFastDelivery": {"placeholders": {"mins": {"type": "String"}}},
+    "marketAdd": "ADD",
+    "marketOffPercent": "-{percent}% OFF",
+    "pharmacyHomePopular": "Popular Near You",
+    "pharmacyHomePopularSub": "Best sellers from pharmacies delivering to you",
+    "pharmacyHomePopularTag": "BEST SELLERS",
+    "pharmacyHomeRecommended": "Recommended for You",
+    "pharmacyHomeRecommendedSub": "Based on what you usually order",
+    "pharmacyHomeRecommendedSubNew": "More from pharmacies near you",
+    "pharmacyHomeHealthNeeds": "Shop by Health Need",
+    "pharmacyHomeRecent": "Recently Viewed",
+    "pharmacyHomeClearHistory": "Clear History",
+    "pharmacyReorderTitle": "Reorder Medicines",
+    "pharmacyReorderPrevious": "Previous orders",
+    "pharmacyReorderFrom": "From {store}",
+    "pharmacyReorderLast": "{days, plural, =0{Last ordered today} =1{Last ordered yesterday} other{Last ordered {days} days ago}}",
+    "pharmacyReorderMissing": "{count, plural, =1{1 item is no longer available} other{{count} items are no longer available}}",
+    "pharmacyReorderRx": "Needs a prescription at checkout",
+    "pharmacyReorderNow": "Reorder Now",
+    "pharmacyReorderAdded": "Added to your cart",
+    "@marketOffPercent": {"placeholders": {"percent": {"type": "int"}}},
+    "@pharmacyReorderFrom": {"placeholders": {"store": {"type": "String"}}},
+    "@pharmacyReorderLast": {"placeholders": {"days": {"type": "int"}}},
+    "@pharmacyReorderMissing": {"placeholders": {"count": {"type": "int"}}},
+    "groceryHomeExploreAll": "Explore All Stores Nearby",
+    "groceryHomeExploreSub": "Stores delivering to your location",
+    "groceryFilterAll": "All Stores",
+    "groceryFilterOpenNow": "Open now",
+    "groceryFilterQuick": "Under 30 min",
+    "groceryFilterTopRated": "Top rated",
+    "groceryFilterNoMatch": "No stores match this filter",
+    "groceryOpenCaps": "OPEN",
+    "groceryClosedCaps": "CLOSED",
+    "groceryBrowseStore": "Browse Store",
+    "groceryHomeMins": "{mins} mins",
+    "groceryHomeKm": "{km} km",
+    "groceryHomeOffersTag": "Offer",
+    "groceryHomeOpenNowTag": "Open now",
+    "groceryChipFastDelivery": "{mins}-min delivery",
+    "groceryHomeSaved": "Saved {amount}",
+    "@groceryHomeMins": {"placeholders": {"mins": {"type": "String"}}},
+    "@groceryHomeKm": {"placeholders": {"km": {"type": "String"}}},
+    "@groceryChipFastDelivery": {"placeholders": {"mins": {"type": "String"}}},
+    "@groceryHomeSaved": {"placeholders": {"amount": {"type": "String"}}},
+    "groceryHomeDeals": "Deals of the Day",
+    "groceryHomeDealsEnds": "Ends in {time}",
+    "groceryHomeFresh": "Fresh Picks",
+    "groceryHomeFreshSub": "Recently added by stores near you",
+    "groceryHomeEssentials": "Daily Essentials",
+    "groceryHomeEssentialsSub": "What your neighbours order most",
+    "groceryHomeBuyAgain": "Buy Again",
+    "groceryHomeBuyAgainSub": "From your recent orders",
+    "groceryHomeBoughtAgo": "{days, plural, =0{Bought today} =1{Bought yesterday} other{Bought {days} days ago}}",
+    "groceryHomeReorder": "Reorder",
+    "@groceryHomeDealsEnds": {"placeholders": {"time": {"type": "String"}}},
+    "@groceryHomeBoughtAgo": {"placeholders": {"days": {"type": "int"}}},
+    "ordersHubTitle": "My Orders",
+    "ordersHubSubtitle": "Rides, food, groceries, medicines and parcels",
+    "ordersChipAll": "All",
+    "ordersChipRides": "Rides",
+    "ordersChipShop": "Shop",
+    "ordersChipParcel": "Parcel",
+    "ordersStageActive": "Active",
+    "ordersStageInProgress": "In progress",
+    "ordersPayCash": "Cash",
+    "ordersPayWallet": "Wallet",
+    "ordersPayOnline": "Online",
+    "ordersCancelledByYou": "Cancelled by you",
+    "ordersCancelledByDriver": "Cancelled by the driver",
+    "ordersCancelledBySupport": "Cancelled by support",
+    "ordersTagOutstation": "Outstation",
+    "ordersTagShared": "Shared",
+    "ordersTagRental": "Rental",
+    "ordersFilterTitle": "Filter Orders",
+    "ordersFilterStatus": "ORDER STATUS",
+    "ordersFilterSelected": "{count} selected",
+    "ordersFilterAnyStatus": "All statuses",
+    "ordersEmptyAll": "No orders yet",
+    "ordersEmptyAllBody": "Your rides and orders will show up here.",
+    "ordersEmptyFiltered": "Nothing here",
+    "ordersEmptyFilteredBody": "No orders match this filter.",
+    "ordersClearFilter": "Clear filter",
+    "ordersLoadFailed": "Couldn't load your orders",
+    "ordersSignInTitle": "Sign in to see your orders",
+    "@ordersFilterSelected": {"placeholders": {"count": {"type": "int"}}},
+    "ordersSectionInProgress": "In progress",
+    "ordersSectionEarlier": "Earlier",
+    "ordersFilterButton": "Filter orders",
+    "ordersRetry": "Try again",
+    "pharmacyStoresNearYou": "Pharmacies Near You",
+    "pharmacyStoresNearYouCount": "{count} pharmacies delivering near you",
+    "@pharmacyStoresNearYouCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pharmacyRated45Chip": "4.5+ Rated",
+    "pharmacyOrderNow": "Order Now",
+    "pharmacyProductsCount": "{count} products",
+    "@pharmacyProductsCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pharmacyYouSavedOnOrder": "You saved {amount} on this order",
+    "@pharmacyYouSavedOnOrder": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "pharmacyDeliveryInstructions": "DELIVERY INSTRUCTIONS",
+    "pharmacyInstructionLeaveAtDoor": "Leave at door",
+    "pharmacyInstructionDontRingBell": "Don't ring bell",
+    "pharmacyInstructionLeaveWithSecurity": "Leave with security / guard",
+    "pharmacyInstructionAvoidCalling": "Avoid calling",
+    "pharmacyPaymentAvailable": "Available",
+    "pharmacyPaymentUpiCards": "UPI / Cards",
+    "pharmacySortLabel": "Sort",
+    "pharmacySortPriceLow": "Price: low to high",
+    "pharmacySortPriceHigh": "Price: high to low",
+    "courierErrOrderNotFound": "We couldn't find a parcel with that number.",
+    "courierFestive": "Festive & Special",
+    "courierHeroTitle": "Send Gifts with Love",
+    "courierHeroBody": "Secure door-to-door express delivery for all your precious moments.",
+    "courierSendNow": "Send Now",
+    "courierTrackTitle": "Track your package",
+    "courierTrackHint": "Enter tracking number",
+    "courierDispatchCategories": "Dispatch categories",
+    "courierDispatchSubtitle": "Fast, reliable deliveries across town",
+    "courierTapToDispatch": "Tap to dispatch",
+    "courierFromPrice": "From {amount}",
+    "@courierFromPrice": {
+            "placeholders": {
+                    "amount": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierViewAllCategories": "View all categories",
+    "courierShowFewerCategories": "Show fewer",
+    "courierActiveDeliveries": "{count} active deliveries",
+    "@courierActiveDeliveries": {
+            "placeholders": {
+                    "count": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierViewAll": "View all",
+    "courierDeliveringTo": "Delivering to {place}",
+    "@courierDeliveringTo": {
+            "placeholders": {
+                    "place": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierStepPicked": "Picked",
+    "courierStepTransit": "Transit",
+    "courierStepOutToday": "Out Today",
+    "courierStepDelivered": "Delivered",
+    "courierRecentTransit": "Recent transit",
+    "courierTrackHistory": "Track history",
+    "courierResend": "Re-send",
+    "courierToday": "Today",
+    "courierYesterday": "Yesterday",
+    "courierDaysAgo": "{n} days ago",
+    "@courierDaysAgo": {
+            "placeholders": {
+                    "n": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierTrustVettedTitle": "Vetted riders",
+    "courierTrustVettedSub": "Top ratings",
+    "courierTrustLiveTitle": "Live tracking",
+    "courierTrustLiveSub": "Know where it is",
+    "courierTotalAmount": "Total Amount",
+    "courierPayOnlineShort": "UPI, cards, net banking",
+    "courierPromoSaved": "Saved {amount}",
+    "@courierPromoSaved": {
+            "placeholders": {
+                    "amount": {
+                            "type": "String"
+                    }
+            }
+    },
+    "courierDiscount": "Discount",
+    "courierDriverTip": "Driver tip",
+    "courierHelpTitle": "How Courier Delivery Works",
+    "courierHelpPickupTitle": "Doorstep Pickup & Drop",
+    "courierHelpPickupBody": "A dedicated courier partner will arrive at your pickup location.",
+    "courierHelpPinTitle": "Secure Delivery with PIN",
+    "courierHelpPinBody": "Direct delivery with a code shared with the recipient and live tracking.",
+    "courierHelpFragileTitle": "Fragile Handling",
+    "courierHelpFragileBody": "Parcels marked fragile receive extra careful handling throughout.",
+    "courierGotIt": "Got it",
+    "courierEnterName": "Enter name",
+    "courierDropoffInstructionsHint": "Instructions for the driver (e.g. flat number, ring bell)",
+    "courierShowPackageDetails": "Add package details (weight, size, notes)",
+    "courierHidePackageDetails": "Hide package details",
+    "courierTapToSelectLocation": "Tap to select location on map",
+    "courierSelect": "Select",
+    "courierPickupAddress": "Pickup address",
+    "courierDropoffAddress": "Drop-off address",
+    "courierOrderSummaryTitle": "Courier Order Summary:",
+    "courierTipEnterAmount": "Enter amount",
+    "courierRatePickStars": "Please select a star rating",
+    "courierCodeCopied": "Code copied to clipboard",
+    "courierYourCourier": "your courier",
+    "courierBannerOnWay": "Your driver is on the way",
+    "courierBannerToDropoff": "Driver on the way to drop-off",
+    "courierBannerDelivered": "Parcel successfully delivered",
+    "courierBannerAwaitingPay": "Awaiting payment confirmation",
+    "courierBannerCancelled": "Order has been cancelled",
+    "courierBannerLooking": "Looking for nearby couriers",
+    "courierUnavailable": "Unavailable",
+    "homeOffersFilterAll": "All",
+    "homeOfferFlatOff": "{amount} OFF",
+    "homeOfferCopy": "Copy",
+    "homeOfferAtStore": "At {store}",
+    "homeOfferNoExpiry": "No expiry",
+    "@homeOfferFlatOff": {"placeholders": {"amount": {"type": "String"}}},
+    "@homeOfferAtStore": {"placeholders": {"store": {"type": "String"}}},
+    "foodTopRatedTitle": "Top Rated Restaurants",
+    "foodTopRatedSubtitle": "Loved by foodies near you",
+    "foodHeroLine1": "Good Food",
+    "foodHeroLine2": "Better Mood",
+    "foodHeroSubtitle": "Fresh from the best restaurants near you",
+    "foodMinsShort": "{mins} mins",
+    "foodKmShort": "{km} km",
+    "@foodMinsShort": {"placeholders": {"mins": {"type": "String"}}},
+    "@foodKmShort": {"placeholders": {"km": {"type": "String"}}},
+    "foodQuickBitesTitle": "Quick Bites",
+    "foodQuickBitesSubtitle": "Ready in under 20 mins",
+    "foodDealsTitle": "Today's Deals",
+    "foodDealsSubtitle": "Big savings on popular dishes",
+    "foodSweetToothTitle": "Sweet Tooth Corner",
+    "foodSweetToothSubtitle": "Desserts, ice cream, cakes & more",
+    "foodOrderAgainTitle": "Order Again",
+    "foodOrderAgainSubtitle": "Your frequent favorites",
+    "foodReorder": "Reorder",
+    "foodSaveAmount": "SAVE {amount}",
+    "foodOrderedToday": "Ordered today",
+    "foodOrderedYesterday": "Ordered yesterday",
+    "foodOrderedDaysAgo": "Ordered {days} days ago",
+    "foodFromPrice": "From {price}",
+    "@foodSaveAmount": {"placeholders": {"amount": {"type": "String"}}},
+    "@foodOrderedDaysAgo": {"placeholders": {"days": {"type": "String"}}},
+    "@foodFromPrice": {"placeholders": {"price": {"type": "String"}}},
+    "onboardingGetStarted": "Get Started",
+    "planYourRideSubtitle": "Where are we going?",
+    "swapPickupAndDrop": "Swap pickup and destination",
+    "homeServicesTagline": "Your ride, your way — anytime, anywhere",
+    "homeDeliveryTagline": "Your parcels, your way — anytime, anywhere",
+    "homeUpcomingScheduledRides": "Upcoming Scheduled Rides",
+    "homeDetails": "Details",
+    "homeConfirmed": "Confirmed",
+    "homeScheduled": "Scheduled",
+    "homePromoLine": "Use code {code} on ride bookings today",
+    "homePromoClaim": "Claim",
+    "@homePromoLine": {"placeholders": {"code": {"type": "String"}}},
+    "homeTrustVerified": "verified drivers on every ride",
+    "homeTrustConcierge": "24x7 Live Concierge",
+    "offeredWaitingForBids": "Waiting for driver bids",
+    "offeredPickup": "Pickup",
+    "offeredDrop": "Drop",
+    "offeredBelowYours": "{amount} less than your offer",
+    "offeredAboveYours": "{amount} more than your offer",
+    "offeredSameAsYours": "Matches your offer",
+    "@offeredBelowYours": {"placeholders": {"amount": {"type": "String"}}},
+    "@offeredAboveYours": {"placeholders": {"amount": {"type": "String"}}},
+    "offeredAcceptedTitle": "Bid accepted",
+    "offeredAcceptedBody": "Your driver is confirmed. You can follow the ride from your upcoming rides."
+}

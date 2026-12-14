@@ -1,310 +1,151 @@
 <script>
 import LandingHeader from "@/Components/singlelandingheader.vue";
 import LandingFooter from "@/Components/singlelandingfooter.vue";
+import LandingModulesSection from "@/Components/LandingModulesSection.vue";
+import LandingStatsSection from "@/Components/LandingStatsSection.vue";
+import LandingHero from "@/Components/LandingHero.vue";
+import LandingFeaturesSection from "@/Components/LandingFeaturesSection.vue";
+import LandingZonesSection from "@/Components/LandingZonesSection.vue";
+import LandingReferralSection from "@/Components/LandingReferralSection.vue";
+import LandingEarnSection from "@/Components/LandingEarnSection.vue";
+import LandingAboutSection from "@/Components/LandingAboutSection.vue";
+import LandingWhySection from "@/Components/LandingWhySection.vue";
+import LandingTestimonialsSection from "@/Components/LandingTestimonialsSection.vue";
+import LandingFaqSection from "@/Components/LandingFaqSection.vue";
+import LandingAppsSection from "@/Components/LandingAppsSection.vue";
+import LandingContactSection from "@/Components/LandingContactSection.vue";
+import LandingNewsletterSection from "@/Components/LandingNewsletterSection.vue";
+import LandingStickyCta from "@/Components/LandingStickyCta.vue";
+
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/vue";
 import "swiper/css";
 import "swiper/css/autoplay";
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
-import { Head, useForm, router } from '@inertiajs/vue3';
-import { ref } from "vue";
-import axios from "axios";
-import FormValidation from "@/Components/FormValidation.vue";
-
 
 export default {
   data() {
     return {
-      animationClass: 'slide-in-right',
-      activeStep: 0,
-      direction: 1,        // 1 = down, -1 = up
-      maxStep: 3,
-      stepHeight: 195,
-      userType: 'user',  
-      driverType: 'driver',
       Autoplay, Navigation, Pagination,
-    }
+    };
   },
   components: {
     Swiper,
-    SwiperSlide,  
+    SwiperSlide,
     LandingHeader,
     LandingFooter,
-      FormValidation,
-        Head
+    LandingModulesSection,
+    LandingStatsSection,
+    LandingHero,
+    LandingFeaturesSection,
+    LandingZonesSection,
+    LandingReferralSection,
+    LandingEarnSection,
+    LandingAboutSection,
+    LandingWhySection,
+    LandingTestimonialsSection,
+    LandingFaqSection,
+    LandingAppsSection,
+    LandingContactSection,
+    LandingNewsletterSection,
+    LandingStickyCta,
   },
-  props:{
-   home:'',
-   about:'',
-   user_app:'',
-   driver_app:'',
-   contact:'',
-   singlelandingpage: Object,
-  },  
-   setup(props) {
-    const form = useForm({
-        name: props.singlelandingpage ? props.singlelandingpage.name || "" : "",
-        mail: props.singlelandingpage ? props.singlelandingpage.mail || "" : "",
-        subject: props.singlelandingpage ? props.singlelandingpage.subject || "" : "",
-        comments: props.singlelandingpage ? props.singlelandingpage.comments || "" : "",
-    });
-
-    const validationRules = {
-        name: { required: true },
-        mail: { required: true },
-        subject: { required: true },
-        comments: { required: true },
-    };
-
-    const validationRef = ref(null);
-    const errors = ref({});
-    const successMessage = ref(props.successMessage || '');
-    const alertMessage = ref(props.alertMessage || '');
-
-
-    const dismissMessage = () => {
-      successMessage.value = "";
-      alertMessage.value = "";
-    };
-
-    
-
-    const handleSubmit = async () => {
-      errors.value = validationRef.value.validate();
-      console.log("errors.value,",errors.value);
-      if (Object.keys(errors.value).length > 0) {
-        return;       
-      }
-        if (enablerecaptcha == 1) {
-            const recaptchaResponse = grecaptcha.getResponse();
-            console.log("recaptchaResponse", recaptchaResponse);
-            if (!recaptchaResponse) {
-            alertMessage.value = 'Failed to get reCAPTCHA.';
-            return;
-            }
-
-            // Add reCAPTCHA response to the request payload
-            form.data().recaptchaResponse = recaptchaResponse;
-        }
-     
-      try {
-        let response;
-        const requestData = { ...form.data(),
-                            //   recaptchaResponse, // Add the reCAPTCHA response to the request payload
-                             };
-        response = await axios.post('/single-landing-page/contactmessage',requestData);
-        console.log("response",response); 
-
-        if (response.status === 201) {
-          successMessage.value = 'Message saved successfully.';
-          form.reset();
-         // Use router.push instead of router.get
-        } else {
-          alertMessage.value = 'Failed to save Message.';
-        }
-      } catch (error) {
-        if (error.response && error.response.status === 422) {
-          errors.value = error.response.data.errors;
-        } else {
-          console.error('Error saving Message:', error);
-          alertMessage.value = 'Failed to save Message.';
-        }
-      }
-    };
-
-    return {
-        Pagination, 
-        form,
-        successMessage,
-        alertMessage,
-        handleSubmit,
-        dismissMessage,
-        validationRules,
-        validationRef,
-        errors,
-        recaptchaKey: window.recaptchaKey,    
-        enablerecaptcha: window.enablerecaptcha    
-    };
+  props: {
+    singlelandingpage: Object,
+    landingModules: { type: Array, default: () => [] },
+    landingSections: { type: Object, default: () => ({}) },
   },
- mounted() {
-  window.myRecaptchaMethod = this.myRecaptchaMethod;
-  this.loadRecaptcha();
-  const text = document.querySelector(".line-text");
-    const container = document.querySelector(".line-container");
-    this.$nextTick(() => {
+  computed: {
+    // Sections drawn by the generic renderers, in any order (ordering is done with CSS).
+    dynamicSections() {
+      const components = {
+        features: 'LandingFeaturesSection',
+        zones: 'LandingZonesSection',
+        referral: 'LandingReferralSection',
+        earn: 'LandingEarnSection',
+        why_us: 'LandingWhySection',
+        about: 'LandingAboutSection',
+        testimonials: 'LandingTestimonialsSection',
+        faq: 'LandingFaqSection',
+        apps: 'LandingAppsSection',
+        contact: 'LandingContactSection',
+        newsletter: 'LandingNewsletterSection',
+      };
 
-    const texts = document.querySelectorAll(".line-text");
+      return Object.entries(components)
+        .filter(([key]) => this.landingSections[key])
+        .map(([key, component]) => ({ key, component }));
+    },
+  },
+  mounted() {
+    // Sections fade up as they scroll into view. If this script (or the observer) fails, the
+    // safety timer reveals everything, and people who prefer reduced motion never see it.
+    const root = document.documentElement;
+    const items = [...document.querySelectorAll('.lp-reveal')];
 
-    texts.forEach((text) => {
-
-        const width = text.offsetWidth;
-
-        const tl = gsap.timeline({
-        repeat: -1,
-        defaults: { ease: "power2.inOut", duration: 1 }
-        });
-
-        tl.to(text, { x: width })
-        .to(text, { x: 0 });
-
-    });
-
-    });
-    gsap.fromTo(".about-img",
-        { x: 120 },
-        {
-            x: -120,
-            ease: "none",
-            scrollTrigger: {
-            trigger: ".about-section",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true
-            }
-        }
-        );
-        gsap.fromTo(".ceo-img",
-        { x: 190 },
-        {
-            x: -190,
-            ease: "none",
-            scrollTrigger: {
-            trigger: ".about-ceo-section",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true
-            }
-        }
-        );
-  // ===== HERO SCROLL ANIMATION =====
-  this.handleScroll = () => {
-
-    const phones = document.querySelectorAll('.phone');
-    const heroSection = document.querySelector('.hero-wrapper');
-
-    if (!heroSection) return;
-
-    const rect = heroSection.getBoundingClientRect();
-    const windowHeight = window.innerHeight;
-
-    if (rect.top < windowHeight && rect.bottom > 0) {
-
-      const progress = 1 - (rect.bottom / (windowHeight + rect.height));
-      const moveAmount = progress * 300;
-
-     phones.forEach((phone) => {
-
-    let direction = 1;
-
-    if (phone.classList.contains('far-left-phone')) direction = -1.5;
-    if (phone.classList.contains('left-phone')) direction = -1;
-    if (phone.classList.contains('center-phone')) direction = 0.3;
-    if (phone.classList.contains('right-phone')) direction = 1;
-    if (phone.classList.contains('far-right-phone')) direction = 1.5;
-      // 🚫 Disable center-phone movement on mobile
-  if (phone.classList.contains('center-phone')) {
-    if (window.innerWidth <= 768) {
-      direction = 0; // no movement on mobile
-    } else {
-      direction = 0.3;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      return;
     }
-  }
 
-    phone.style.setProperty('--translateX', `${moveAmount * direction}px`);
-    });
+    root.classList.add('lp-reveal-ready');
 
-    }
-  };
+    this.revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          this.revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
 
-  window.addEventListener('scroll', this.handleScroll);
-
-  // ===== Your Existing Hero Animation =====
-  setTimeout(() => {
-    this.animationClass = 'slide-rise'
-  }, 700)
-
-  setTimeout(() => {
-    this.animationClass = 'slide-out-right'
-  }, 1400)
-
-  this.startTaxiAnimation();
-},
-
-
+    items.forEach((item) => this.revealObserver.observe(item));
+    this.revealTimer = setTimeout(() => items.forEach((item) => item.classList.add('is-in')), 3500);
+  },
   beforeUnmount() {
-    clearInterval(this.taxiTimer)
+    this.revealObserver?.disconnect();
+    clearTimeout(this.revealTimer);
+    document.documentElement.classList.remove('lp-reveal-ready');
   },
-  
-
   methods: {
+    // Admin-controlled visibility and order of a section (landing_sections).
+    showSection(key) {
+      return this.landingSections[key] ? this.landingSections[key].active : true;
+    },
+    sectionStyle(key) {
+      return { order: this.landingSections[key] ? this.landingSections[key].order : 1000 };
+    },
     stripHtmlTags(content) {
-            const parser = new DOMParser();
-            const parsedContent = parser.parseFromString(content, 'text/html');
-            return parsedContent.body.textContent || "";
-            },
-
-    //recaptcha
-     loadRecaptcha() {
-        const script = document.createElement('script');
-        script.src = 'https://www.google.com/recaptcha/api.js';
-        script.async = true;
-        script.defer = true;
-        document.head.appendChild(script);
-        },
-        myRecaptchaMethod(response) {
-            this.recaptchaToken = response;
-            // console.log('Captcha completed:', this.recaptchaToken);
-        },
-    startTaxiAnimation() {
-      this.taxiTimer = setInterval(() => {
-
-        this.activeStep += this.direction
-
-        // If reached step 3 (index 2), reverse direction
-        if (this.activeStep === this.maxStep) {
-          this.direction = -1
-        }
-
-        // If reached step 1 (index 0), reverse direction
-        if (this.activeStep === 0) {
-          this.direction = 1
-        }
-
-      }, 2000)
-    }
-    
-  }
+      const parser = new DOMParser();
+      const parsedContent = parser.parseFromString(content, 'text/html');
+      return parsedContent.body.textContent || "";
+    },
+  },
 };
 </script>
 <template>
   <div style="overflow:hidden;">
   <!--Hero section -->
-  <section class="hero-wrapper d-flex align-items-center">
-    <LandingHeader /> 
-    <div class="container-fluid px-0 py-0">
-      <div class="hero-card mx-auto" id="home">
-        <!-- Navbar -->
-        <!-- Hero Content -->
-        <div class="text-center py-5 position-relative">
-
-          <h1 class="hero-title text-white mt-5 py-5">
-          {{ stripHtmlTags(singlelandingpage.hero_para)}}
-          </h1>       
-          <!-- Phones -->
-          <div class="phone-group mt-5">
-            <img :src="singlelandingpage.hero_img_1_url" class="phone left-phone">
-            <img :src="singlelandingpage.hero_img_2_url" class="phone far-right-phone">
-            <img :src="singlelandingpage.hero_img_3_url" class="phone far-left-phone">
-            <img :src="singlelandingpage.hero_img_4_url" class="phone center-phone">
-            <img :src="singlelandingpage.hero_img_5_url" class="phone right-phone">
-          </div>
-        </div>
-      </div>
-    </div>
+  <section class="hero-wrapper">
+    <LandingHeader />
+    <LandingHero
+      :hero="landingSections.hero || {}"
+      :fallback-title="stripHtmlTags(singlelandingpage.hero_para || '')"
+      :fallback-images="[singlelandingpage.hero_img_1_url, singlelandingpage.hero_img_2_url, singlelandingpage.hero_img_3_url, singlelandingpage.hero_img_4_url, singlelandingpage.hero_img_5_url]"
+    />
   </section>
   <!--End Hero section -->
+  <div class="landing-flow">
+    <div class="lp-reveal" v-if="showSection('modules')" :style="sectionStyle('modules')">
+  <LandingModulesSection
+    :modules="landingModules"
+    :title="singlelandingpage.modules_title || ''"
+    :para="singlelandingpage.modules_para || ''"
+    :coming-soon="singlelandingpage.modules_coming_soon || ''"
+  />
+    </div>
   <!--Advantage of app -->
+    <div class="lp-reveal" v-if="showSection('advantages')" :style="sectionStyle('advantages')">
    <section style ="background: white;">
       <!-- features -->
         <div class="features pt-5">
@@ -456,381 +297,58 @@ export default {
                                
 
                                
-                                <!-- <div class="swiper-button-next bg-white rounded-circle shadow-lg" style="top:52px;position: absolute;"></div> -->
-                                <!-- <div class="swiper-button-prev bg-white rounded-circle shadow-lg" style="left:3px;top:52px;position: absolute;"></div> -->
+
                         </swiper>
                     </div>
                 <!-- </BContainer> -->
             </div>
 </div>
+
 </section>
+    </div>
   <!--End Advantage of app -->  
   <!--user and driver app --> 
-  <section class="ride-section" id="driver&userapps">
-    <div class="container position-relative d-block"> 
-      <div class="role-toggle-wrapper mb-5 text-center">
-        <h1 class="text-light section-title">
-          {{ singlelandingpage.app_works_title}}
-        </h1>
-        <p class="top-description">
-         {{ stripHtmlTags(singlelandingpage.app_works_para) }}
-        </p>
-        <div class="text-center mb-4">
-          <div class="btn-group p-1 bg-dark rounded-pill shadow">
-            <button 
-              @click="userType = 'user'"
-              :class="['btn rounded-pill px-4', userType === 'user' ? 'btn-primary' : 'text-white']">
-              {{ singlelandingpage.app_works_user_title}}
-            </button>
-
-            <button 
-              @click="userType = 'driver'"
-              :class="['btn rounded-pill px-4', userType === 'driver' ? 'btn-primary' : 'text-white']">
-                {{ singlelandingpage.app_works_driver_title}}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class=" position-relative">
-      <div class="row align-items-center">
-        <!-- LEFT SIDE -->
-        <div class="col-lg-6 text-center text-lg-start mb-2 mb-lg-0">
-          <div class="phone-wrapper">
-            <!-- User Image -->
-            <img 
-              v-if="userType === 'user'"
-              :src="singlelandingpage.app_user_img_url"
-              class="user-phone-img " 
-              alt="User App" data-aos="zoom-in-down">
-            <!-- Driver Image -->
-            <img 
-              v-else
-              :src="singlelandingpage.app_driver_img_url"
-              class="driver-phone-img " 
-              alt="Driver App" data-aos="zoom-in-down" >
-          </div>
-        </div>
-        <!-- RIGHT SIDE -->
-        <div class="col-lg-6 position-relative">
-          <div class="timeline">
-            <!-- Moving Taxi (only for user if you want) -->
-            <div
-              v-if="userType === 'user'"
-              class="moving-taxi"
-              :style="{ top: (activeStep * stepHeight) - 5 + 'px' }">
-              <img src="/images/whitecar.png" alt="Taxi">
-            </div>
-
-            <!-- ================= USER CONTENT ================= -->
-            <template v-if="userType === 'user'" >
-
-              <div class="timeline-item" :class="{ active: activeStep === 0 }">
-                <span class="circle"></span>
-                <div class="content">
-                  <h5>   {{ singlelandingpage.user_box1_title}}</h5>
-                  <p>{{ stripHtmlTags(singlelandingpage.user_box1_para) }}</p>
-                </div>
-              </div>
-
-              <div class="timeline-item" :class="{ active: activeStep === 1 }">
-                <span class="circle"></span>
-                <div class="content">
-                  <h5> {{ singlelandingpage.user_box2_title}}</h5>
-                  <p>{{ stripHtmlTags(singlelandingpage.user_box2_para) }}</p>
-                </div>
-              </div>
-
-              <div class="timeline-item" :class="{ active: activeStep === 2 }">
-                <span class="circle"></span>
-                <div class="content">
-                  <h5>{{ singlelandingpage.user_box3_title}}</h5>
-                  <p>{{ stripHtmlTags(singlelandingpage.user_box3_para) }}</p>
-                </div>
-              </div>
-
-              <div class="timeline-item" :class="{ active: activeStep === 3 }">
-                <span class="circle"></span>
-                <div class="content">
-                  <h5>{{ singlelandingpage.user_box4_title}}</h5>
-                  <p>{{ stripHtmlTags(singlelandingpage.user_box4_para) }}</p>
-                </div>
-              </div>
-
-            </template>
-
-            <!-- ================= DRIVER CONTENT ================= -->
-            <template v-else>
-              <div 
-                v-if="
-                driverType === 'driver'"
-                class="moving-taxi"
-                :style="{ top: (activeStep * stepHeight) - 5 + 'px' }">
-                <img src="/images/whitecar.png" alt="Taxi">
-              </div>
-              <div class="timeline-item":class="{ active: activeStep === 0 }">
-                <span class="circle"></span>
-                <div class="content">
-                  <h5>{{ singlelandingpage.driver_box1_title}}</h5>
-                  <p>{{ stripHtmlTags(singlelandingpage.driver_box1_para) }}</p>
-                </div>
-              </div>
-              <div class="timeline-item":class="{ active: activeStep === 1 }">
-                <span class="circle"></span>
-                <div class="content">
-                  <h5>{{ singlelandingpage.driver_box2_title}}</h5>
-                  <p>{{ stripHtmlTags(singlelandingpage.driver_box2_para) }}</p>
-                </div>
-              </div>
-              <div class="timeline-item":class="{ active: activeStep === 2 }">
-                <span class="circle"></span>
-                <div class="content">
-                  <h5>{{ singlelandingpage.driver_box3_title }}</h5>
-                  <p>{{ stripHtmlTags(singlelandingpage.driver_box3_para) }}</p>
-                </div>
-              </div>
-              <div class="timeline-item":class="{ active: activeStep === 3 }">
-                <span class="circle"></span>
-                <div class="content">
-                  <h5>{{ singlelandingpage.driver_box4_title }}</h5>
-                  <p>{{ stripHtmlTags(singlelandingpage.driver_box4_para) }}</p>
-                </div>
-              </div>
-            </template>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!--end of user and driver app -->
    <!-- restart section -->
-  <section class="why_us pt-5">
-    <div class="container">
-      <h1 class="fw-bolder text-center mb-5">
-        {{ singlelandingpage.why_choose_title }}
-      </h1>
-      <div class="row align-items-center">
-        <!-- Left Features -->
-          <div class="col-lg-4" >
-            <div class="feature-box" data-aos="fade-right">
-              <div class="feature-number">01</div>
-                <div class="feature-content">
-                  <h5>{{ singlelandingpage.why_choose_box1_title }}</h5>
-                  <p>{{ stripHtmlTags(singlelandingpage.why_choose_box1_para) }}</p>
-                </div>
-              </div>
-
-              <div class="feature-box" data-aos="fade-right" data-aos-delay="1500">
-                <div class="feature-number">03</div>
-                  <div class="feature-content">
-                    <h5>{{ singlelandingpage.why_choose_box3_title }}</h5>
-                    <p>{{ stripHtmlTags(singlelandingpage.why_choose_box3_para) }}</p>
-                  </div>
-                </div>
-
-              </div>
-              <!-- Center Phones -->
-              <div class="col-lg-4 phone-wrapper" data-aos="fade-up">
-                <img :src="singlelandingpage.why_choose_img_url" class="feature-phone-img" alt="App Screenshot">
-              </div>
-              <!-- Right Features -->
-              <div class="col-lg-4">
-                <div class="feature-box" data-aos="fade-left" data-aos-delay="1000">
-                  <div class="feature-number">02</div>
-                    <div class="feature-content">
-                      <h5>{{ singlelandingpage.why_choose_box2_title }}</h5>
-                      <p>{{ stripHtmlTags(singlelandingpage.why_choose_box2_para) }}</p>
-                    </div>
-                  </div>
-                  <div class="feature-box" data-aos="fade-left" data-aos-delay="2000">
-                    <div class="feature-number">04</div>
-                      <div class="feature-content">
-                        <h5>{{ singlelandingpage.why_choose_box4_title }}</h5>
-                        <p>{{ stripHtmlTags(singlelandingpage.why_choose_box4_para) }}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+    <div class="lp-reveal" v-if="showSection('stats')" :style="sectionStyle('stats')">
+      <LandingStatsSection
+        :title="landingSections.stats?.title || ''"
+        :subtitle="landingSections.stats?.subtitle || ''"
+        :items="landingSections.stats?.items || []"
+      />
     </div>
-  </section>
-  <!---about section -->
-   <section class="about-section" id="about">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <!-- Image Side -->
-                <div class="col-lg-6 mb-4 mb-lg-0">
-                    <div class="img-wrapper">
-                        <img :src="singlelandingpage.about_img_url"
-                        alt="About Image" class="about-img">
-                    </div>
-                </div>
-                <!-- Content Side -->
-                <div class="col-lg-6">
-                    <h2 class="about-title ceo-heading ">
-                        <span class="line-container ms-4">
-                            <span style="color:#495057">{{ singlelandingpage.about_title_1 }}</span><span class="line-text mt-4"> {{ singlelandingpage.about_title_2 }}</span>
-                            <span class="vertical-line"></span>
-                        </span>
-                    </h2>
-                    <p class="about-text">
-                       {{ stripHtmlTags(singlelandingpage.about_para) }}
-                    </p>
-                  
-                </div>
-            </div>
-        </div>
-    </section>
-     <!-- CEO Section -->
-    <section class="about-ceo-section">
-        <div class="container-fluid">
-            <div class="row align-items-start text-center text-lg-start">
-                <!-- CEO Content -->
-                <div class="col-lg-6 p-5">
-                    <h2 class="about-title ceo-heading ceo-animated">
-                         <span class="line-container ms-4">
-                            <span style="color:#495057">   {{ singlelandingpage.ceo_title_1 }}</span><span class="line-text mt-4">    {{ singlelandingpage.ceo_title_2 }}</span>
-                            <span class="vertical-line"></span>
-                        </span>
-                    </h2>
-                    <p class="about-text">
-                         {{ stripHtmlTags(singlelandingpage.ceo_para) }}
-                    </p>
-                    
-                </div>
-                <!-- CEO Image -->
-                <div class="col-lg-6 text-center">
-                    <div class="ceo-img-wrapper">
-                        <img :src="singlelandingpage.ceo_img_url" alt="CEO Image" class="ceo-img">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
- <!--downoad section -->
- <section class="app-download-section py-5">
-  <div class="container">
-    <div class="app-card">
-      <div class="row align-items-center">
-        <!-- Left Content -->
-        <div class="col-lg-6 text-light">
-          <h2 class="fw-bold display-5 mb-3 text-white">
-            {{ singlelandingpage.download_title }}
-          </h2>
-
-          <p class="mb-4 text-light">
-           {{ stripHtmlTags(singlelandingpage.download_para) }}
-          </p>
-          <h5 class="mt-3"style="color: grey;">User App</h5>
-          <div class="d-flex gap-3 flex-wrap">
-            <BLink type="button" class="btn btn-primary btn-label waves-effect waves-light" :href="singlelandingpage.download_user_link_apple" target="_blank"><i class="ri-apple-fill label-icon align-middle fs-16 me-2"></i>App Store</BLink>
-            <BLink type="button" class="btn btn-success btn-label waves-effect waves-light" :href="singlelandingpage.download_user_link_android" target="_blank"><i class="ri-google-play-fill label-icon align-middle fs-16 me-2"></i>Play Store</BLink>
-          </div>
-          <h5 class="mt-3"style="color: grey;">Driver App</h5>
-          <div class="d-flex gap-3 flex-wrap">
-            <BLink type="button" class="btn btn-primary btn-label waves-effect waves-light" :href="singlelandingpage.download_driver_link_apple" target="_blank"><i class="ri-apple-fill label-icon align-middle fs-16 me-2" ></i>App Store</BLink>
-            <BLink type="button" class="btn btn-success btn-label waves-effect waves-light" :href="singlelandingpage.download_driver_link_android" target="_blank"><i class="ri-google-play-fill label-icon align-middle fs-16 me-2"></i>Play Store</BLink>
-          </div>
-        </div>
-        <!-- Right Images -->
-        <div class="col-lg-6 position-relative text-center mb-4 mb-lg-0">
-          <img :src="singlelandingpage.download_img1_url" class="phone-img phone-1 img-fluid"  data-aos="zoom-in-down">
-          <img :src="singlelandingpage.download_img2_url" class="phone-img phone-2 img-fluid" data-aos="zoom-in-up">
-        </div>
+    <template v-for="item in dynamicSections" :key="item.key">
+      <div class="lp-reveal" v-if="showSection(item.key)" :style="sectionStyle(item.key)">
+        <component :is="item.component" :section="landingSections[item.key]" />
       </div>
-    </div>
-  </div>
-</section>
-<!-- contact us section -->
-  <section class="contact-section" id="contact">
-     <video autoplay muted loop playsinline class="bg-video">
-        <source :src="singlelandingpage.contact_img_url" type="video/mp4">
-      </video>
-      <div class="contact-overlay"></div>
-      <div class="container contact-content">
-        <!-- Section Title -->
-        <div class="text-center mb-5">
-          <h2 class="fw-bold text-light">{{ singlelandingpage.contact_heading }}</h2>
-          <p>{{ singlelandingpage.contact_para }}</p>
-        </div>
-        <div class="row align-items-center">
-          <!-- Left Contact Info -->
-          <div class="col-lg-6 contact-info">
-            <div class="d-flex align-items-start">
-              <img src= "/images/location.gif" class="contact-icon"></img>
-              <div class="contact-description">
-                <strong>{{ singlelandingpage.contact_address_title }}:</strong>
-                <p>{{ stripHtmlTags(singlelandingpage.contact_address) }}</p>
-              </div>
-            </div>
-            <div class="d-flex align-items-start">
-              <img src= "/images/phone.gif" class="contact-icon"></img>
-              <div class="contact-description">
-                <strong>{{ singlelandingpage.contact_phone_title }}:</strong>
-                <p>{{ singlelandingpage.contact_phone }}</p>
-              </div>
-            </div>
-            <div class="d-flex align-items-start">
-              <img src= "/images/envelope.gif" class="contact-icon"></img>
-              <div class="contact-description">
-                <strong>{{ singlelandingpage.contact_mail_title }}:</strong>
-                <p>{{ singlelandingpage.contact_mail }}</p>
-              </div>
-            </div>
-            <div class="d-flex align-items-start ">
-              <img src= "/images/globe.gif" class="contact-icon"></img>
-              <div class="contact-description">
-                <strong>{{ singlelandingpage.contact_web_title }}:</strong>
-               <p><BLink :href="singlelandingpage.contact_web" target="_blank" class="text-light">{{ singlelandingpage.contact_web }}</BLink></p>
-              </div>
-            </div>
-          </div>
-          <!-- Right Form -->
-          <div class="col-lg-6">
-            <div class="contact-card">
-              <h5>Send Message</h5>
-              <form @submit.prevent="handleSubmit">
-                <FormValidation :form="form" :rules="validationRules" ref="validationRef">
-                                   
-                <div class="mb-3">
-                 <input name="name" id="name" type="text"
-                    class="form-control" :placeholder="singlelandingpage.form_name" v-model="form.name">
-                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
-                </div>
-                <div class="mb-3">
-                  <input name="email" id="email" type="email"
-                    class="form-control" :placeholder="singlelandingpage.form_mail" v-model="form.mail">
-                    <span v-for="(error, index) in errors.mail" :key="index" class="text-danger">{{ error }}</span>
-                </div>
-                <div class="mb-3">
-                  <input name="subject" id="subject" type="subject"
-                    class="form-control" :placeholder="singlelandingpage.form_subject" v-model="form.subject">
-                    <span v-for="(error, index) in errors.subject" :key="index" class="text-danger">{{ error }}</span>
-                </div>
-                <div class="mb-3">
-                  <textarea name="comments" id="comments" rows="3"
-                    class="form-control"
-                    :placeholder="singlelandingpage.form_message" v-model="form.comments">
-                  </textarea>
-                  <span v-for="(error, index) in errors.comments" :key="index" class="text-danger">{{ error }}</span>
-                </div>
-                <div class="mb-3 contact-recaptcha" v-if="enablerecaptcha == 1">
-                  <div class="g-recaptcha" :data-sitekey="recaptchaKey" data-callback="myRecaptchaMethod"></div>                 
-                </div>
-                <button type="submit" id="submit" name="send" class="btn btn-danger sendbtn text-white">{{singlelandingpage.form_btn}}</button>
-</FormValidation>
-              </form>
-            </div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </template>
+   </div>
   <section>
     <LandingFooter/>
 </section>
+  <LandingStickyCta :label="landingSections.hero?.extra?.cta_primary || ''" />
 </div>
 </template>
 <style>
+/* Scroll-in reveal (only active once the script has marked the page as ready). */
+.lp-reveal {
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.lp-reveal-ready .lp-reveal:not(.is-in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* Arrow icons point the other way in right-to-left languages. */
+body.rtl .ri-arrow-right-line {
+  transform: scaleX(-1);
+}
+
+/* Sections are ordered from the admin panel through the CSS order property. */
+.landing-flow {
+  display: flex;
+  flex-direction: column;
+}
   [data-aos] {
   overflow-x: hidden;
 }
@@ -839,7 +357,7 @@ export default {
   width: 280px;
   border-radius: 20px;
   padding: 30px;
-  background: var(--single_landing_header_bg);
+  background: var(--single_landing_header_bg)!important;
   color: white;
   transition: all 0.4s ease;
   border: 1px solid rgba(255,255,255,0.08);
@@ -921,10 +439,9 @@ export default {
 text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
 }
 .hero-wrapper {
-  background: var(--single_landing_header_bg);
+  background: var(--lp-hero-bg, var(--single_landing_header_bg));
   min-height: auto;
   position: relative;
-  /* padding-top: 30px; */
 }
 
 .hero-card {
@@ -934,8 +451,6 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   background: var(--single_landing_header_bg);
   overflow: hidden;
   border-radius: 25px;
- /* box-shadow: 0 20px 50px rgba(0,0,0,0.08);*/
-  /* margin-bottom: 30px; */
 }
 .hero-card::before {
   content: "";
@@ -981,23 +496,8 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
 }
 .download-btn:hover {
   background: #ffffff;
-  color: var(--single_landing_header_bg); /* matches your gradient background */
+  color: var(--single_landing_header_bg); 
 }
-/* .center-phone {
-  left: 50%;
-  transform: translateX(-50%) translateX(var(--translateX, 0px));
-  z-index: 3;
-}
-.left-phone {
-  left: 30%;
-  transform: translateX(-50%) translateX(var(--translateX, 0px)) scale(0.9);
-  z-index: 2;
-}
-.right-phone {
-  left: 70%;
-  transform: translateX(-50%) translateX(var(--translateX, 0px)) scale(0.9);
-  z-index: 2;
-} */
 .phone-group {
   position: relative;
   height: 320px;
@@ -1017,7 +517,6 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   left: 28%;
   transform: translateX(-50%) translateX(var(--translateX)) scale(0.75);
   z-index: 1;
-  /* opacity: 0.6; */
 }
 
 /* LEFT */
@@ -1025,14 +524,13 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   left: 40%;
   transform: translateX(-50%) translateX(var(--translateX)) scale(0.85);
   z-index: 2;
-  /* opacity: 0.8; */
 }
 
 /* CENTER */
 .center-phone {
   left: 48%;
   transform: translateX(-50%) translateX(var(--translateX)) scale(1);
-  z-index: 5; /* MUST be highest */
+  z-index: 5; 
   filter: drop-shadow(0 40px 60px rgba(0,0,0,0.4));
 }
 
@@ -1041,7 +539,6 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   left: 60%;
   transform: translateX(-50%) translateX(var(--translateX)) scale(0.85);
   z-index: 2;
-  /* opacity: 0.8; */
 }
 
 /* FAR RIGHT */
@@ -1049,10 +546,9 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   left: 72%;
   transform: translateX(-50%) translateX(var(--translateX)) scale(0.75);
   z-index: 1;
-  /* opacity: 0.6; */
 }
 .card-section {
-  min-height: 600px;   /* increase height */
+  min-height: 600px;  
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1080,9 +576,9 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
 .moving-taxi img {
   width: 230%;
   filter: 
-  hue-rotate(-15deg)   /* adjust yellow tone */
-  saturate(85%)        /* reduce cartoon feel */
-  brightness(90%)      /* slightly darker */
+  hue-rotate(-15deg)   
+  saturate(85%)        
+  brightness(90%)      
   contrast(110%);
 }
 /* Real Driving Motion */
@@ -1165,7 +661,7 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   top: 0;
   width: 2px;
   height: 100%;
-  background: #9AA7FF;
+  background: #f3b463;
 }
 .phone-img{
   width: 372px;
@@ -1182,8 +678,8 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #a8aed6;
-  border: 2px solid #0d112f;
+  background: #FFB86C;
+  border: 2px solid #EA682A;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1206,8 +702,8 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
 }
 /* Active Step */
 .timeline-item.active .circle {
-  background: #584ba0;
-  border-color: #362d5f;
+  background: #f7850d;
+  border-color: #FFB86C;
   color: #fff;
   box-shadow: 0 0 15px rgba(177, 149, 221, 0.6);
 }
@@ -1224,7 +720,7 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   padding: 100px 0;
   position: relative;
   overflow: hidden;
-  background: #ffffff; /* keep white */
+  background: #ffffff; 
 }
 /* ===== Keep Content Above Shapes ===== */
 .about-company .container {
@@ -1458,47 +954,80 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   color: #6c757d;
   margin: 0;
 }
-.app-card {
-  background: var(--single_landing_header_bg);
-  border-radius: 20px;
-  padding: 40px 50px;
-  /* overflow: hidden; */
-  position: relative;
+/* APP DOWNLOAD SECTION */
+.app-download-section {
+  background: #fff;
+  overflow: hidden;
 }
+
+.app-card {
+  background: var(--lp-hero-bg, var(--single_landing_header_bg));
+  box-shadow: var(--lp-shadow-lift, none);
+  border-radius: 28px;
+  padding: 40px 50px;
+  position: relative;
+  overflow: hidden;
+}
+
+.app-card .btn-primary,
+.app-card .btn-success {
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--lp-primary-dark, #0f766e);
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+.app-card .btn-primary:hover,
+.app-card .btn-success:hover {
+  background: var(--lp-accent-soft, #fef9c3);
+  color: var(--lp-primary-deep, #064e47);
+}
+
 .app-card h2 {
-  font-size: 32px;   /* Smaller heading */
+  font-size: 32px;
   line-height: 1.3;
   color: white;
 }
+
 .app-card p {
-  font-size: 14px;   /* Smaller paragraph */
+  font-size: 14px;
   max-width: 420px;
   color: white;
 }
-/* Mobile Images */
+
+/* RIGHT IMAGE SECTION */
 .phone-wrapper {
   position: relative;
-  min-height: 380px; /* controls section height */
+  min-height: 420px;
 }
-/* Base phone style */
+
+/* COMMON PHONE STYLE */
 .phone-img {
   position: absolute;
   bottom: 0;
   transition: 0.3s ease;
+  max-width: 100%;
+  height: auto;
 }
-/* LEFT BIG PHONE */
+
+/* BIG PHONE */
 .phone-1 {
   left: 40px;
-  max-width: 226px;
+  max-width: 230px;
   z-index: 2;
-  top: -241px;
+  top: 16px;
+  bottom: 0;
 }
-/* RIGHT SMALL PHONE */
+
+/* SMALL PHONE */
 .phone-2 {
-  left: 245px;
+  left: 253px;
   max-width: 180px;
   z-index: 1;
-  top: -152px;
+  top: auto;
+  bottom: -97px;
 }
 .store-btn{
   height: 45px;  
@@ -1511,101 +1040,101 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   transform: scale(1.05);
 }
 .about-section {
-    position: relative;
-    padding: 100px 0;
-    color: #fff;
-    overflow: hidden;
-    background-color: white;
-      overflow-x: hidden;   /* only horizontal */
+  position: relative;
+  padding: 100px 0;
+  color: #fff;
+  overflow: hidden;
+  background-color: white;
+  overflow-x: hidden;   /* only horizontal */
 }
 .about-title {
-    font-size: 42px;
-    font-weight: 700;
-    margin-bottom: 20px;
+  font-size: 42px;
+  font-weight: 700;
+  margin-bottom: 20px;
 }
 .about-title span {
-    color: var(--single_landing_header_bg);
+  color: var(--single_landing_header_bg);
 }
 .about-text {
-    font-size: 16px;
-    line-height: 1.8;
-    opacity: 0.9;
-    color: #000000;
-        padding: 8px;
-    margin-top: 37px;
+  font-size: 16px;
+  line-height: 1.8;
+  opacity: 0.9;
+  color: #000000;
+  padding: 8px;
+  margin-top: 37px;
 }
 .about-btn {
-    border-color: #000000;
-    padding: 12px 30px;
-    border-radius: 30px;
-    font-weight: 600;
-    transition: 0.3s;
-    background-color: #fffefe;
-    color: #000000;
+  border-color: #000000;
+  padding: 12px 30px;
+  border-radius: 30px;
+  font-weight: 600;
+  transition: 0.3s;
+  background-color: #fffefe;
+  color: #000000;
 }
 .about-btn:hover {
-    background: #000000;
-    color: #fafafa;
-    transform: translateY(-3px);
+  background: #000000;
+  color: #fafafa;
+  transform: translateY(-3px);
 }
 .img-wrapper {
-    width: 475px;
-    max-width: 100%;
-    overflow: hidden;
-    border-radius: 20px;
-    position: relative;
+  width: 475px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  position: relative;
 }
 .about-section .row {
-    overflow: hidden;
+  overflow: hidden;
 }
 .about-section .col-lg-6 {
-    overflow: hidden;
+  overflow: hidden;
 }
 .about-img {
-    width: 100%;
-    display: block;
-    border-radius: 20px;
-    max-width: 500px;
+  width: 100%;
+  display: block;
+  border-radius: 20px;
+  max-width: 500px;
 }
 .about-img:hover {
-    transform: scale(1.05);
+  transform: scale(1.05);
 }
 /* CEO Section Enhancement */
 .about-ceo-section {
-    background:  #ffffff;
-    padding: 80px 0;
-    overflow: hidden;
+  background:  #ffffff;
+  padding: 80px 0;
+  overflow: hidden;
 }
 .ceo-heading {
-    position: relative;
-    display: inline-block;
-    display: flex;
-    align-items: center;   
-    gap: 12px;
+  position: relative;
+  display: inline-block;
+  display: flex;
+  align-items: center;   
+  gap: 12px;
 }
 
 .ceo-heading::after {
-    content: "";
-    position: absolute;
-    left: 10%;
-    bottom: -10px;
-    transform: translateX(-50%);
-    width: 80px;
-    height: 5px;
-    background: var(--single_landing_header_bg);
-    border-radius: 2px;
-    margin-top: 10px;
+  content: "";
+  position: absolute;
+  left: 10%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 5px;
+  background: var(--single_landing_header_bg);
+  border-radius: 2px;
+  margin-top: 10px;
 }
 .ceo-img-wrapper {
-    display: inline-block;
-    border-radius: 25px;
-    position: relative;
-    margin-top: 0px; 
+  display: inline-block;
+  border-radius: 25px;
+  position: relative;
+  margin-top: 0px; 
 }
 .ceo-img {
-    width: 100%;
-    max-width: 580px;
-    border-radius: 20px;
+  width: 100%;
+  max-width: 580px;
+  border-radius: 20px;
    
 }
 
@@ -1726,11 +1255,12 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
 }
 .phone-1 {
   max-width: 204px;
-  top: -222px;
+  top: 65px;
 }
 .phone-2 {
   max-width: 168px;
-  left: 225px;
+  left: 228px;
+  bottom: -67px;
 }
 
 }
@@ -1812,20 +1342,82 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
   z-index: 3;
 }
 .phone-1 {
-  left: -3px;
-  max-width: 204px;
-  z-index: 2;
-  top: 46px;
+  left: 20px;
+  max-width: 190px;
+  top: -120px;
 }
 .phone-2 {
-  left: -18px;
-  max-width: 168px;
-  z-index: 1;
-  top: 76px;
+  left: 180px;
+  max-width: 150px;
+  top: -70px;
+}
+.user-phone-img {
+  width: 400px;
+  height: 100%;
+}
+.driver-phone-img {
+  width: 400px;
+  height: 100%;
+}
+.app-card {
+  min-height: 500px;
+}
+
+.phone-wrapper {
+  min-height: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+.phone-img {
+  position: relative;
+  top: unset !important;
+  left: unset !important;
+  bottom: unset !important;
+  transform: none !important;
+  margin: 0 auto;
 }
 
 }
+/* MOBILE ONLY */
+@media (max-width: 426px) {
 
+  .app-card {
+    padding: 30px 20px;
+    text-align: center;
+  }
+
+  .phone-wrapper {
+    min-height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+
+  .phone-img {
+    position: relative !important;
+    top: unset !important;
+    left: unset !important;
+    bottom: unset !important;
+    transform: none !important;
+    margin: 0 auto;
+  }
+
+  .phone-1 {
+    max-width: 180px;
+  }
+
+  .phone-2 {
+    max-width: 140px;
+  }
+}
 @media (min-width: 376px) and (max-width: 425px) {
 .hero-title {
   font-size: 1rem;
@@ -2151,7 +1743,7 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
 }
 @media (max-width: 991px) {
 .about-section{
-   margin-top: 50px;
+  margin-top: 50px;
 }
 .about-ceo-section {
   text-align: center;
@@ -2197,4 +1789,145 @@ text-shadow: 13px 27px 4px rgba(0, 0, 0, 0.3);
     transform-origin: 0 0;
   }
 }
+@media (min-width: 769px) {
+  .app-card {
+    margin-top: 80px;
+  }
+}
+@media (max-width: 768px){
+
+  .app-card{
+    padding: 30px 20px;
+    text-align: center;
+  }
+
+  .phone-wrapper{
+    min-height: auto;
+    margin-top: 40px;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: nowrap;
+  }
+
+  .phone-img{
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+  }
+
+  .phone-1{
+    width: 190px;
+  }
+
+  .phone-2{
+    width: 150px;
+  }
+}
+
+/* =========================
+  MOBILE
+========================= */
+
+@media (max-width: 426px){
+
+  .phone-wrapper{
+    gap: 10px;
+  }
+
+  .phone-1{
+    width: 170px;
+  }
+
+  .phone-2{
+    width: 130px;
+  }
+}
+
+/* =========================
+  SMALL MOBILE
+========================= */
+
+@media (max-width: 375px){
+
+  .phone-wrapper{
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .phone-2{
+    margin-top: -40px !important;
+  }
+}
+
+/* Tablet + Mobile + Desktop View on Mobile */
+@media (max-width: 1024px) {
+
+  .app-card {
+    padding: 30px 20px;
+    text-align: center;
+  }
+
+  .app-download-section .row {
+    flex-direction: column;
+  }
+
+  .app-download-section .phone-wrapper {
+    position: static;
+    min-height: auto;
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 20px;
+  }
+
+  .app-download-section .phone-img {
+    position: static !important;
+    transform: none !important;
+    margin: 0;
+  }
+
+  .app-download-section .phone-1 {
+    max-width: 220px;
+    width: 50%;
+    top: 65px;
+  }
+
+  .app-download-section .phone-2 {
+    max-width: 170px;
+    width: 40%;
+    left: 228px;
+    bottom: -67px;
+  }
+  
+}
+@media (max-width: 375px) {
+
+  .app-download-section .phone-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .app-download-section .phone-1 {
+    position: static !important;
+    width: 180px !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    left: auto !important;
+    right: auto !important;
+  }
+
+  .app-download-section .phone-2 {
+    display: none !important;
+  }
+}
+
 </style>

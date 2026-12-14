@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Auth;
 
 use App\Base\Constants\Auth\Role as RoleSlug;
 use App\Http\Controllers\Controller;
+use App\Services\Auth\OtpVerificationService;
 use App\Services\Auth\SocialIdentityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -25,6 +26,13 @@ class SocialAuthController extends Controller
 
         $redirectTo = $this->sanitizeRedirectTo((string) $request->query('redirect_to', '/create-booking'));
         $request->session()->put('social_redirect_to', $redirectTo);
+
+        if ($request->filled('login_return')) {
+            $request->session()->put(
+                'social_login_return',
+                $this->sanitizeLoginReturnPath((string) $request->query('login_return'))
+            );
+        }
 
         // If user entered mobile on the web booking screen before clicking social login,
         // persist it so we can auto-complete signup on callback without breaking existing OTP flow.
@@ -191,9 +199,7 @@ class SocialAuthController extends Controller
                 if (!empty($appleUser['name']) && empty($profile['name'])) {
                     $profile['name'] = $appleUser['name'];
                 }
-                if (!empty($appleUser['email']) && empty($profile['email'])) {
-                    $profile['email'] = $appleUser['email'];
-                }
+                // $appleUser comes from an unauthenticated POST field: only the verified token may supply the e-mail.
             }
 
             Log::info('Social auth profile fetched', [
@@ -265,6 +271,7 @@ class SocialAuthController extends Controller
                         'provider' => $profile['provider'] ?? $provider,
                         'provider_id' => $profile['provider_id'] ?? null,
                         'email' => $profile['email'] ?? null,
+                        'email_verified' => $profile['email_verified'] ?? false,
                         'name' => $profile['name'] ?? null,
                         'avatar' => $profile['avatar'] ?? null,
                     ]);
@@ -320,6 +327,7 @@ class SocialAuthController extends Controller
             'social_country',
             'social_callback_url_' . $provider,
             'social_oauth_nonce_' . $provider,
+            'social_login_return',
         ]);
 
         $redirectTo = $request->session()->pull('social_redirect_to', '/create-booking');
@@ -349,15 +357,23 @@ class SocialAuthController extends Controller
             'name' => 'sometimes|nullable|string',
         ]);
 
+        // A mobile typed into a form proves nothing: it must have been OTP/Firebase verified server-side.
+        $otpService = app(OtpVerificationService::class);
+        if (!$otpService->verifyMobileForRequest($request, (string) $request->input('mobile'))) {
+            return $this->respondBadRequest('Mobile OTP not verified');
+        }
+
         try {
             $user = $social->findOrCreateUserForRole([
                 'provider' => $pending['provider'],
                 'provider_id' => $pending['provider_id'],
                 'email' => $pending['email'] ?? null,
+                'email_verified' => $pending['email_verified'] ?? false,
                 'name' => $pending['name'] ?? null,
                 'avatar' => $pending['avatar'] ?? null,
                 'raw' => [],
             ], RoleSlug::USER, [
+                'mobile_verified' => true,
                 'mobile' => $request->input('mobile'),
                 'country' => $request->input('country'),
                 'name' => $request->input('name'),
@@ -402,9 +418,8 @@ class SocialAuthController extends Controller
         $mobile = (string) $request->input('mobile');
         $country = (string) $request->input('country');
 
-        // Must have a verified mobile OTP in the existing flow.
-        $otpVerified = MobileOtp::query()->where('mobile', $mobile)->where('verified', true)->exists();
-        if (!$otpVerified) {
+        // Must have a fresh, server-verified mobile OTP (single use) or a verified Firebase token.
+        if (!app(OtpVerificationService::class)->verifyMobileForRequest($request, $mobile)) {
             return $this->respondBadRequest('Mobile OTP not verified');
         }
 
@@ -413,10 +428,12 @@ class SocialAuthController extends Controller
                 'provider' => $pending['provider'],
                 'provider_id' => $pending['provider_id'],
                 'email' => $pending['email'] ?? null,
+                'email_verified' => $pending['email_verified'] ?? false,
                 'name' => $pending['name'] ?? null,
                 'avatar' => $pending['avatar'] ?? null,
                 'raw' => [],
             ], RoleSlug::USER, [
+                'mobile_verified' => true,
                 'mobile' => $mobile,
                 'country' => $country,
                 'login_by' => 'web',
@@ -480,16 +497,23 @@ class SocialAuthController extends Controller
     {
         $request->validate([
             'mobile' => 'required|string',
+            'firebase_id_token' => 'required|string',
+            'country_code' => 'sometimes|nullable|string|max:8',
         ]);
 
         $mobile = (string) $request->input('mobile');
+        $otpService = app(OtpVerificationService::class);
 
-        $row = MobileOtp::query()->firstOrNew(['mobile' => $mobile]);
-        if (!$row->otp) {
-            $row->otp = (string) mt_rand(100000, 999999);
+        // Never trust the browser's claim that Firebase verified the number: check the ID token with Google.
+        if (!$otpService->verifyFirebasePhoneToken(
+            (string) $request->input('firebase_id_token'),
+            $mobile,
+            (string) $request->input('country_code', '')
+        )) {
+            return $this->respondBadRequest('Mobile OTP not verified');
         }
-        $row->verified = true;
-        $row->save();
+
+        $otpService->markMobileVerified($mobile);
 
         return $this->respondSuccess();
     }
@@ -654,11 +678,29 @@ class SocialAuthController extends Controller
 
     private function userLoginPath(array $query = []): string
     {
+        $stored = request()->session()->get('social_login_return');
+        if (is_string($stored) && $stored !== '') {
+            return $query ? $stored.'?'.http_build_query($query) : $stored;
+        }
+
         $segment = trim((string) Setting::where('name', 'user_login')->value('value'));
         $segment = $segment !== '' ? $segment : 'user';
-        $path = '/login/' . $segment;
+        $path = '/login/'.$segment;
 
-        return $query ? $path . '?' . http_build_query($query) : $path;
+        return $query ? $path.'?'.http_build_query($query) : $path;
+    }
+
+    private function sanitizeLoginReturnPath(string $loginReturn): string
+    {
+        $loginReturn = trim($loginReturn);
+        if ($loginReturn === '' || ! str_starts_with($loginReturn, '/')) {
+            return $this->userLoginPath();
+        }
+        if (str_starts_with($loginReturn, '//') || str_contains($loginReturn, "\n") || str_contains($loginReturn, "\r")) {
+            return $this->userLoginPath();
+        }
+
+        return $loginReturn;
     }
 
     private function sanitizeRedirectTo(string $redirectTo): string

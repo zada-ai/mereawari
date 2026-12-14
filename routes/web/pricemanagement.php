@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\ServiceLocationController;
-use App\Http\Controllers\PopularCityController;
 use App\Http\Controllers\RentalPackageTypeController;
 use App\Http\Controllers\SetPriceController;
 use App\Http\Controllers\FareFixController;
@@ -9,6 +8,7 @@ use App\Http\Controllers\VehicleTypeController;
 use App\Http\Controllers\GoodsTypeController;
 use App\Http\Controllers\ZoneController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PopularCityController;
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
 
@@ -19,8 +19,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         Route::post('/store', [ZoneController::class, 'store'])->name('zone.store');
         Route::get('/fetch', [ZoneController::class, 'fetch'])->name('zone.fetch'); //table fetch
         Route::middleware('remove_empty_query')->get('/list', [ZoneController::class, 'list'])->name('zone.list'); //service location list
-        Route::get('/countries', [ZoneController::class, 'countries'])->name('zone.countries'); //countries with zones
-        Route::get('/by-service-location/{serviceLocation}', [ZoneController::class, 'byServiceLocation'])->name('zone.byServiceLocation');
         Route::middleware(['permission:edit-price'])->get('/edit/{id}', [ZoneController::class, 'edit'])->name('zone.edit');
         Route::post('/update/{zone}', [ZoneController::class, 'update'])->name('zone.update');
         Route::put('/isactive/{id}', [ZoneController::class, 'isActive']);
@@ -57,7 +55,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
 
 
     // rental package types
-    Route::group(['prefix' => 'rental-package-types', 'middleware' => 'permission:rental-package'], function () {
+    Route::group(['prefix' => 'rental-package-types', 'middleware' => ['taxi_delivery_addon', 'permission:rental-package']], function () {
         Route::get('/', [RentalPackageTypeController::class, 'index'])->name('rentalpackagetype.index');
         Route::middleware(['permission:add-rental-package'])->get('/create', [RentalPackageTypeController::class, 'create'])->name('rentalpackagetype.create');
         Route::post('/store', [RentalPackageTypeController::class, 'store'])->name('rentalpackagetype.store');
@@ -71,7 +69,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
 
 
     // set prices
-    Route::group(['prefix' => 'set-prices', 'middleware' => 'permission:vehicle-fare'], function () {
+    // Not taxi-gated: this is where ZoneType rows get created, and the driver app's
+    // vehicle-type-by-service-location API only returns a vehicle type once it has a
+    // ZoneType/price. Food Delivery reuses the same Driver/VehicleType pool, so Set
+    // Price must stay reachable even with Taxi & Delivery disabled.
+    Route::group(['prefix' => 'set-prices', 'middleware' => ['permission:vehicle-fare']], function () {
         Route::get('/', [SetPriceController::class, 'index'])->name('setprice.index');
         Route::middleware(['permission:add-price'])->get('/create', [SetPriceController::class, 'create'])->name('setprice.create');
         Route::get('/vehicle_types', [SetPriceController::class, 'fetchVehicleTypes'])->name('setprice.vehiclelist');
@@ -96,8 +98,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         Route::post('/surge/update/{zoneType}', [SetPriceController::class, 'updateSurge'])->name('zone.updateSurge');
     });
 
-    // set prices
-    Route::group(['prefix' => 'farefix', 'middleware' => 'permission:vehicle-fare'], function () {
+    // fixed fare (also creates ZoneType rows — see note on set-prices above)
+    Route::group(['prefix' => 'farefix', 'middleware' => ['permission:vehicle-fare']], function () {
         Route::middleware(['permission:add-price'])->get('/create/{zonetype}', [FareFixController::class, 'create'])->name('farefix.create');
         Route::post('/store', [FareFixController::class, 'store'])->name('farefix.store');
         Route::get('/list', [FareFixController::class, 'list'])->name('farefix.list');
@@ -121,7 +123,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
     });
 
     //goods type
-    Route::group(['prefix' => 'goods-type', 'middleware' => 'permission:manage-goods-types'], function () {
+    Route::group(['prefix' => 'goods-type', 'middleware' => ['taxi_delivery_addon', 'permission:manage-goods-types']], function () {
         Route::get('/', [GoodsTypeController::class, 'index'])->name('goodstype.index');
         Route::middleware(['permission:add-goods-types'])->get('/create', [GoodsTypeController::class, 'create'])->name('goodstype.create');
         Route::post('/store', [GoodsTypeController::class, 'store'])->name('goodstype.store');

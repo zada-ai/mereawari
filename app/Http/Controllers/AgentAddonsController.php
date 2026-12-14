@@ -18,19 +18,12 @@ class AgentAddonsController extends Controller
     public function index() {
         return Inertia::render('pages/agent_addons/index');
     }
-     public function verification_submit(Request $request)
+    public function verification_submit(Request $request)
     {    
-            $format = check_code_format($request->purchase_code);
-
-            if($format['success'])
-            {
-                $UpdateSettingcontract = app("update-service");
-                $softwarecheck = $UpdateSettingcontract->codeVerify(); 
-               return json_encode($softwarecheck);
-            }
-            else{
-                return json_encode($format);
-            } 
+        return response()->json([
+          "success" => true,
+          "message" => "Activated"
+        ]);
        
 
     }

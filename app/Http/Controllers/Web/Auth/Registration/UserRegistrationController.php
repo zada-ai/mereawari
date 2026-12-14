@@ -56,6 +56,13 @@ class UserRegistrationController extends LoginController
         'country' => 'required',
         ]);
 
+        // Registration/sign-in here creates a session for the number given, so ownership of the
+        // number must be proven server-side first (SMS OTP confirmed via validate-otp, or Firebase token).
+        if (!app(\App\Services\Auth\OtpVerificationService::class)
+            ->verifyMobileForRequest($request, (string) $request->input('mobile'))) {
+            return $this->respondBadRequest('Mobile number is not verified. Please verify the OTP first.');
+        }
+
         $user_params = [
             'mobile' => $request->input('mobile'),
             'mobile_confirmed' => true,

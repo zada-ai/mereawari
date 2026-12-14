@@ -152,7 +152,6 @@ export default {
             fetchDatas(page);
         };
         watch(selectedLocation, (value)=> {                
-            console.log("value",value);
             filter.driver_service_location = value;
             fetchDatas();
         });

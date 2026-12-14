@@ -71,7 +71,6 @@ const handleTransportTypeChange = async () => {
     const response = await axios.get(`/report/getVehicleTypes`, {
       params: { transport_type: form.select_transport_type }
     });
-    console.log("Vehicle Types Response:", response.data); // Log the response data
     vehicleTypes.value = response.data; // Populate with the new data
   } catch (error) {
     console.error(t('error_fetching_vehicle_types'), error);
@@ -87,16 +86,13 @@ const handleTransportTypeChange = async () => {
     );
 
     const handleSubmit = async () => {
-      console.log("Validating form...");
       errors.value = validationRef.value.validate(); // Trigger validation
 
       if (Object.keys(errors.value).length > 0) {
-        console.log("Validation errors:", errors.value);
         return; // Exit if there are validation errors
       }
       loading.value = true;
       try {
-        console.log("Form Data:", form.data()); // Log form data
         const response = await axios.post('/report/finance-report-download', form.data(), {
           responseType: 'blob',
         });

@@ -59,6 +59,8 @@
             e.preventDefault();
             let handler = PaystackPop.setup({
                 key: "{{$key}}",
+                // The server verifies this reference with Paystack; it must start with the payment id.
+                ref: "{{ $payment->id }}-" + Date.now(),
                 email: "{{$email }}",
                 amount: "{{ $payment->amount * 100 }}",
                 currency: "{{$payment->currency}}",
@@ -71,7 +73,7 @@
                 callback: function(response){
 
                     
-                    window.location.href = "{{ route('paystack.checkout') }}?transaction_id={{ $payment->id }}";
+                    window.location.href = "{{ route('paystack.checkout') }}?transaction_id={{ $payment->id }}&reference=" + encodeURIComponent(response.reference);
                 }
             });
             handler.openIframe();

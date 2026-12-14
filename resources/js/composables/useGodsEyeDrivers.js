@@ -1,3 +1,4 @@
+import { mapIconUrl, loadMapIcons } from '@/utils/mapIcons';
 /**
  * Shared Gods Eye helpers: status classification, filter/search matching,
  * lat/lng resolution, and status-aware map icon stems.
@@ -351,6 +352,13 @@ export function resolveDriverLatLng(driver) {
     return null;
 }
 
+/** Heading in degrees the driver app writes to Firebase (`bearing`), 0 when missing. */
+function headingOf(driver) {
+    const b = Number(driver?.bearing);
+
+    return Number.isFinite(b) ? ((b % 360) + 360) % 360 : 0;
+}
+
 /**
  * Returns icon stem without .png (e.g. bike-online) for /image/map/{stem}.png
  */
@@ -367,9 +375,7 @@ export function statusIconStem(baseIcon, status) {
 }
 
 export function statusIconUrl(baseIcon, status, baseUrl = '') {
-    const stem = statusIconStem(baseIcon, status);
-    const prefix = baseUrl ? String(baseUrl).replace(/\/$/, '') : '';
-    return `${prefix}/image/map/${stem}.png`;
+    return mapIconUrl(statusIconStem(baseIcon, status), baseUrl);
 }
 
 export function formatDriverUpdatedAt(updatedAt) {
@@ -525,6 +531,7 @@ export function processDriversSnapshot(driversObj, filters, options = {}) {
             is_active: driver.is_active,
             is_available: driver.is_available,
             iconUrl: statusIconUrl(driver.vehicle_type_icon || 'car', status, baseUrl),
+            rotation: headingOf(driver),
         };
 
         if (index < listCap) {
@@ -535,6 +542,7 @@ export function processDriversSnapshot(driversObj, filters, options = {}) {
                 lat: row.lat,
                 lng: row.lng,
                 type_icon: row.type_icon,
+                rotation: row.rotation,
                 name: row.name,
                 mobile: row.mobile,
                 status: row.status,
@@ -551,6 +559,7 @@ export function processDriversSnapshot(driversObj, filters, options = {}) {
 }
 
 export function useGodsEyeDrivers() {
+    loadMapIcons();
     return {
         classifyDriverStatus,
         isFirebaseAvailable,

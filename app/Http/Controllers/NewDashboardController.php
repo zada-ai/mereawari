@@ -56,7 +56,7 @@ class NewDashboardController extends BaseController
     {
         $serviceLocationId = $request->input('service_location_id');
         $locationIds = get_user_location_ids(auth()->user());
-        $cacheKey = 'new_dashboard_analytics_' . auth()->id() . '_' . ($serviceLocationId ?: 'all') . '_' . implode('_', $locationIds->toArray());
+        $cacheKey = 'new_dashboard_analytics_taxi_v3_' . auth()->id() . '_' . ($serviceLocationId ?: 'all') . '_' . implode('_', $locationIds->toArray());
 
         $data = Cache::remember($cacheKey, self::CACHE_TTL, function () use ($locationIds, $serviceLocationId) {
             return [
@@ -80,6 +80,7 @@ class NewDashboardController extends BaseController
 
         $query = Request::query()
             ->companyKey()
+            ->taxiAndDelivery()
             ->where('is_completed', true)
             ->whereIn('service_location_id', $locationIds)
             ->whereBetween('trip_start_time', [$start, $end]);
@@ -113,6 +114,7 @@ class NewDashboardController extends BaseController
     {
         $query = Request::query()
             ->companyKey()
+            ->taxiAndDelivery()
             ->where('is_completed', true)
             ->whereIn('service_location_id', $locationIds)
             ->join('request_bills', 'requests.id', '=', 'request_bills.request_id')
@@ -139,6 +141,7 @@ class NewDashboardController extends BaseController
     {
         $query = Request::query()
             ->companyKey()
+            ->taxiAndDelivery()
             ->where('is_cancelled', true)
             ->whereIn('service_location_id', $locationIds);
 
