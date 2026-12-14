@@ -4,7 +4,7 @@ import Layout from "@/Layouts/main.vue";
 import PageHeader from "@/Components/page-header.vue";
 import Pagination from "@/Components/Pagination.vue";
 import Swal from "sweetalert2";
-import { ref, watch, onMounted, onBeforeUnmount } from "vue";
+import { ref, watch, onMounted, computed } from "vue";
 import axios from "axios";
 import { debounce } from 'lodash';
 import Multiselect from "@vueform/multiselect";
@@ -66,15 +66,16 @@ export default {
         successMessage: String,
         alertMessage: String,
         app_for:String,
-        firebaseSettings: Object,
         types:Object,
         serviceLocations: {
             type: Object,
             required: true,
         },
         driver: Object,
-
-
+        commissionGroups: {
+            type: Array,
+            default: () => [],
+        },
     },
     setup(props) {
         const { t } = useI18n();
@@ -84,14 +85,13 @@ export default {
             approve: 1,
             transport_type: 'all',
             driver_service_location: "all",
-            zone_id: "all",
             subscription: "",
+            commission_group_id: "",
             vehicle_type: [],
             has_expired_document: null,
             created_within_days: null,
             limit:10
         });
-        const zoneOptions = ref([]);
         const errors = ref({});
         const results = ref([]); // Spread the results to make them reactive
         const paginator = ref({}); // Spread the results to make them reactive
@@ -103,88 +103,6 @@ export default {
         const serviceLocations = ref(props.serviceLocations);
         const driver_id = ref({});
         const paginatorOption = ref({}); // Spread the results to make them reactive
-
-        const driverStatuses = ref({});
-        const driverRefs = {};
-        const durationIntervals = {};
-
-        const formatDuration = (startTime) => {
-            const start = new Date(startTime);
-            return () => {
-                const diff = Math.floor((Date.now() - start) / 1000);
-                const hours = Math.floor(diff / 3600);
-                const minutes = Math.floor((diff % 3600) / 60);
-                const seconds = diff % 60;
-                return `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
-            };
-        };
-
-        const computeLastSeen = (time) => {
-            let last_seen_time = new Date() - new Date(time);
-            let seenInMinutes = parseInt(last_seen_time / 60000),
-                seenInHours = 0,
-                seenInDays = 0,
-                seenInWeeks = 0;
-            if(seenInMinutes > 59){
-                seenInHours = parseInt(seenInMinutes / 60);
-                if(seenInHours > 23){
-                    seenInDays = parseInt(seenInHours / 24);
-                    if(seenInDays > 6) seenInWeeks = parseInt(seenInDays / 7);
-                }
-            }
-            if(seenInMinutes <= 1) return 'just now';
-            if(seenInMinutes > 1 && seenInMinutes < 59) return seenInMinutes + ' minutes ago';
-            if(seenInHours == 1) return 'An hour ago';
-            if(seenInHours > 1) return seenInHours + ' hours ago';
-            if(seenInDays == 1) return 'A day ago';
-            if(seenInDays > 1) return seenInDays + ' days ago';
-            if(seenInWeeks == 1) return 'A week ago';
-            if(seenInWeeks > 1) return seenInWeeks + ' weeks ago';
-            return '';
-        };
-
-        const unsubscribeAll = () => {
-            Object.keys(driverRefs).forEach(id => {
-                driverRefs[id].off();
-                delete driverRefs[id];
-            });
-            Object.keys(durationIntervals).forEach(id => {
-                clearInterval(durationIntervals[id]);
-                delete durationIntervals[id];
-            });
-        };
-
-        const subscribeToDriver = (id) => {
-            if(driverRefs[id]) return;
-            const drRef = firebase.database().ref(`drivers/driver_${id}`);
-            driverRefs[id] = drRef;
-            drRef.on('value', (snapshot) => {
-                const driver = snapshot.val();
-                if(driver){
-                    let status = 'offline';
-                    if(driver.is_active == 1 && driver.is_available === true) status = 'online';
-                    else if(driver.is_active == 1 && driver.is_available === false) status = 'onride';
-                    if(status === 'online'){
-                        const startTime = driver.updated_at;
-                        if(durationIntervals[id]) clearInterval(durationIntervals[id]);
-                        driverStatuses.value[id] = {status, duration: formatDuration(startTime)()};
-                        durationIntervals[id] = setInterval(() => {
-                            if(driverStatuses.value[id]){
-                                driverStatuses.value[id].duration = formatDuration(startTime)();
-                            }
-                        }, 1000);
-                    } else {
-                        if(durationIntervals[id]){ clearInterval(durationIntervals[id]); delete durationIntervals[id]; }
-                        driverStatuses.value[id] = {status, last_seen: computeLastSeen(driver.updated_at)};
-                    }
-                }
-            });
-        };
-
-        const subscribeAll = () => {
-            unsubscribeAll();
-            results.value.forEach(d => subscribeToDriver(d.id));
-        };
 
         const successMessage = ref(props.successMessage || '');
         const alertMessage = ref(props.alertMessage || '');
@@ -258,6 +176,56 @@ export default {
             }
         };
 
+        // Bulk commission-group assignment (individual drivers only)
+        const selectedDriverIds = ref([]);
+        const bulkGroupId = ref("");
+        const bulkAssigning = ref(false);
+
+        const allSelected = computed(() =>
+            results.value.length > 0 && results.value.every(r => selectedDriverIds.value.includes(r.id))
+        );
+
+        const toggleSelectAll = (event) => {
+            const pageIds = results.value.map(r => r.id);
+            if (event.target.checked) {
+                selectedDriverIds.value = [...new Set([...selectedDriverIds.value, ...pageIds])];
+            } else {
+                selectedDriverIds.value = selectedDriverIds.value.filter(id => !pageIds.includes(id));
+            }
+        };
+
+        const bulkAssignGroup = async () => {
+            if (!selectedDriverIds.value.length || bulkAssigning.value) return;
+            const clearing = bulkGroupId.value === "";
+            const confirm = await Swal.fire({
+                title: t('are_you_sure'),
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#34c38f",
+                cancelButtonColor: "#f46a6a",
+                confirmButtonText: t('yes'),
+                cancelButtonText: t('cancel'),
+            });
+            if (!confirm.isConfirmed) return;
+            bulkAssigning.value = true;
+            try {
+                const response = await axios.post('/commission-groups/bulk-assign', {
+                    driver_ids: selectedDriverIds.value,
+                    commission_group_id: clearing ? null : bulkGroupId.value,
+                });
+                successMessage.value = response.data.successMessage;
+                selectedDriverIds.value = [];
+                bulkGroupId.value = "";
+                await fetchDatas(paginator.value.current_page || 1);
+                setTimeout(() => { successMessage.value = ""; }, 3000);
+            } catch (error) {
+                alertMessage.value = error.response?.data?.message || t('an_unexpected_error_occurred');
+                setTimeout(() => { alertMessage.value = ""; }, 3000);
+            } finally {
+                bulkAssigning.value = false;
+            }
+        };
+
         const fetchDatas = async (page = 1) => {
             try {
                 const params = filter.data();
@@ -267,11 +235,9 @@ export default {
                 params.page = page;
                 const response = await axios.get(`/approved-drivers/list`, { params });
                 results.value = response.data.results;
-                console.log("results",results.value);
                 paginator.value = response.data.paginator;
                 updatePaginatorOptions(paginator.value.total);// Update paginator options dynamically
                 modalFilter.value = false;
-                subscribeAll();
             } catch (error) {
                 console.error(t('error_fetching_approved_drivers'), error);
             }
@@ -337,54 +303,9 @@ export default {
         const changeEntriesPerPage = () => {
             fetchDatas(); // Fetch new data
         };
-         watch(selectedLocation, (value)=> {
-            console.log("value",value);
+         watch(selectedLocation, (value)=> {                
             filter.driver_service_location = value;
-            filter.zone_id = "all";
-            loadZonesForFilter(value);
             fetchDatas();
-        });
-
-        watch(() => filter.driver_service_location, (value) => {
-            filter.zone_id = "all";
-            loadZonesForFilter(value);
-        });
-
-        const loadZonesForFilter = async (serviceLocationId) => {
-            if(!serviceLocationId || serviceLocationId === "all"){
-                zoneOptions.value = [];
-                return;
-            }
-            try {
-                const response = await axios.get(`/approved-drivers/zones-for-filter/${serviceLocationId}`);
-                zoneOptions.value = response.data.zones || [];
-            } catch (error) {
-                console.error('Failed to load zones for filter', error);
-                zoneOptions.value = [];
-            }
-        };
-
-        onMounted(() => {
-            if(!props.firebaseSettings || Object.keys(props.firebaseSettings).length === 0){
-                console.warn('Firebase settings missing - realtime status disabled');
-                return;
-            }
-            const firebaseConfig = {
-                apiKey: props.firebaseSettings['firebase_api_key'],
-                authDomain: props.firebaseSettings['firebase_auth_domain'],
-                databaseURL: props.firebaseSettings['firebase_database_url'],
-                projectId: props.firebaseSettings['firebase_project_id'],
-                storageBucket: props.firebaseSettings['firebase_storage_bucket'],
-                messagingSenderId: props.firebaseSettings['firebase_messaging_sender_id'],
-                appId: props.firebaseSettings['firebase_app_id'],
-            };
-            if(!firebase.apps.length){
-                firebase.initializeApp(firebaseConfig);
-            }
-        });
-
-        onBeforeUnmount(() => {
-            unsubscribeAll();
         });
 
         return {
@@ -421,9 +342,12 @@ export default {
             paginatorOption,
             changeEntriesPerPage,
             selectedLocation,
-            driverStatuses,
-            zoneOptions,
-            loadZonesForFilter,
+            selectedDriverIds,
+            bulkGroupId,
+            bulkAssigning,
+            allSelected,
+            toggleSelectAll,
+            bulkAssignGroup,
         };
     },
     computed: {
@@ -432,9 +356,6 @@ export default {
   },
     mounted() {
         this.filter.driver_service_location = this.selectedLocation
-        if(this.selectedLocation && this.selectedLocation !== "all"){
-            this.loadZonesForFilter(this.selectedLocation);
-        }
         this.fetchDatas();
         const savedPage = localStorage.getItem("approve-drivers/list");
         if(savedPage){
@@ -496,16 +417,30 @@ export default {
                     </BCardHeader>
 <!-- list view -->
                     <BCardBody class="border border-dashed border-end-0 border-start-0" v-if="isListView">
+                        <div v-if="selectedDriverIds.length && permissions.includes('edit-driver') && commissionGroups.some(g => g.active)"
+                            class="d-flex align-items-center gap-2 mb-3 p-2 bg-light rounded">
+                            <span class="fw-medium">{{ selectedDriverIds.length }} {{ $t('selected') }}</span>
+                            <select v-model="bulkGroupId" class="form-select form-select-sm w-auto">
+                                <option value="">{{ $t('default_zone_commission') }}</option>
+                                <option v-for="group in commissionGroups.filter(g => g.active)" :key="group.id" :value="group.id">{{ group.name }}</option>
+                            </select>
+                            <BButton variant="primary" size="sm" :disabled="bulkAssigning" @click="bulkAssignGroup">
+                                {{ $t('assign_commission_group') }}
+                            </BButton>
+                            <BButton variant="light" size="sm" @click="selectedDriverIds = []">{{ $t('cancel') }}</BButton>
+                        </div>
                         <div class="table-responsive">
                             <table class="table align-middle position-relative table-nowrap">
                                 <thead class="table-active">
                                     <tr>
+                                        <th scope="col" v-if="permissions.includes('edit-driver') && commissionGroups.some(g => g.active)">
+                                            <input type="checkbox" class="form-check-input" :checked="allSelected" @change="toggleSelectAll" />
+                                        </th>
                                         <th scope="col">{{$t("name")}}</th>
                                         <th scope="col">{{$t("service_location")}}</th>
                                         <th scope="col">{{$t("mobile_number")}}</th>
-                                        <th scope="col">{{$t('status')}}</th>
-                                        <th scope="col">Online For</th>
                                         <th scope="col">{{$t("transport_type")}}</th>
+                                        <th scope="col" v-if="commissionGroups.length">{{$t("commission_group")}}</th>
                                         <th scope="col">{{$t("document_view")}}</th>
                                         <th scope="col">{{$t("approved_status")}}</th>
                                         <th scope="col">{{$t("rating")}}</th>
@@ -515,26 +450,22 @@ export default {
                                 </thead>
                                 <tbody v-if="results.length > 0">
                                     <tr v-for="(result, index) in results" :key="index">
+                                        <td v-if="permissions.includes('edit-driver') && commissionGroups.some(g => g.active)">
+                                            <input type="checkbox" class="form-check-input" :value="result.id" v-model="selectedDriverIds" />
+                                        </td>
                                         <td>
                                         <a @click.prevent="viewProfile(result)">{{ result.name }}</a>
                                     </td> 
                                         <td> {{ result.service_location_name }}</td>
                                         <td>{{ result.mobile_number }}</td>
-                                        <td>
-                                            <span v-if="driverStatuses[result.id]?.status === 'online'" class="text-success">{{$t('online')}}</span>
-                                            <span v-else-if="driverStatuses[result.id]?.status === 'onride'" class="text-primary">On Ride</span>
-                                            <span v-else class="text-danger">{{$t('offline')}}</span>
-                                        </td>
-                                        <td>
-                                            <span v-if="driverStatuses[result.id]?.status === 'online'">{{ driverStatuses[result.id]?.duration }}</span>
-                                            <span v-else>{{ driverStatuses[result.id]?.last_seen }}</span>
-                                        </td>
 
                                         <td class="text-wrap">
                                             <span v-if="result.transport_type === 'taxi'">{{ $t('taxi') }} - {{ result.vehicle_type_name }}</span>
                                             <span v-else-if="result.transport_type === 'delivery'">{{ $t('delivery') }} - {{ result.vehicle_type_name }}</span>
                                             <span v-else>{{ $t('all') }} - {{ result.vehicle_type_name }}</span>
                                         </td>
+
+                                        <td v-if="commissionGroups.length">{{ result.commission_group?.name ?? '----' }}</td>
 
                                         <td v-if="permissions.includes('driver-upload-documents')">
                                             <!-- <Link href="#" @click.prevent="documentView(result)">
@@ -840,24 +771,6 @@ export default {
                     </div>
 
                     <div class="mb-4">
-                        <label for="svc-location-filter-approved"
-                            class="form-label text-muted text-uppercase fw-semibold mb-3">{{$t("service_location")}}</label>
-                        <select class="form-control" v-model="filter.driver_service_location" id="svc-location-filter-approved">
-                            <option value="all">{{$t("all")}}</option>
-                            <option v-for="loc in serviceLocations" :key="loc.id" :value="loc.id">{{ loc.name }}</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="zone-filter-approved"
-                            class="form-label text-muted text-uppercase fw-semibold mb-3">{{$t("zone")}}</label>
-                        <select class="form-control" v-model="filter.zone_id" id="zone-filter-approved" :disabled="!zoneOptions.length">
-                            <option value="all">{{$t("all")}}</option>
-                            <option v-for="zone in zoneOptions" :key="zone.id" :value="zone.id">{{ zone.name }}</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-4">
                         <label for="country-select"
                             class="form-label text-muted text-uppercase fw-semibold mb-3">{{$t("vehicle_type")}}</label>
 
@@ -876,6 +789,16 @@ export default {
                             <option value="subscribed">{{$t("subscribed_drivers")}}</option>
                             <option value="expired">{{$t("expired_drivers")}}</option>
                             <option value="commission">{{$t("commission_drivers")}}</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4" v-if="commissionGroups.length">
+                        <label for="commission-group-filter"
+                            class="form-label text-muted text-uppercase fw-semibold mb-3">{{$t("commission_group")}}</label>
+                        <select class="form-control" v-model="filter.commission_group_id" id="commission-group-filter">
+                            <option value="">{{$t("all")}}</option>
+                            <option value="none">{{$t("default_zone_commission")}}</option>
+                            <option v-for="group in commissionGroups" :key="group.id" :value="group.id">{{ group.name }}</option>
                         </select>
                     </div>
 

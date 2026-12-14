@@ -119,7 +119,6 @@ export default {
                     'Content-Type': 'multipart/form-data',
                     },
                 });
-                console.log("response",response);
 
                 if (response.status === 201) {
                     successMessage.value = t('files_uploaded_successfully');
@@ -153,13 +152,12 @@ export default {
                 const formData = new FormData();
                  if (form.purchase_code) {
                    formData.append('purchase_code', form.purchase_code);
-                    formData.append('key', 'Restart');
+                    formData.append('key', 'Rebytes');
                 }
                 isButtonDisabled.value = true;
                  
                 let response;
                 response = await axios.post('agent-addons/verfication-submit', formData);
-                console.log("response",response.data.success);
                 if (response.data.success == true) {
                 successMessage.value = t('purchase_code_verified_successfully');
                 setTimeout(()=>{

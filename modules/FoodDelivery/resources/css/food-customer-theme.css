@@ -1,0 +1,155 @@
+/* Food Delivery customer web — shared design tokens & utilities */
+
+.food-customer-layout {
+  --fd-primary: #e23744;
+  --fd-primary-dark: #c62828;
+  --fd-primary-soft: rgba(226, 55, 68, 0.1);
+  --fd-accent: #ff7a1a;
+  --fd-bg: #f8f9fc;
+  --fd-surface: #ffffff;
+  --fd-text: #1a1a2e;
+  --fd-text-muted: #6b7280;
+  --fd-border: rgba(15, 23, 42, 0.08);
+  --fd-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --fd-shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --fd-shadow-lg: 0 12px 40px rgba(15, 23, 42, 0.1), 0 4px 12px rgba(15, 23, 42, 0.06);
+  --fd-radius-sm: 10px;
+  --fd-radius-md: 14px;
+  --fd-radius-lg: 20px;
+  --fd-radius-pill: 999px;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--fd-text);
+  -webkit-font-smoothing: antialiased;
+
+  /* Generic aliases consumed by the shared StorefrontLayout component
+     (resources/js/Components/StorefrontLayout.vue), so it doesn't need to
+     know about food-specific --fd-* names. Any other module's theme file
+     defines the same --storefront-* aliases scoped to its own root class. */
+  --storefront-primary: var(--fd-primary);
+  --storefront-primary-dark: var(--fd-primary-dark);
+  --storefront-primary-soft: var(--fd-primary-soft);
+  --storefront-accent: var(--fd-accent);
+  --storefront-bg: var(--fd-bg);
+  --storefront-surface: var(--fd-surface);
+  --storefront-text: var(--fd-text);
+  --storefront-text-muted: var(--fd-text-muted);
+  --storefront-border: var(--fd-border);
+  --storefront-shadow-sm: var(--fd-shadow-sm);
+  --storefront-shadow-md: var(--fd-shadow-md);
+  --storefront-shadow-lg: var(--fd-shadow-lg);
+  --storefront-radius-sm: var(--fd-radius-sm);
+  --storefront-radius-md: var(--fd-radius-md);
+  --storefront-radius-lg: var(--fd-radius-lg);
+  --storefront-radius-pill: var(--fd-radius-pill);
+}
+
+.food-customer-layout .btn-primary {
+  --bs-btn-bg: var(--fd-primary);
+  --bs-btn-border-color: var(--fd-primary);
+  --bs-btn-hover-bg: var(--fd-primary-dark);
+  --bs-btn-hover-border-color: var(--fd-primary-dark);
+  --bs-btn-active-bg: var(--fd-primary-dark);
+  --bs-btn-active-border-color: var(--fd-primary-dark);
+}
+
+.food-customer-layout .text-primary {
+  color: var(--fd-primary) !important;
+}
+
+.food-customer-layout .bg-primary {
+  background-color: var(--fd-primary) !important;
+}
+
+.food-customer-layout .badge.text-bg-primary {
+  background-color: var(--fd-primary) !important;
+}
+
+/* Page hero */
+.fd-page-hero {
+  margin-bottom: 1.75rem;
+}
+
+.fd-page-hero__title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.35rem;
+  color: var(--fd-text);
+}
+
+.fd-page-hero__subtitle {
+  font-size: 0.95rem;
+  color: var(--fd-text-muted);
+  margin: 0;
+}
+
+/* Empty state */
+.fd-empty-state {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+}
+
+.fd-empty-state__icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--fd-primary-soft);
+  color: var(--fd-primary);
+  font-size: 2rem;
+}
+
+.fd-empty-state__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--fd-text);
+}
+
+.fd-empty-state__text {
+  color: var(--fd-text-muted);
+  margin-bottom: 1.5rem;
+  max-width: 360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Veg / non-veg indicators */
+.fd-veg-dot,
+.fd-nonveg-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fd-veg-dot {
+  border: 2px solid #16a34a;
+}
+
+.fd-veg-dot::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.fd-nonveg-dot {
+  border: 2px solid #dc2626;
+}
+
+.fd-nonveg-dot::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 6px solid #dc2626;
+}

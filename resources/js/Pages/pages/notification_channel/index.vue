@@ -140,7 +140,6 @@ export default {
         };
 
         watch(() => filter.roletype, (value)=>{
-          console.log('sdins',value);
           fetchDatas();
         })
 

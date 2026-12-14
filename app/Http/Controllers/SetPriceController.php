@@ -41,7 +41,7 @@ class SetPriceController extends Controller
     public function list(Request $request, QueryFilterContract $queryFilter)
     {
         // dd("djbfshdf");
-        $query = ZoneType::orderBy('zone_id','ASC')->orderBy('order_number','ASC')->whereNull('drop_zone');
+        $query = ZoneType::orderBy('order_number','ASC')->whereNull('drop_zone');
         // dd($query->transport_type);
     
         $results = $queryFilter->builder($query)->customFilter(new PriceFilter)->paginate();
@@ -237,7 +237,6 @@ class SetPriceController extends Controller
             ->where('zone_id', $targetZoneId)
             ->where('type_id', $targetVehicleTypeId)
             ->where('transport_type', $targetTransportType)
-            ->whereNull('drop_zone')
             ->where('id', '!=', $zoneType->id)
             ->exists();
 

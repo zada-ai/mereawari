@@ -41,8 +41,10 @@ export default {
       successMessage.value = '';
       alertMessage.value = '';
     };
+    const errors = ref({});
 
     const handleSubmit = async () => {
+      form.clearErrors();
       try {
         const formData = new FormData();
         Object.keys(form.data()).forEach((k) => formData.append(k, form[k]));
@@ -55,11 +57,18 @@ export default {
           alertMessage.value = t('failed_to_update') || 'Failed to update';
         }
       } catch (e) {
-        alertMessage.value = t('failed_to_update') || 'Failed to update';
+      if (e.response?.status === 422) {
+      // Laravel validation errors
+      form.setError(e.response.data.errors);
+      alertMessage.value =
+        e.response.data.message || t('validation_failed') || 'Please fix the validation errors.';
+    } else {
+      alertMessage.value = t('failed_to_update') || 'Failed to update';
+    }
       }
     };
 
-    return { t, form, successMessage, alertMessage, dismissMessage, handleSubmit };
+    return { t, form, successMessage, alertMessage, dismissMessage, handleSubmit, errors };
   },
   mounted() {
     if (this.app_for !== 'demo') {
@@ -134,13 +143,19 @@ export default {
                 <div class="col-sm-4">
                   <div class="mb-3">
                     <label class="form-label">{{ $t('google_client_id') }}</label>
-                    <input id="google_client_id" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" v-model="form.google_client_id" :placeholder="$t('enter_google_client_id')" />
+                    <input id="google_client_id" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :class="{ 'is-invalid': form.errors.google_client_id }" v-model="form.google_client_id" :placeholder="$t('enter_google_client_id')" />
+                    <div v-if="form.errors.google_client_id" class="invalid-feedback">
+                     {{ form.errors.google_client_id }}
+                    </div>
                   </div>
                 </div>
                 <div class="col-sm-4">
                   <div class="mb-3">
                     <label class="form-label">{{ $t('google_client_secret') }}</label>
-                    <input id="google_client_secret" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" v-model="form.google_client_secret" :placeholder="$t('enter_google_client_secret')" />
+                    <input id="google_client_secret" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control"  :class="{ 'is-invalid': form.errors.google_client_secret }" v-model="form.google_client_secret" :placeholder="$t('enter_google_client_secret')" />
+                      <div v-if="form.errors.google_client_secret" class="invalid-feedback">
+                        {{ form.errors.google_client_secret }}
+                      </div>
                   </div>
                 </div>
 
@@ -157,13 +172,19 @@ export default {
                 <div class="col-sm-4">
                   <div class="mb-3">
                     <label class="form-label">{{ $t('facebook_client_id') }}</label>
-                    <input id="facebook_client_id" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" v-model="form.facebook_client_id" :placeholder="$t('enter_facebook_client_id')" />
+                    <input id="facebook_client_id" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :class="{ 'is-invalid': form.errors.facebook_client_id }" v-model="form.facebook_client_id" :placeholder="$t('enter_facebook_client_id')" />
+                    <div v-if="form.errors.facebook_client_id" class="invalid-feedback">
+                      {{ form.errors.facebook_client_id }}
+                    </div>
                   </div>
                 </div>
                 <div class="col-sm-4">
                   <div class="mb-3">
                     <label class="form-label">{{ $t('facebook_client_secret') }}</label>
-                    <input id="facebook_client_secret" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" v-model="form.facebook_client_secret" :placeholder="$t('enter_facebook_client_secret')" />
+                    <input id="facebook_client_secret" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control"  :class="{ 'is-invalid': form.errors.facebook_client_secret }" v-model="form.facebook_client_secret" :placeholder="$t('enter_facebook_client_secret')" />
+                    <div v-if="form.errors.facebook_client_secret" class="invalid-feedback">
+                      {{ form.errors.facebook_client_secret }}
+                    </div>
                   </div>
                 </div>
 
@@ -180,19 +201,28 @@ export default {
                 <div class="col-sm-4">
                   <div class="mb-3">
                     <label class="form-label">{{ $t('apple_client_id') || 'Apple Client ID' }}</label>
-                    <input id="apple_client_id" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" v-model="form.apple_client_id" placeholder="Services ID" />
+                    <input id="apple_client_id" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :class="{ 'is-invalid': form.errors.apple_client_id }" v-model="form.apple_client_id" placeholder="Services ID" />
+                    <div v-if="form.errors.apple_client_id" class="invalid-feedback">
+                      {{ form.errors.apple_client_id }}
+                    </div>
                   </div>
                 </div>
                 <div class="col-sm-4">
                   <div class="mb-3">
                     <label class="form-label">{{ $t('apple_team_id') || 'Apple Team ID' }}</label>
-                    <input id="apple_team_id" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" v-model="form.apple_team_id" placeholder="Apple Developer Team ID" />
+                    <input id="apple_team_id" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :class="{ 'is-invalid': form.errors.apple_team_id }" v-model="form.apple_team_id" placeholder="Apple Developer Team ID" />
+                    <div v-if="form.errors.apple_team_id" class="invalid-feedback">
+                      {{ form.errors.apple_team_id }}
+                    </div>
                   </div>
                 </div>
                 <div class="col-sm-4">
                   <div class="mb-3">
                     <label class="form-label">{{ $t('apple_key_id') || 'Apple Key ID' }}</label>
-                    <input id="apple_key_id" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" v-model="form.apple_key_id" placeholder="Apple Sign in Key ID" />
+                    <input id="apple_key_id" :readonly="app_for === 'demo'" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :class="{ 'is-invalid': form.errors.apple_key_id }" v-model="form.apple_key_id" placeholder="Apple Sign in Key ID" />
+                    <div v-if="form.errors.apple_key_id" class="invalid-feedback">
+                      {{ form.errors.apple_key_id }}
+                    </div>
                   </div>
                 </div>
                 <div class="col-sm-8">
@@ -203,10 +233,14 @@ export default {
                       :readonly="app_for === 'demo'"
                       :style="app_for === 'demo' ? { '-webkit-text-security': 'disc' } : {}"
                       class="form-control font-monospace"
+                      :class = "{ 'is-invalid' : form.errors.apple_private_key}"
                       rows="6"
                       v-model="form.apple_private_key"
                       placeholder="-----BEGIN PRIVATE KEY-----"
                     ></textarea>
+                    <div v-if="form.errors.apple_private_key" class="invalid-feedback">
+                      {{ form.errors.apple_private_key }}
+                    </div>
                     <small class="text-muted d-block mt-1">
                       {{ $t('paste_the_apple_private_key_content_from_your_p8_file') || 'Paste the private key content from your .p8 file.' }}
                     </small>

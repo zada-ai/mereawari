@@ -38,12 +38,13 @@ export default {
   setup(props) {
     // console.log(props.settings);
     const { t } = useI18n();
-    // Initialize the form with default or existing values
+    // Initialize the form with default or existing values 
     const form = useForm({
       enable_vase_map: props.settings.enable_vase_map === '1',
+      enable_in_app_navigation: props.settings.enable_in_app_navigation !== '0',
+      enable_google_map_navigation: props.settings.enable_google_map_navigation !== '0',
       default_country_code_for_mobile_app:props.settings.default_country_code_for_mobile_app || "",
       // default_currency_code_for_mobile_app:props.settings.default_currency_code_for_mobile_app || "",
-      auto_approve_document: props.settings.auto_approve_document === '1', // NEW
       enable_country_restrict_on_map: props.settings.enable_country_restrict_on_map === '1',
       show_wallet_feature_on_mobile_app: props.settings.show_wallet_feature_on_mobile_app === '1',
       show_wallet_feature_on_mobile_app_driver: props.settings.show_wallet_feature_on_mobile_app_driver === '1',
@@ -115,7 +116,6 @@ export default {
       enable_owner_email_login:props.settings.enable_owner_email_login === '1',
       enable_owner_mobile_login:props.settings.enable_owner_mobile_login === '1',
       show_only_total_amount:props.settings.show_only_total_amount === '1',
-      enable_single_landing_page:props.settings.enable_single_landing_page === '1',
       enable_driver_sign_up_feature:props.settings.enable_driver_sign_up_feature === '1',
       enable_map_show_home_screen:props.settings.enable_map_show_home_screen === '1',
       enable_user_document_upload:props.settings.enable_user_document_upload === '1',
@@ -177,7 +177,25 @@ const cancelModal = () => {
 //   showModal.value = true; // Show the modal
 // };
 
+const NAVIGATION_OPTION_FIELDS = ['enable_in_app_navigation', 'enable_google_map_navigation', 'enable_vase_map'];
+
 const confirmToggle = async (field, value) => {
+
+// Driver navigate-button options: at least one of In-App Navigation, Google
+// Maps, Waze must always remain enabled (mirrors the backend check in
+// SettingController::updateCustomizationStatus / NavigationOptionsValidator
+// so an admin never sees a blocked network round-trip for something the UI
+// could have told them immediately).
+if (NAVIGATION_OPTION_FIELDS.includes(field) && value === false) {
+  const stillEnabledCount = NAVIGATION_OPTION_FIELDS.filter(
+    (navField) => navField !== field && form[navField]
+  ).length;
+  if (stillEnabledCount === 0) {
+    form[field] = true;
+    Swal.fire(t('At least one navigation option must remain enabled.'));
+    return;
+  }
+}
 
 // user login //
  const userEmailLogin = form.enable_user_email_login;
@@ -268,7 +286,7 @@ const confirmToggle = async (field, value) => {
  const driverMobileLogin = form.enable_driver_mobile_login;
  const driverMobileOtp = form.enable_driver_sign_in_mobile_otp;
  const driverMobilePwd = form.enable_driver_sign_in_mobile_password;
-
+  
      // Email Login
  if (field === "enable_driver_email_login") {
    if (value === true) {
@@ -348,7 +366,7 @@ const confirmToggle = async (field, value) => {
  const ownerMobileLogin = form.enable_owner_mobile_login;
  const ownerMobileOtp = form.enable_owner_sign_in_mobile_otp;
  const ownerMobilePwd = form.enable_owner_sign_in_mobile_password;
-
+  
      // Email Login
  if (field === "enable_owner_email_login") {
    if (value === true) {
@@ -543,61 +561,35 @@ const confirmToggle = async (field, value) => {
         </BCardHeader>
       </BCard>
       <BCol lg="12">
-        <BCard no-body id="tasksList">
+        <BCard no-body id="tasksList">          
           <form @submit.prevent="handleSubmit">
             <FormValidation :form="form" :rules="validationRules" ref="validationRef">
             <BCardHeader class="border-0">
-              <h5>{{$t("general-settings")}}restart</h5>
+              <h5>{{$t("general-settings")}}</h5>
             </BCardHeader>
             <BCardBody class="border border-dashed border-end-0 border-start-0">
-                <div class="row">
+                  <div class="row">
                     <div class="col-sm-6">
-                    <div class="mb-3">
+                      <div class="mb-3">
                         <label for="default_country_code_for_mobile_app" class="form-label">{{$t("default_country_code_for_mobile_app")}}</label>
                         <select
-                        id="default_country_code_for_mobile_app"
-                        class="form-select"
-                        v-model="form.default_country_code_for_mobile_app"
+                          id="default_country_code_for_mobile_app"
+                          class="form-select"
+                          v-model="form.default_country_code_for_mobile_app"
                         >
-                        <option disabled value="">Select Country Code</option>
-                        <option v-for="(code, id) in countries" :key="id" :value="code">
+                          <option disabled value="">Select Country Code</option>
+                          <option
+                            v-for="(code, id) in countries"
+                            :key="id"
+                            :value="code"
+                          >
                             {{ code }}
-                        </option>
+                          </option>
                         </select>
+                      </div>
                     </div>
-                    </div>
-
-                    <!-- NEW: Auto Approve Document -->
-                    <div class="col-sm-6">
-                    <div class="mt-4">
-                        <div class="border rounded">
-                        <div class="row">
-                            <div class="col">
-                            <label class="form-check-label p-2 mt-2" for="auto_approve_document">
-                                {{ $t("auto_approve_document") }}
-                            </label>
-                            </div>
-                            <div class="col">
-                            <div class="form-check form-switch form-switch-md float-end p-2">
-                                <input
-                                type="checkbox"
-                                :placeholder="'If enabled, documents will be auto-approved without manual review'"
-                                :offPlaceholder="'Are you sure? If disabled, documents will require manual approval'"
-                                class="form-check-input"
-                                id="auto_approve_document"
-                                v-model="form.auto_approve_document"
-                                @change.prevent="confirmToggle('auto_approve_document', form.auto_approve_document, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                />
-                            </div>
-                            </div>
-                        </div>
-                        </div>
-                        <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.auto_approve_document }}</span>
-                    </div>
-                    </div>
-                </div>
+                  </div>
                 </BCardBody>
-
                   <BCardFooter>
                     <h5>{{ $t("wallet_settings")}}</h5>
                     <div class="row mt-4">
@@ -618,7 +610,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_wallet_feature_on_mobile_app"
                                     v-model="form.show_wallet_feature_on_mobile_app"
                                     @change.prevent="confirmToggle('show_wallet_feature_on_mobile_app', form.show_wallet_feature_on_mobile_app, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                    
                                 </div>
                               </div>
                             </div>
@@ -643,14 +635,14 @@ const confirmToggle = async (field, value) => {
                                     id="show_wallet_feature_on_mobile_app_driver"
                                     v-model="form.show_wallet_feature_on_mobile_app_driver"
                                     @change.prevent="confirmToggle('show_wallet_feature_on_mobile_app_driver', form.show_wallet_feature_on_mobile_app_driver, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                                 
                                 </div>
                               </div>
                             </div>
                           </div>
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.show_wallet_feature_on_mobile_app_driver }}</span>
                         </div>
-                      </div>
+                      </div> 
                     </div>
                     <div class="row">
                       <div class="col-sm-6">
@@ -670,7 +662,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_wallet_feature_on_mobile_app_owner"
                                     v-model="form.show_wallet_feature_on_mobile_app_owner"
                                     @change.prevent="confirmToggle('show_wallet_feature_on_mobile_app_owner', form.show_wallet_feature_on_mobile_app_owner, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                                 
                                 </div>
                               </div>
                             </div>
@@ -695,7 +687,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_wallet_add_money_feature_on_mobile_app_for_owner"
                                     v-model="form.show_wallet_add_money_feature_on_mobile_app_for_owner"
                                     @change.prevent="confirmToggle('show_wallet_add_money_feature_on_mobile_app_for_owner', form.show_wallet_add_money_feature_on_mobile_app_for_owner, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                             
                                 </div>
                               </div>
                             </div>
@@ -722,7 +714,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_wallet_money_transfer_feature_on_mobile_app"
                                     v-model="form.show_wallet_money_transfer_feature_on_mobile_app"
                                     @change.prevent="confirmToggle('show_wallet_money_transfer_feature_on_mobile_app', form.show_wallet_money_transfer_feature_on_mobile_app, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                               
                                 </div>
                               </div>
                             </div>
@@ -747,7 +739,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_wallet_money_transfer_feature_on_mobile_app_for_driver"
                                     v-model="form.show_wallet_money_transfer_feature_on_mobile_app_for_driver"
                                     @change.prevent="confirmToggle('show_wallet_money_transfer_feature_on_mobile_app_for_driver', form.show_wallet_money_transfer_feature_on_mobile_app_for_driver, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                             
                                 </div>
                               </div>
                             </div>
@@ -774,7 +766,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_wallet_money_transfer_feature_on_mobile_app_for_owner"
                                     v-model="form.show_wallet_money_transfer_feature_on_mobile_app_for_owner"
                                     @change.prevent="confirmToggle('show_wallet_money_transfer_feature_on_mobile_app_for_owner', form.show_wallet_money_transfer_feature_on_mobile_app_for_owner, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                             
                                 </div>
                               </div>
                             </div>
@@ -799,7 +791,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_wallet_add_money_feature_on_mobile_app"
                                     v-model="form.show_wallet_add_money_feature_on_mobile_app"
                                     @change.prevent="confirmToggle('show_wallet_add_money_feature_on_mobile_app', form.show_wallet_add_money_feature_on_mobile_app, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                    
                                 </div>
                               </div>
                             </div>
@@ -807,7 +799,7 @@ const confirmToggle = async (field, value) => {
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.show_wallet_add_money_feature_on_mobile_app }}</span>
                         </div>
                       </div>
-                    </div>
+                    </div> 
                     <div class="row">
                       <div class="col-sm-6">
                         <div class="mb-3">
@@ -826,7 +818,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_wallet_add_money_feature_on_mobile_app_for_driver"
                                     v-model="form.show_wallet_add_money_feature_on_mobile_app_for_driver"
                                     @change.prevent="confirmToggle('show_wallet_add_money_feature_on_mobile_app_for_driver', form.show_wallet_add_money_feature_on_mobile_app_for_driver, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                               
                                 </div>
                               </div>
                             </div>
@@ -856,12 +848,62 @@ const confirmToggle = async (field, value) => {
                                     id="enable_vase_map"
                                     v-model="form.enable_vase_map"
                                     @change.prevent="confirmToggle('enable_vase_map', form.enable_vase_map, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                    
                                 </div>
                               </div>
                             </div>
                           </div>
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.enable_vase_map }}</span>
+                        </div>
+                      </div>
+                      <div class="col-sm-6">
+                        <div class="mb-3">
+                          <div class="border rounded">
+                            <div class="row">
+                              <div class="col">
+                                <label class="form-check-label p-2 mt-2" for="enable_in_app_navigation">{{$t("show_in_app_navigation")}}</label>
+                              </div>
+                              <div class="col">
+                                <div class="form-check form-switch form-switch-md float-end p-2">
+                                  <input
+                                    type="checkbox"
+                                    :placeholder="'If you turned on this, drivers can navigate using the in-app Google Navigation screen'"
+                                    :offPlaceholder="'Are You Sure? if You Disable This, drivers will not be able to use in-app navigation'"
+                                    class="form-check-input"
+                                    id="enable_in_app_navigation"
+                                    v-model="form.enable_in_app_navigation"
+                                    @change.prevent="confirmToggle('enable_in_app_navigation', form.enable_in_app_navigation, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.enable_in_app_navigation }}</span>
+                        </div>
+                      </div>
+                      <div class="col-sm-6">
+                        <div class="mb-3">
+                          <div class="border rounded">
+                            <div class="row">
+                              <div class="col">
+                                <label class="form-check-label p-2 mt-2" for="enable_google_map_navigation">{{$t("show_google_map_navigation")}}</label>
+                              </div>
+                              <div class="col">
+                                <div class="form-check form-switch form-switch-md float-end p-2">
+                                  <input
+                                    type="checkbox"
+                                    :placeholder="'If you turned on this, drivers can navigate using the external Google Maps app'"
+                                    :offPlaceholder="'Are You Sure? if You Disable This, drivers will not be able to use Google Maps navigation'"
+                                    class="form-check-input"
+                                    id="enable_google_map_navigation"
+                                    v-model="form.enable_google_map_navigation"
+                                    @change.prevent="confirmToggle('enable_google_map_navigation', form.enable_google_map_navigation, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.enable_google_map_navigation }}</span>
                         </div>
                       </div>
                       <div class="col-sm-6">
@@ -888,7 +930,7 @@ const confirmToggle = async (field, value) => {
                           </div>
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.enable_country_restrict_on_map }}</span>
                        </div>
-                      </div>
+                      </div> 
                     </div>
                     <div class="row">
                       <div class="col-sm-6">
@@ -908,13 +950,13 @@ const confirmToggle = async (field, value) => {
                                     id="enable_map_appearance_change_on_mobile_app"
                                     v-model="form.enable_map_appearance_change_on_mobile_app"
                                     @change.prevent="confirmToggle('enable_map_appearance_change_on_mobile_app', form.enable_map_appearance_change_on_mobile_app, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                      
                                 </div>
                               </div>
                             </div>
                           </div>
                         </div>
-                      </div>
+                      </div> 
                       <div class="col-sm-6 mb-3">
                         <div class="mb-3">
                           <div class="border rounded">
@@ -932,7 +974,7 @@ const confirmToggle = async (field, value) => {
                                     id="enable_map_show_home_screen"
                                     v-model="form.enable_map_show_home_screen"
                                     @change.prevent="confirmToggle('enable_map_show_home_screen', form.enable_map_show_home_screen, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                    
                                 </div>
                               </div>
                             </div>
@@ -962,7 +1004,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_ride_otp_feature"
                                     v-model="form.show_ride_otp_feature"
                                     @change.prevent="confirmToggle('show_ride_otp_feature', form.show_ride_otp_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />  
                                 </div>
                               </div>
                             </div>
@@ -977,7 +1019,7 @@ const confirmToggle = async (field, value) => {
                               <div class="col">
                                 <label class="form-check-label p-2 mt-2" for="show_instant_ride_feature_on_mobile_app">{{$t("show_instant_ride_feature_on_mobile_app")}} </label>
                               </div>
-                              <div class="col">
+                              <div class="col">                                                  
                                 <div class="form-check form-switch form-switch-md float-end p-2" >
                                   <input
                                     type="checkbox"
@@ -987,7 +1029,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_instant_ride_feature_on_mobile_app"
                                     v-model="form.show_instant_ride_feature_on_mobile_app"
                                     @change.prevent="confirmToggle('show_instant_ride_feature_on_mobile_app', form.show_instant_ride_feature_on_mobile_app, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                                                           
                                   </div>
                               </div>
                             </div>
@@ -1014,7 +1056,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_delivery_ride_pick_otp_feature"
                                     v-model="form.show_delivery_ride_pick_otp_feature"
                                     @change.prevent="confirmToggle('show_delivery_ride_pick_otp_feature', form.show_delivery_ride_pick_otp_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />  
                                 </div>
                               </div>
                             </div>
@@ -1039,7 +1081,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_delivery_ride_drop_otp_feature"
                                     v-model="form.show_delivery_ride_drop_otp_feature"
                                     @change.prevent="confirmToggle('show_delivery_ride_drop_otp_feature', form.show_delivery_ride_drop_otp_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />  
                                 </div>
                               </div>
                             </div>
@@ -1066,19 +1108,19 @@ const confirmToggle = async (field, value) => {
                                     id="enable_multiple_ride_feature"
                                     v-model="form.enable_multiple_ride_feature"
                                     @change.prevent="confirmToggle('enable_multiple_ride_feature', form.enable_multiple_ride_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                      
                                 </div>
                               </div>
                             </div>
                           </div>
                         </div>
-                      </div>
+                      </div> 
                       <div class="col-sm-6">
                         <div class="mb-3">
                           <div class="border rounded">
                             <div class="row">
                               <div class="col">
-                                <label class="form-check-label p-2 mt-2" for="show_ride_without_destination">{{$t("show_ride_without_destination")}}</label>
+                                <label class="form-check-label p-2 mt-2" for="show_ride_without_destination">{{$t("show_ride_without_destination")}}</label>  
                               </div>
                               <div class="col">
                                 <div class="form-check form-switch form-switch-md float-end p-2" >
@@ -1090,10 +1132,10 @@ const confirmToggle = async (field, value) => {
                                     id="show_ride_without_destination"
                                     v-model="form.show_ride_without_destination"
                                     @change.prevent="confirmToggle('show_ride_without_destination', form.show_ride_without_destination, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
-                                </div>
+                                  />    
+                                </div> 
                               </div>
-                            </div>
+                            </div>                
                           </div>
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.show_ride_without_destination }}</span>
                         </div>
@@ -1117,14 +1159,14 @@ const confirmToggle = async (field, value) => {
                                     id="enable_maximum_distance_feature"
                                     v-model="form.enable_maximum_distance_feature"
                                     @change.prevent="confirmToggle('enable_maximum_distance_feature', form.enable_maximum_distance_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                         
                                 </div>
                               </div>
                             </div>
                           </div>
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                         </div>
-                      </div>
+                      </div> 
                       <!-- <div class="col-sm-6 mt-4">
                         <div class="mb-0">
                           <div class="border rounded">
@@ -1142,7 +1184,7 @@ const confirmToggle = async (field, value) => {
                                     id="enable_email_login"
                                     v-model="form.enable_email_login"
                                     @change.prevent="confirmToggle('enable_email_login', form.enable_email_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                         
                                 </div>
                               </div>
                             </div>
@@ -1167,7 +1209,7 @@ const confirmToggle = async (field, value) => {
                                     id="enable_fixed_fare"
                                     v-model="form.enable_fixed_fare"
                                     @change.prevent="confirmToggle('enable_fixed_fare', form.enable_fixed_fare, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                         
                                 </div>
                               </div>
                             </div>
@@ -1194,7 +1236,7 @@ const confirmToggle = async (field, value) => {
                                     id="enable_additional_charge_feature"
                                     v-model="form.enable_additional_charge_feature"
                                     @change.prevent="confirmToggle('enable_additional_charge_feature', form.enable_additional_charge_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                      
                                 </div>
                               </div>
                             </div>
@@ -1218,7 +1260,7 @@ const confirmToggle = async (field, value) => {
                                     id="show_only_total_amount"
                                     v-model="form.show_only_total_amount"
                                     @change.prevent="confirmToggle('show_only_total_amount', form.show_only_total_amount, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                         
                                 </div>
                               </div>
                             </div>
@@ -1248,13 +1290,13 @@ const confirmToggle = async (field, value) => {
                                     id="enable_driver_leaderboard_feature"
                                     v-model="form.enable_driver_leaderboard_feature"
                                     @change.prevent="confirmToggle('enable_driver_leaderboard_feature', form.enable_driver_leaderboard_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                      
                                 </div>
                               </div>
                             </div>
                           </div>
                         </div>
-                      </div>
+                      </div> 
                       <div class="col-sm-6 mt-4">
                         <div class="mb-3">
                           <div class="border rounded">
@@ -1272,14 +1314,14 @@ const confirmToggle = async (field, value) => {
                                     id="enable_driver_sign_up_feature"
                                     v-model="form.enable_driver_sign_up_feature"
                                     @change.prevent="confirmToggle('enable_driver_sign_up_feature', form.enable_driver_sign_up_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                         
                                 </div>
                               </div>
                             </div>
                           </div>
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                         </div>
-                      </div>
+                      </div> 
                     </div>
                     <div class="row">
                       <div class="col-sm-6">
@@ -1299,19 +1341,19 @@ const confirmToggle = async (field, value) => {
                                     id="show_driver_level_feature"
                                     v-model="form.show_driver_level_feature"
                                     @change.prevent="confirmToggle('show_driver_level_feature', form.show_driver_level_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                      
                                 </div>
                               </div>
                             </div>
                           </div>
                         </div>
-                      </div>
+                      </div> 
                       <div class="col-sm-6">
                         <div class="mb-3">
                           <div class="border rounded">
                             <div class="row">
                               <div class="col">
-                                <label class="form-check-label p-2 mt-2" for="show_incentive_feature_for_driver">{{$t("show_incentive_feature_for_driver")}}</label>
+                                <label class="form-check-label p-2 mt-2" for="show_incentive_feature_for_driver">{{$t("show_incentive_feature_for_driver")}}</label>  
                               </div>
                               <div class="col">
                                 <div class="form-check form-switch form-switch-md float-end p-2" >
@@ -1323,14 +1365,14 @@ const confirmToggle = async (field, value) => {
                                     id="show_incentive_feature_for_driver"
                                     v-model="form.show_incentive_feature_for_driver"
                                     @change.prevent="confirmToggle('show_incentive_feature_for_driver', form.show_incentive_feature_for_driver, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
-                                </div>
+                                  />    
+                                </div> 
                               </div>
-                            </div>
+                            </div>                
                           </div>
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.show_incentive_feature_for_driver }}</span>
                         </div>
-                      </div>
+                      </div>  
                     </div>
                     <div class="row">
                       <div class="col-sm-6">
@@ -1350,7 +1392,7 @@ const confirmToggle = async (field, value) => {
                                     id="enable_driver_profile_disapprove_on_update"
                                     v-model="form.enable_driver_profile_disapprove_on_update"
                                     @change.prevent="confirmToggle('enable_driver_profile_disapprove_on_update', form.enable_driver_profile_disapprove_on_update, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                      
                                 </div>
                               </div>
                             </div>
@@ -1379,14 +1421,14 @@ const confirmToggle = async (field, value) => {
                                     id="enable_outstation_round_trip_feature"
                                     v-model="form.enable_outstation_round_trip_feature"
                                     @change.prevent="confirmToggle('enable_outstation_round_trip_feature', form.enable_outstation_round_trip_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />   
                                 </div>
                               </div>
                             </div>
                           </div>
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.enable_outstation_round_trip_feature }}</span>
                         </div>
-                      </div>
+                      </div>    
                       <div class="col-sm-6 mt-4">
                       <div class="mb-3">
                         <div class="border rounded">
@@ -1404,7 +1446,7 @@ const confirmToggle = async (field, value) => {
                                   id="enable_web_booking_feature"
                                   v-model="form.enable_web_booking_feature"
                                   @change.prevent="confirmToggle('enable_web_booking_feature', form.enable_web_booking_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                />
+                                />                      
                               </div>
                             </div>
                           </div>
@@ -1431,12 +1473,12 @@ const confirmToggle = async (field, value) => {
                                     id="show_owner_module_feature_on_mobile_app"
                                     v-model="form.show_owner_module_feature_on_mobile_app"
                                     @change.prevent="confirmToggle('show_owner_module_feature_on_mobile_app', form.show_owner_module_feature_on_mobile_app, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />   
                                 </div>
                               </div>
                             </div>
                           </div>
-                          <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.show_owner_module_feature_on_mobile_app }}</span>
+                          <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.show_owner_module_feature_on_mobile_app }}</span> 
                         </div>
                       </div>
                       <div class="col-sm-6">
@@ -1456,15 +1498,15 @@ const confirmToggle = async (field, value) => {
                                     id="enable_sub_vehicle_feature"
                                     v-model="form.enable_sub_vehicle_feature"
                                     @change.prevent="confirmToggle('enable_sub_vehicle_feature', form.enable_sub_vehicle_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                      
                                 </div>
                               </div>
                             </div>
                           </div>
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                         </div>
-                      </div>
-
+                      </div> 
+                    
                     </div>
                     <div class="row">
                       <div class="col-sm-6">
@@ -1484,11 +1526,11 @@ const confirmToggle = async (field, value) => {
                                     id="enable_support_ticket_feature"
                                     v-model="form.enable_support_ticket_feature"
                                     @change.prevent="confirmToggle('enable_support_ticket_feature', form.enable_support_ticket_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                      
                                 </div>
                               </div>
                             </div>
-
+                            
                           </div>
                         </div>
                       </div>
@@ -1509,11 +1551,11 @@ const confirmToggle = async (field, value) => {
                                   id="enable_user_document_upload"
                                   v-model="form.enable_user_document_upload"
                                   @change.prevent="confirmToggle('enable_user_document_upload', form.enable_user_document_upload, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                />
+                                />                      
                               </div>
                             </div>
                           </div>
-
+                      
                         </div>
                       </div>
                     </div>
@@ -1536,14 +1578,14 @@ const confirmToggle = async (field, value) => {
                                     id="enable_invoice_download"
                                     v-model="form.enable_invoice_download"
                                     @change.prevent="confirmToggle('enable_invoice_download', form.enable_invoice_download, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />   
                                 </div>
                               </div>
                             </div>
                           </div>
-                          <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.enable_invoice_download }}</span>
+                          <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.enable_invoice_download }}</span> 
                         </div>
-                      </div>
+                      </div>                    
                     </div>
                   </BCardFooter>
                   <BCardFooter>
@@ -1566,43 +1608,18 @@ const confirmToggle = async (field, value) => {
                                     id="enable_landing_site"
                                     v-model="form.enable_landing_site"
                                     @change.prevent="confirmToggle('enable_landing_site', form.enable_landing_site, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
+                                  />                      
                                 </div>
                               </div>
                             </div>
                           </div>
                           <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                         </div>
-                      </div>
-                      <div class="col-sm-6 mt-4">
-                        <div class="mb-3">
-                          <div class="border rounded">
-                            <div class="row">
-                              <div class="col">
-                                <label class="form-check-label p-2 mt-2" for="enable_single_landing_page">{{$t("enable_single_landing_page")}}</label>
-                              </div>
-                              <div class="col">
-                                <div class="form-check form-switch form-switch-md float-end p-2">
-                                  <input
-                                    type="checkbox"
-                                    :placeholder="'enable single landing page'"
-                                    :offPlaceholder="'Disable single landing page'"
-                                    class="form-check-input"
-                                    id="enable_single_landing_page"
-                                    v-model="form.enable_single_landing_page"
-                                    @change.prevent="confirmToggle('enable_single_landing_page', form.enable_single_landing_page, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
-                        </div>
-                      </div>
+                      </div> 
                     </div>
-                  </BCardFooter>
+                  </BCardFooter>                
             <BCardFooter>
-              <h5>{{$t("transport-ride-settings")}}</h5>
+              <h5>{{$t("transport-ride-settings")}}</h5>  
               <div class="row">
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
@@ -1621,14 +1638,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_shipment_load_feature"
                               v-model="form.enable_shipment_load_feature"
                               @change.prevent="confirmToggle('enable_shipment_load_feature', form.enable_shipment_load_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -1646,14 +1663,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_shipment_unload_feature"
                               v-model="form.enable_shipment_unload_feature"
                               @change.prevent="confirmToggle('enable_shipment_unload_feature', form.enable_shipment_unload_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                      
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -1671,14 +1688,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_digital_signature"
                               v-model="form.enable_digital_signature"
                               @change.prevent="confirmToggle('enable_digital_signature', form.enable_digital_signature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                        
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div>   
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -1694,15 +1711,15 @@ const confirmToggle = async (field, value) => {
                               id="enable_eta_total_update"
                               v-model="form.enable_eta_total_update"
                               @change.prevent="confirmToggle('enable_eta_total_update', form.enable_eta_total_update, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                      
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
-              </div>
+                </div> 
+              </div>          
             </BCardFooter>
             <BCardFooter>
               <h5>{{$t("secondary-ride-settings")}}</h5>
@@ -1731,13 +1748,13 @@ const confirmToggle = async (field, value) => {
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-3">
                     <label for="distance_for_second_ride" class="form-label">{{$t("distance_for_second_ride")}}
                       <span class="text-danger">*</span>
                     </label>
-                    <input type="text" class="form-control" :placeholder="$t('enter_distance_for_second_ride')" id="distance_for_second_ride"
+                    <input type="text" class="form-control" :placeholder="$t('enter_distance_for_second_ride')" id="distance_for_second_ride" 
                     v-model="form.distance_for_second_ride" :readonly="app_for === 'demo' || !form.enable_second_ride_for_driver"/>
                     <span v-for="(error, index) in errors.distance_for_second_ride" :key="index" class="text-danger">{{ error }}</span>
                   </div>
@@ -1764,24 +1781,24 @@ const confirmToggle = async (field, value) => {
                               id="enable_my_route_booking_feature"
                               v-model="form.enable_my_route_booking_feature"
                               @change.prevent="confirmToggle('enable_my_route_booking_feature', form.enable_my_route_booking_feature, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-3">
                     <label for="how_many_times_a_driver_can_enable_the_my_route_booking_per_day" class="form-label">{{$t("how_many_times_a_driver_can_enable_the_my_route_booking_per_day")}}
                       <span class="text-danger">*</span>
                     </label>
-                    <input type="npmber" min=0 class="form-control" :placeholder="$t('enter_how_many_times_a_driver_can_enable_the_my_route_booking_per_day')" id="how_many_times_a_driver_can_enable_the_my_route_booking_per_day"
+                    <input type="npmber" min=0 class="form-control" :placeholder="$t('enter_how_many_times_a_driver_can_enable_the_my_route_booking_per_day')" id="how_many_times_a_driver_can_enable_the_my_route_booking_per_day" 
                     v-model="form.how_many_times_a_driver_can_enable_the_my_route_booking_per_day" :readonly="app_for === 'demo' || !form.enable_my_route_booking_feature"/>
                     <span v-for="(error, index) in errors.how_many_times_a_driver_can_enable_the_my_route_booking_per_day" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div>             
               </div>
             </BCardFooter>
             <BCardFooter>
@@ -1804,14 +1821,14 @@ const confirmToggle = async (field, value) => {
                             id="enable_user_email_login"
                             v-model="form.enable_user_email_login"
                             @change.prevent="confirmToggle('enable_user_email_login', form.enable_user_email_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                          />
+                          />                         
                         </div>
                       </div>
                     </div>
                   </div>
                   <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                 </div>
-              </div>
+              </div> 
               </div>
               <div class="row">
                 <div class="col-sm-6 mt-4">
@@ -1831,14 +1848,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_user_sign_in_email_otp"
                               v-model="form.enable_user_sign_in_email_otp"
                               @change.prevent="confirmToggle('enable_user_sign_in_email_otp', form.enable_user_sign_in_email_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -1856,14 +1873,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_user_sign_in_email_password"
                               v-model="form.enable_user_sign_in_email_password"
                               @change.prevent="confirmToggle('enable_user_sign_in_email_password', form.enable_user_sign_in_email_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
               <div class="row">
               <div class="col-sm-6 mt-4">
@@ -1883,14 +1900,14 @@ const confirmToggle = async (field, value) => {
                             id="enable_user_mobile_login"
                             v-model="form.enable_user_mobile_login"
                             @change.prevent="confirmToggle('enable_user_mobile_login', form.enable_user_mobile_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                          />
+                          />                         
                         </div>
                       </div>
                     </div>
                   </div>
                   <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                 </div>
-              </div>
+              </div> 
               </div>
               <div class="row">
                 <div class="col-sm-6 mt-4">
@@ -1910,14 +1927,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_user_sign_in_mobile_otp"
                               v-model="form.enable_user_sign_in_mobile_otp"
                               @change.prevent="confirmToggle('enable_user_sign_in_mobile_otp', form.enable_user_sign_in_mobile_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -1935,14 +1952,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_user_sign_in_mobile_password"
                               v-model="form.enable_user_sign_in_mobile_password"
                               @change.prevent="confirmToggle('enable_user_sign_in_mobile_password', form.enable_user_sign_in_mobile_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
             </BCardFooter>
             <!-- <BCardFooter>
@@ -1965,14 +1982,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_user_sign_up_email_otp"
                               v-model="form.enable_user_sign_up_email_otp"
                               @change.prevent="confirmToggle('enable_user_sign_up_email_otp', form.enable_user_sign_up_email_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -1990,14 +2007,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_user_sign_up_email_password"
                               v-model="form.enable_user_sign_up_email_password"
                               @change.prevent="confirmToggle('enable_user_sign_up_email_password', form.enable_user_sign_up_email_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
               <div class="row">
                 <div class="col-sm-6 mt-4">
@@ -2017,14 +2034,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_user_sign_up_mobile_otp"
                               v-model="form.enable_user_sign_up_mobile_otp"
                               @change.prevent="confirmToggle('enable_user_sign_up_mobile_otp', form.enable_user_sign_up_mobile_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -2042,17 +2059,17 @@ const confirmToggle = async (field, value) => {
                               id="enable_user_sign_up_mobile_password"
                               v-model="form.enable_user_sign_up_mobile_password"
                               @change.prevent="confirmToggle('enable_user_sign_up_mobile_password', form.enable_user_sign_up_mobile_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
             </BCardFooter>-->
-            <BCardFooter>
+            <BCardFooter> 
               <h5>{{$t("driver_sign_in")}}</h5>
               <div class="row">
                 <div class="col-sm-6 mt-4">
@@ -2072,14 +2089,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_driver_email_login"
                               v-model="form.enable_driver_email_login"
                               @change.prevent="confirmToggle('enable_driver_email_login', form.enable_driver_email_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
               <div class="row">
                 <div class="col-sm-6 mt-4">
@@ -2099,14 +2116,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_driver_sign_in_email_otp"
                               v-model="form.enable_driver_sign_in_email_otp"
                               @change.prevent="confirmToggle('enable_driver_sign_in_email_otp', form.enable_driver_sign_in_email_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -2124,14 +2141,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_driver_sign_in_email_password"
                               v-model="form.enable_driver_sign_in_email_password"
                               @change.prevent="confirmToggle('enable_driver_sign_in_email_password', form.enable_driver_sign_in_email_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
                <div class="row">
                 <div class="col-sm-6 mt-4">
@@ -2151,14 +2168,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_driver_mobile_login"
                               v-model="form.enable_driver_mobile_login"
                               @change.prevent="confirmToggle('enable_driver_mobile_login', form.enable_driver_mobile_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
               <div class="row">
                 <div class="col-sm-6 mt-4">
@@ -2178,14 +2195,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_driver_sign_in_mobile_otp"
                               v-model="form.enable_driver_sign_in_mobile_otp"
                               @change.prevent="confirmToggle('enable_driver_sign_in_mobile_otp', form.enable_driver_sign_in_mobile_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -2203,14 +2220,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_driver_sign_in_mobile_password"
                               v-model="form.enable_driver_sign_in_mobile_password"
                               @change.prevent="confirmToggle('enable_driver_sign_in_mobile_password', form.enable_driver_sign_in_mobile_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
             </BCardFooter>
             <BCardFooter>
@@ -2233,14 +2250,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_owner_email_login"
                               v-model="form.enable_owner_email_login"
                               @change.prevent="confirmToggle('enable_owner_email_login', form.enable_owner_email_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
               <div class="row">
                 <div class="col-sm-6 mt-4">
@@ -2261,14 +2278,14 @@ const confirmToggle = async (field, value) => {
                               v-model="form.enable_owner_sign_in_email_otp"
                              @change.prevent="confirmToggle('enable_owner_sign_in_email_otp', form.enable_owner_sign_in_email_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
 
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -2287,14 +2304,14 @@ const confirmToggle = async (field, value) => {
                               v-model="form.enable_owner_sign_in_email_password"
                              @change.prevent="confirmToggle('enable_owner_sign_in_email_password', form.enable_owner_sign_in_email_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
 
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
               <div class="row">
                 <div class="col-sm-6 mt-4">
@@ -2314,14 +2331,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_owner_mobile_login"
                               v-model="form.enable_owner_mobile_login"
                               @change.prevent="confirmToggle('enable_owner_mobile_login', form.enable_owner_mobile_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
               <div class="row">
                 <div class="col-sm-6 mt-4">
@@ -2341,14 +2358,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_owner_sign_in_mobile_otp"
                               v-model="form.enable_owner_sign_in_mobile_otp"
                               @change.prevent="confirmToggle('enable_owner_sign_in_mobile_otp', form.enable_owner_sign_in_mobile_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -2366,14 +2383,14 @@ const confirmToggle = async (field, value) => {
                               id="enable_owner_sign_in_mobile_password"
                               v-model="form.enable_owner_sign_in_mobile_password"
                               @change.prevent="confirmToggle('enable_owner_sign_in_mobile_password', form.enable_owner_sign_in_mobile_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />
+                            />                         
                           </div>
                         </div>
                       </div>
                     </div>
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
-                </div>
+                </div> 
               </div>
               <div class="col-lg-12 mt-3">
                 <div class="text-end">

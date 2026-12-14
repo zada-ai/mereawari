@@ -45,7 +45,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
     Route::get('/profile-edit',  [UserController::class, 'profileEdit']);
     // update-profile
     Route::post('/update-profile',  [UserController::class, 'updateProfile']);
-    Route::post('/update-password',  [UserController::class, 'updatePassword']);
+    Route::post('/update-password',  [UserController::class, 'updatePassword'])->middleware('throttle:5,1');
 
 
     //user Bulk Upload

@@ -84,6 +84,18 @@ class RequestAcceptRejectController extends StripeController
 
         if ($request->input('is_accept')) {
 
+            if ($request_detail->transport_type === 'food'
+                && (int) $request_detail->payment_opt === \App\Base\Constants\Taxi\PaymentType::CASH
+                && class_exists(\Modules\FoodDelivery\Services\DriverCodEligibilityService::class)
+            ) {
+                try {
+                    app(\Modules\FoodDelivery\Services\DriverCodEligibilityService::class)
+                        ->assertCanAcceptCod($driver);
+                } catch (\Illuminate\Validation\ValidationException $e) {
+                    $this->throwCustomException($e->errors()['driver'][0] ?? 'COD settlement outstanding — cannot accept this order.');
+                }
+            }
+
             $this->database->getReference('request-meta/'.$request_detail->id)->set(['driver_id'=>$driver->id,'request_id'=>$request_detail->id,'user_id'=>$request_detail->user_id,'active'=>1,'is_accepted'=>1,'profile_picture'=>auth()->user()->profile_picture,'name'=>auth()->user()->name,'rating'=>auth()->user()->rating,'updated_at'=> Database::SERVER_TIMESTAMP]); 
             $this->database->getReference('requests/'.$request_detail->id)->update(['is_accept' => 1]);
 
@@ -150,9 +162,27 @@ class RequestAcceptRejectController extends StripeController
             $this->clearDriverOtherPendingOffers($driver, $request_detail->id);
 
             // Update the driver's available state as false
-            $driver->available = !$updated_params['is_driver_started'];
+            // Food + second-ride: stay available so another order can be offered in real time.
+            $keepAvailableForFoodSecond = $request_detail->transport_type === 'food'
+                && (int) get_settings('enable_second_ride_for_driver') === 1
+                && ! $driver->requestDetail()
+                    ->where('is_cancelled', false)
+                    ->where('is_completed', false)
+                    ->where('id', '!=', $request_detail->id)
+                    ->exists();
+
+            $driver->available = $keepAvailableForFoodSecond
+                ? true
+                : ! $updated_params['is_driver_started'];
 
             $driver->save();
+
+            if ($keepAvailableForFoodSecond) {
+                $this->database->getReference('drivers/driver_'.$driver->id)->update([
+                    'is_available' => true,
+                    'updated_at' => Database::SERVER_TIMESTAMP,
+                ]);
+            }
             $request_result =  fractal($request_detail, new TripRequestTransformer);
             $push_request_detail = $request_result->toJson();
             if ($request_detail->if_dispatch) {
@@ -199,6 +229,9 @@ class RequestAcceptRejectController extends StripeController
 
              accet_dispatch_notify:
         // @TODO send sms,email & push notification with request detail
+            if (class_exists(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)) {
+                app(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)->notify($request_detail->fresh(['driverDetail', 'userDetail']), 'accepted');
+            }
         } else {
 
             // Log::info("auto cancel");
@@ -212,6 +245,14 @@ class RequestAcceptRejectController extends StripeController
             // Save Driver Reject Requests
             DriverRejectedRequest::create(['request_id'=>$request_detail->id,
                 'driver_id'=>$driver->id]);
+
+            if (
+                $request_detail->transport_type === 'food'
+                && class_exists(\Modules\FoodDelivery\Services\FoodDriverSkipService::class)
+            ) {
+                app(\Modules\FoodDelivery\Services\FoodDriverSkipService::class)
+                    ->appendFromRequest($request_detail, (int) $driver->id);
+            }
 
             $push_request_detail = $request_result->toJson();
             // Delete Driver record from meta table
@@ -273,6 +314,10 @@ class RequestAcceptRejectController extends StripeController
                     $title =  $translation->push_title ?? $notification->push_title;
                     $body = strip_tags($translation->push_body ?? $notification->push_body);
                     dispatch(new SendPushNotification($user, $title, $body));
+                }
+
+                if (class_exists(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)) {
+                    app(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)->notify($request_detail->fresh(['userDetail']), 'no_driver');
                 }
 
         }

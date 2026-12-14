@@ -1,0 +1,1147 @@
+//
+// Admin Design System — visual layer only (Stripe / Linear / Vercel inspired)
+// Remaps Velzon/Bootstrap chrome without changing app behavior.
+//
+
+:root {
+  // Colors
+  --admin-bg: #f7f8fa;
+  --admin-surface: #ffffff;
+  --admin-border: rgba(15, 23, 42, 0.08);
+  --admin-border-strong: rgba(15, 23, 42, 0.12);
+  --admin-text: #0f172a;
+  --admin-text-muted: #64748b;
+  --admin-primary: #3b4b7a;
+  --admin-primary-hover: #323f68;
+  --admin-primary-subtle: rgba(59, 75, 122, 0.1);
+  --admin-success: #16a34a;
+  --admin-success-subtle: rgba(22, 163, 74, 0.1);
+  --admin-warning: #d97706;
+  --admin-warning-subtle: rgba(217, 119, 6, 0.12);
+  --admin-danger: #dc2626;
+  --admin-danger-subtle: rgba(220, 38, 38, 0.1);
+  --admin-info: #2563eb;
+  --admin-info-subtle: rgba(37, 99, 235, 0.1);
+  --admin-sidebar-bg: #0f172a;
+  --admin-sidebar-text: #94a3b8;
+  --admin-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --admin-sidebar-active: rgba(59, 75, 122, 0.18);
+  --admin-row-hover: #f8fafc;
+
+  // Spacing
+  --admin-space-1: 4px;
+  --admin-space-2: 8px;
+  --admin-space-3: 12px;
+  --admin-space-4: 16px;
+  --admin-space-5: 20px;
+  --admin-space-6: 24px;
+  --admin-space-7: 32px;
+  --admin-space-8: 40px;
+  --admin-space-9: 48px;
+  --admin-space-10: 64px;
+
+  // Radius
+  --admin-radius-sm: 8px;
+  --admin-radius-md: 12px;
+  --admin-radius-lg: 14px;
+  --admin-radius-full: 999px;
+
+  // Shadows
+  --admin-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --admin-shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --admin-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.1);
+
+  // Motion
+  --admin-transition-fast: 150ms ease;
+  --admin-transition-base: 200ms ease;
+  --admin-transition-slow: 250ms ease-out;
+
+  // Layout
+  --admin-sidebar-width: 264px;
+  --admin-topbar-height: 64px;
+}
+
+// ---------------------------------------------------------------------------
+// Global surface / typography
+// ---------------------------------------------------------------------------
+
+body {
+  background-color: var(--admin-bg) !important;
+  color: var(--admin-text);
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Poppins", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+
+h1,
+.h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--admin-text);
+}
+
+h2,
+.h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+h3,
+.h3,
+h4,
+.h4,
+h5,
+.h5 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.text-muted {
+  color: var(--admin-text-muted) !important;
+}
+
+.page-content {
+  padding-top: calc(var(--admin-topbar-height) + var(--admin-space-6)) !important;
+  padding-left: var(--admin-space-6) !important;
+  padding-right: var(--admin-space-6) !important;
+
+  @media (max-width: 767.98px) {
+    padding-left: var(--admin-space-4) !important;
+    padding-right: var(--admin-space-4) !important;
+  }
+}
+
+.page-title-box {
+  .page-title {
+    font-size: 1.375rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em;
+    color: var(--admin-text) !important;
+  }
+}
+
+// Remap Velzon CSS vars where safe
+:root,
+[data-bs-theme="light"] {
+  --#{$prefix}body-bg: var(--admin-bg);
+  --#{$prefix}secondary-bg: var(--admin-surface);
+  --#{$prefix}border-color: var(--admin-border);
+  --#{$prefix}body-color: var(--admin-text);
+  --#{$prefix}primary: var(--admin-primary);
+  --#{$prefix}primary-rgb: 59, 75, 122;
+  --#{$prefix}success: var(--admin-success);
+  --#{$prefix}danger: var(--admin-danger);
+  --#{$prefix}warning: var(--admin-warning);
+  --#{$prefix}info: var(--admin-info);
+  --#{$prefix}header-bg: var(--admin-surface);
+  --#{$prefix}header-border: var(--admin-border);
+  --#{$prefix}footer-bg: transparent;
+  --#{$prefix}card-bg: var(--admin-surface);
+  --#{$prefix}input-bg: var(--admin-surface);
+  --#{$prefix}vertical-menu-width: var(--admin-sidebar-width);
+}
+
+// ---------------------------------------------------------------------------
+// Sidebar
+// ---------------------------------------------------------------------------
+
+.navbar-menu {
+  transition: width var(--admin-transition-slow),
+    box-shadow var(--admin-transition-base) !important;
+  box-shadow: none !important;
+  border-right: 1px solid var(--admin-border) !important;
+  background: var(--admin-surface) !important;
+
+  .navbar-brand-box {
+    padding: var(--admin-space-4) var(--admin-space-5) !important;
+    height: var(--admin-topbar-height) !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .navbar-nav {
+    padding: var(--admin-space-2) var(--admin-space-3) !important;
+    gap: 2px;
+
+    .menu-title {
+      padding: var(--admin-space-4) var(--admin-space-3) var(--admin-space-2) !important;
+      font-size: 0.6875rem !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase !important;
+      color: var(--admin-text-muted) !important;
+      opacity: 0.9;
+    }
+
+    .nav-link.menu-link {
+      border-radius: var(--admin-radius-md) !important;
+      min-height: 40px;
+      padding: 0.5rem 0.75rem !important;
+      font-size: 0.875rem !important;
+      font-weight: 500 !important;
+      color: var(--admin-text-muted) !important;
+      transition: background-color var(--admin-transition-fast),
+        color var(--admin-transition-fast),
+        box-shadow var(--admin-transition-fast) !important;
+      position: relative;
+
+      i {
+        font-size: 1.05rem !important;
+        width: 1.5rem !important;
+        color: inherit !important;
+        opacity: 0.85;
+        transition: opacity var(--admin-transition-fast);
+      }
+
+      &:hover {
+        background-color: color-mix(in srgb, var(--side_menu) 8%, transparent) !important;
+        color: var(--side_menu) !important;
+
+        i {
+          opacity: 1;
+        }
+      }
+
+      &.active {
+        background-color: color-mix(in srgb, var(--side_menu) 12%, transparent) !important;
+        color: var(--side_menu) !important;
+        font-weight: 600 !important;
+        box-shadow: inset 3px 0 0 var(--side_menu);
+
+        i {
+          opacity: 1;
+          color: var(--side_menu) !important;
+        }
+
+        &[data-bs-toggle="collapse"][aria-expanded="true"]:after {
+          color: var(--side_menu) !important;
+        }
+      }
+    }
+
+    .nav-sm .nav-link {
+      border-radius: var(--admin-radius-sm) !important;
+      padding: 0.4rem 0.75rem 0.4rem 2.25rem !important;
+      font-size: 0.8125rem !important;
+      color: var(--admin-text-muted) !important;
+      transition: background-color var(--admin-transition-fast),
+        color var(--admin-transition-fast) !important;
+
+      &:hover,
+      &.active {
+        color: var(--side_menu) !important;
+        font-weight: 500 !important;
+      }
+    }
+  }
+}
+
+// Light sidebar active override (Velzon uses white-on-primary — tone it down)
+:is([data-sidebar="light"]) {
+  .navbar-menu .navbar-nav .menu-link.active {
+    color: var(--side_menu) !important;
+    background-color: color-mix(in srgb, var(--side_menu) 12%, transparent) !important;
+
+    &[data-bs-toggle="collapse"][aria-expanded="true"]:after {
+      color: var(--side_menu) !important;
+    }
+  }
+
+  .navbar-menu .navbar-nav .nav-link.active {
+    color: var(--side_menu) !important;
+    font-weight: 600;
+
+    &:before {
+      background-color: var(--side_menu) !important;
+    }
+  }
+}
+
+:is([data-sidebar="dark"], [data-sidebar="gradient"]) {
+  .navbar-menu {
+    background: var(--admin-sidebar-bg) !important;
+    border-right-color: transparent !important;
+
+    .navbar-nav {
+      .menu-title {
+        color: rgba(148, 163, 184, 0.8) !important;
+      }
+
+      .nav-link.menu-link {
+        color: var(--admin-sidebar-text) !important;
+
+        &:hover {
+          background-color: var(--admin-sidebar-hover) !important;
+          color: #fff !important;
+        }
+
+        &.active {
+          background-color: var(--admin-sidebar-active) !important;
+          color: #fff !important;
+          box-shadow: inset 3px 0 0 #fff;
+        }
+      }
+    }
+  }
+}
+
+#vertical-hover {
+  transition: opacity var(--admin-transition-fast);
+}
+
+// ---------------------------------------------------------------------------
+// Topbar / Navbar
+// ---------------------------------------------------------------------------
+
+#page-topbar {
+  background-color: var(--admin-surface) !important;
+  border-bottom: 1px solid var(--admin-border) !important;
+  box-shadow: none !important;
+  transition: border-color var(--admin-transition-base),
+    box-shadow var(--admin-transition-base) !important;
+
+  &.topbar-shadow {
+    box-shadow: var(--admin-shadow-sm) !important;
+  }
+}
+
+.navbar-header {
+  height: var(--admin-topbar-height) !important;
+  padding-left: var(--admin-space-4) !important;
+  padding-right: var(--admin-space-4) !important;
+
+  .btn-topbar {
+    height: 36px !important;
+    width: 36px !important;
+    border-radius: var(--admin-radius-md) !important;
+    color: var(--admin-text-muted) !important;
+    transition: background-color var(--admin-transition-fast),
+      color var(--admin-transition-fast),
+      transform var(--admin-transition-fast) !important;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+      background-color: var(--admin-row-hover) !important;
+      color: var(--admin-text) !important;
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+
+  .topbar-user {
+    .btn {
+      border-radius: var(--admin-radius-md) !important;
+      padding: 0.35rem 0.65rem !important;
+      transition: background-color var(--admin-transition-fast) !important;
+
+      &:hover {
+        background-color: var(--admin-row-hover) !important;
+      }
+    }
+
+    .user-name-text {
+      font-weight: 600 !important;
+      font-size: 0.8125rem !important;
+      color: var(--admin-text) !important;
+    }
+
+    .user-name-sub-text {
+      font-size: 0.6875rem !important;
+      color: var(--admin-text-muted) !important;
+    }
+  }
+
+  .header-item {
+    .dropdown-menu {
+      border: 1px solid var(--admin-border) !important;
+      border-radius: var(--admin-radius-md) !important;
+      box-shadow: var(--admin-shadow-md) !important;
+      padding: var(--admin-space-2) !important;
+      margin-top: 0.35rem !important;
+    }
+
+    .dropdown-item {
+      border-radius: var(--admin-radius-sm) !important;
+      font-size: 0.8125rem !important;
+      padding: 0.5rem 0.75rem !important;
+      transition: background-color var(--admin-transition-fast) !important;
+
+      &:hover {
+        background-color: var(--admin-row-hover) !important;
+      }
+    }
+  }
+
+  .top-navbar .nav-link {
+    border-radius: var(--admin-radius-sm) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 500 !important;
+    color: var(--admin-text-muted) !important;
+    transition: color var(--admin-transition-fast),
+      background-color var(--admin-transition-fast) !important;
+
+    &:hover,
+    &.active {
+      color: var(--admin-primary) !important;
+      background-color: var(--admin-primary-subtle) !important;
+    }
+  }
+
+  .hamburger-icon {
+    span {
+      background-color: var(--admin-text-muted) !important;
+      transition: background-color var(--admin-transition-fast) !important;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Module switcher (premium dropdown chrome)
+// ---------------------------------------------------------------------------
+
+.module-dropdown {
+  .module-switcher-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.35rem;
+    height: 36px !important;
+    padding: 0 0.85rem !important;
+    border-radius: var(--admin-radius-md) !important;
+    border: 1px solid var(--admin-border) !important;
+    background: var(--admin-surface) !important;
+    color: var(--admin-text) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 500 !important;
+    max-width: 200px;
+    box-shadow: var(--admin-shadow-sm) !important;
+    transition: border-color var(--admin-transition-fast),
+      background-color var(--admin-transition-fast),
+      box-shadow var(--admin-transition-fast) !important;
+
+    &:hover {
+      border-color: var(--admin-border-strong) !important;
+      background: var(--admin-row-hover) !important;
+    }
+
+    i:first-child {
+      color: var(--admin-primary);
+      font-size: 1rem;
+    }
+  }
+
+  .module-switcher-menu {
+    min-width: 220px !important;
+    border: 1px solid var(--admin-border) !important;
+    border-radius: var(--admin-radius-md) !important;
+    box-shadow: var(--admin-shadow-md) !important;
+    padding: var(--admin-space-2) !important;
+
+    .dropdown-item {
+      border-radius: var(--admin-radius-sm) !important;
+      font-size: 0.8125rem !important;
+      font-weight: 500;
+      padding: 0.55rem 0.75rem !important;
+      transition: background-color var(--admin-transition-fast) !important;
+
+      &.bg-primary-subtle,
+      &.active {
+        background-color: var(--admin-primary-subtle) !important;
+        color: var(--admin-primary) !important;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cards
+// ---------------------------------------------------------------------------
+
+.card {
+  border: 1px solid var(--admin-border) !important;
+  border-radius: var(--admin-radius-lg) !important;
+  box-shadow: var(--admin-shadow-sm) !important;
+  background-color: var(--admin-surface) !important;
+  transition: box-shadow var(--admin-transition-base),
+    border-color var(--admin-transition-base) !important;
+
+  .card-header {
+    background-color: transparent !important;
+    border-bottom: 1px solid var(--admin-border) !important;
+    padding: var(--admin-space-4) var(--admin-space-5) !important;
+    border-top-left-radius: var(--admin-radius-lg) !important;
+    border-top-right-radius: var(--admin-radius-lg) !important;
+
+    .card-title {
+      font-size: 0.9375rem !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.015em;
+      margin-bottom: 0 !important;
+      color: var(--admin-text) !important;
+    }
+  }
+
+  .card-body {
+    padding: var(--admin-space-5) !important;
+  }
+
+  .card-footer {
+    background-color: transparent !important;
+    border-top: 1px solid var(--admin-border) !important;
+    padding: var(--admin-space-4) var(--admin-space-5) !important;
+  }
+}
+
+.card-animate:hover {
+  box-shadow: var(--admin-shadow-md) !important;
+}
+
+// KPI / dashboard metric cards
+.card .avatar-sm,
+.card .avatar-md {
+  .avatar-title {
+    border-radius: var(--admin-radius-md) !important;
+  }
+}
+
+.ff-secondary {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+
+.btn {
+  border-radius: var(--admin-radius-md) !important;
+  font-weight: 500 !important;
+  // font-size: 0.8125rem !important;
+  padding: 0.5rem 0.9rem !important;
+  min-height: 36px;
+  transition: background-color var(--admin-transition-fast),
+    border-color var(--admin-transition-fast),
+    color var(--admin-transition-fast),
+    box-shadow var(--admin-transition-fast),
+    transform var(--admin-transition-fast) !important;
+  letter-spacing: -0.01em;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &.btn-sm {
+    min-height: 32px;
+    padding: 0.35rem 0.7rem !important;
+    // font-size: 0.75rem !important;
+  }
+
+  &.btn-lg {
+    min-height: 44px;
+    padding: 0.65rem 1.15rem !important;
+  }
+}
+
+.btn-primary {
+  background-color: var(--admin-primary) !important;
+  border-color: var(--admin-primary) !important;
+  box-shadow: none !important;
+
+  &:hover,
+  &:focus,
+  &:active,
+  &.active {
+    background-color: var(--admin-primary-hover) !important;
+    border-color: var(--admin-primary-hover) !important;
+  }
+}
+
+.btn-secondary,
+.btn-light {
+  background-color: var(--admin-surface) !important;
+  border: 1px solid var(--admin-border-strong) !important;
+  color: var(--admin-text) !important;
+
+  &:hover,
+  &:focus {
+    background-color: var(--admin-row-hover) !important;
+    border-color: var(--admin-border-strong) !important;
+    color: var(--admin-text) !important;
+  }
+}
+
+.btn-danger {
+  background-color: var(--admin-danger) !important;
+  border-color: var(--admin-danger) !important;
+}
+
+.btn-outline-primary {
+  color: var(--admin-primary) !important;
+  border-color: var(--admin-border-strong) !important;
+  background: transparent !important;
+
+  &:hover {
+    background-color: var(--admin-primary-subtle) !important;
+    border-color: var(--admin-primary) !important;
+    color: var(--admin-primary) !important;
+  }
+}
+
+.btn-outline-danger {
+  color: var(--admin-danger) !important;
+  border-color: rgba(220, 38, 38, 0.35) !important;
+
+  &:hover {
+    background-color: var(--admin-danger-subtle) !important;
+    color: var(--admin-danger) !important;
+  }
+}
+
+.btn-ghost,
+.btn-soft-secondary,
+.btn-soft-primary,
+.btn-soft-success,
+.btn-soft-danger,
+.btn-soft-warning,
+.btn-soft-info {
+  border: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  color: var(--admin-text-muted) !important;
+
+  &:hover {
+    background-color: var(--admin-row-hover) !important;
+    color: var(--admin-text) !important;
+  }
+}
+
+.btn-soft-primary {
+  background-color: var(--admin-primary-subtle) !important;
+  color: var(--admin-primary) !important;
+
+  &:hover {
+    background-color: rgba(59, 75, 122, 0.16) !important;
+    color: var(--admin-primary-hover) !important;
+  }
+}
+
+.btn-soft-danger {
+  background-color: var(--admin-danger-subtle) !important;
+  color: var(--admin-danger) !important;
+
+  &:hover {
+    background-color: rgba(220, 38, 38, 0.16) !important;
+  }
+}
+
+.btn-soft-success {
+  background-color: var(--admin-success-subtle) !important;
+  color: var(--admin-success) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Forms
+// ---------------------------------------------------------------------------
+
+.form-label {
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  color: var(--admin-text-muted) !important;
+  margin-bottom: 0.4rem !important;
+}
+
+.form-control,
+.form-select,
+.multiselect {
+  border-radius: var(--admin-radius-md) !important;
+  border-color: var(--admin-border-strong) !important;
+  min-height: 40px;
+  font-size: 0.875rem !important;
+  color: var(--admin-text) !important;
+  background-color: var(--admin-surface) !important;
+  transition: border-color var(--admin-transition-fast),
+    box-shadow var(--admin-transition-fast) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--admin-primary) !important;
+  box-shadow: 0 0 0 3px var(--admin-primary-subtle) !important;
+}
+
+.form-control.is-invalid,
+.was-validated .form-control:invalid {
+  border-color: var(--admin-danger) !important;
+  box-shadow: 0 0 0 3px var(--admin-danger-subtle) !important;
+}
+
+.text-danger,
+.invalid-feedback {
+  font-size: 0.75rem !important;
+}
+
+.input-group-text {
+  border-radius: var(--admin-radius-md) !important;
+  border-color: var(--admin-border-strong) !important;
+  background-color: var(--admin-row-hover) !important;
+  color: var(--admin-text-muted) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Tables
+// ---------------------------------------------------------------------------
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: var(--admin-row-hover);
+  margin-bottom: 0 !important;
+
+  thead th,
+  thead td,
+  > :not(caption)>*>th {
+    background-color: #f8fafc !important;
+    color: var(--admin-text-muted) !important;
+    font-size: 0.6875rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    border-bottom: 1px solid var(--admin-border) !important;
+    padding: 0.75rem 1rem !important;
+    white-space: nowrap;
+  }
+
+  tbody td,
+  > :not(caption)>*>td {
+    padding: 0.85rem 1rem !important;
+    vertical-align: middle !important;
+    border-bottom: 1px solid var(--admin-border) !important;
+    font-size: 0.875rem !important;
+    color: var(--admin-text);
+  }
+
+  &.table-hover>tbody>tr:hover>* {
+    --bs-table-color-state: var(--admin-text);
+    background-color: var(--admin-row-hover) !important;
+  }
+
+  &.table-nowrap th,
+  &.table-nowrap td {
+    white-space: nowrap;
+  }
+}
+
+.table-responsive {
+  border-radius: var(--admin-radius-md);
+}
+
+.table-light,
+.table-active {
+  --bs-table-bg: #f8fafc !important;
+}
+
+// Empty state helpers inside tables/cards
+.table tbody td .text-muted,
+.empty-state {
+  color: var(--admin-text-muted) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Badges
+// ---------------------------------------------------------------------------
+
+.badge {
+  border-radius: var(--admin-radius-full) !important;
+  font-weight: 500 !important;
+  font-size: 0.6875rem !important;
+  letter-spacing: 0.02em;
+  padding: 0.35em 0.65em !important;
+}
+
+.bg-success-subtle,
+.badge.bg-success-subtle {
+  background-color: var(--admin-success-subtle) !important;
+  color: var(--admin-success) !important;
+}
+
+.bg-danger-subtle,
+.badge.bg-danger-subtle {
+  background-color: var(--admin-danger-subtle) !important;
+  color: var(--admin-danger) !important;
+}
+
+.bg-warning-subtle,
+.badge.bg-warning-subtle {
+  background-color: var(--admin-warning-subtle) !important;
+  color: var(--admin-warning) !important;
+}
+
+.bg-info-subtle,
+.badge.bg-info-subtle {
+  background-color: var(--admin-info-subtle) !important;
+  color: var(--admin-info) !important;
+}
+
+.bg-primary-subtle,
+.badge.bg-primary-subtle {
+  background-color: var(--admin-primary-subtle) !important;
+  color: var(--admin-primary) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Pagination
+// ---------------------------------------------------------------------------
+
+.pagination {
+  gap: 4px;
+
+  .page-link {
+    border-radius: var(--admin-radius-sm) !important;
+    border: 1px solid var(--admin-border) !important;
+    color: var(--admin-text-muted) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 500;
+    min-width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.65rem !important;
+    transition: background-color var(--admin-transition-fast),
+      color var(--admin-transition-fast),
+      border-color var(--admin-transition-fast) !important;
+  }
+
+  .page-item.active .page-link {
+    background-color: var(--admin-primary) !important;
+    border-color: var(--admin-primary) !important;
+    color: #fff !important;
+  }
+
+  .page-item:not(.active) .page-link:hover {
+    background-color: var(--admin-row-hover) !important;
+    color: var(--admin-text) !important;
+  }
+
+  .page-item.disabled .page-link {
+    opacity: 0.5;
+  }
+}
+
+.pagination-separated .page-link {
+  margin: 0 !important;
+}
+
+// ---------------------------------------------------------------------------
+// Dropdowns / Modals / Alerts
+// ---------------------------------------------------------------------------
+
+.dropdown-menu {
+  border: 1px solid var(--admin-border) !important;
+  border-radius: var(--admin-radius-md) !important;
+  box-shadow: var(--admin-shadow-md) !important;
+  padding: var(--admin-space-2) !important;
+}
+
+.modal-content {
+  border: 1px solid var(--admin-border) !important;
+  border-radius: var(--admin-radius-lg) !important;
+  box-shadow: var(--admin-shadow-lg) !important;
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--admin-border) !important;
+  padding: var(--admin-space-4) var(--admin-space-5) !important;
+}
+
+.modal-footer {
+  border-top: 1px solid var(--admin-border) !important;
+  padding: var(--admin-space-4) var(--admin-space-5) !important;
+}
+
+.alert {
+  border-radius: var(--admin-radius-md) !important;
+  border: 1px solid var(--admin-border) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Footer
+// ---------------------------------------------------------------------------
+
+.footer {
+  color: var(--admin-text-muted) !important;
+  font-size: 0.75rem !important;
+  border-top: 1px solid var(--admin-border);
+  background: transparent !important;
+  padding-top: var(--admin-space-4) !important;
+  padding-bottom: var(--admin-space-4) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard polish
+// ---------------------------------------------------------------------------
+
+.crm-widget {
+  .card {
+    height: 100%;
+  }
+
+  .card-body {
+    padding: var(--admin-space-5) !important;
+  }
+
+  h5,
+  .fs-22,
+  .counter-value {
+    font-weight: 600 !important;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.dashboard-kpi-value,
+.card .counter-value {
+  font-size: 1.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.03em;
+  color: var(--admin-text) !important;
+}
+
+// Taxi dashboard KPI cards
+.card-animate {
+
+  .text-uppercase.fw-medium.text-muted,
+  .text-uppercase.fw-medium {
+    font-size: 0.6875rem !important;
+    letter-spacing: 0.05em !important;
+    font-weight: 600 !important;
+  }
+
+  .fs-22,
+  h4.fs-22 {
+    font-size: 1.75rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--admin-text) !important;
+  }
+
+  .avatar-title {
+    border-radius: var(--admin-radius-md) !important;
+  }
+}
+
+// Common list toolbar spacing
+.card .row.g-2,
+.card .row.g-3 {
+  --bs-gutter-y: 0.75rem;
+}
+
+// Switch / form-check polish
+.form-check-input:checked {
+  background-color: var(--admin-primary) !important;
+  border-color: var(--admin-primary) !important;
+}
+
+.form-check-input:focus {
+  box-shadow: 0 0 0 3px var(--admin-primary-subtle) !important;
+}
+
+// Apex chart containers breathe a bit more
+.apex-charts {
+  margin-top: var(--admin-space-2);
+}
+
+// Soften loud avatar blocks on KPIs
+.card .avatar-title.bg-primary-subtle,
+.card .avatar-title.bg-success-subtle,
+.card .avatar-title.bg-warning-subtle,
+.card .avatar-title.bg-danger-subtle,
+.card .avatar-title.bg-info-subtle {
+  border-radius: var(--admin-radius-md) !important;
+}
+
+// Food admin dashboard cards that use border-0 shadow-sm
+.card.border-0.shadow-sm,
+.card.shadow-sm {
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-sm) !important;
+  border-radius: var(--admin-radius-lg) !important;
+}
+
+.breadcrumb {
+  font-size: 0.75rem;
+
+  .breadcrumb-item a {
+    color: var(--admin-text-muted);
+    text-decoration: none;
+    transition: color var(--admin-transition-fast);
+
+    &:hover {
+      color: var(--admin-primary);
+    }
+  }
+
+  .breadcrumb-item.active {
+    color: var(--admin-text);
+    font-weight: 500;
+  }
+}
+
+.page-title-box {
+  margin: calc(-1 * var(--admin-space-6)) calc(-1 * var(--admin-space-6)) var(--admin-space-5) !important;
+  padding: var(--admin-space-4) var(--admin-space-6) !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--admin-border) !important;
+
+  h4,
+  .page-title {
+    font-size: 1.375rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+    text-transform: none !important;
+    color: var(--admin-text) !important;
+  }
+}
+
+// List page action button clusters
+.hstack .btn,
+.d-flex .btn.btn-soft-primary,
+.d-flex .btn.btn-soft-danger {
+  border-radius: var(--admin-radius-sm) !important;
+}
+
+// Form selects for per-page
+select.form-select.form-select-sm {
+  min-height: 32px;
+  border-radius: var(--admin-radius-sm) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Offcanvas filters / search areas
+// ---------------------------------------------------------------------------
+
+.offcanvas {
+  border-left: 1px solid var(--admin-border) !important;
+
+  .offcanvas-header {
+    border-bottom: 1px solid var(--admin-border);
+  }
+}
+
+// Shared list page toolbars
+.card-header .searchBox,
+.card-body .searchBox {
+  border-radius: var(--admin-radius-full) !important;
+  border: 1px solid var(--admin-border-strong) !important;
+  box-shadow: none !important;
+  transition: width var(--admin-transition-slow),
+    border-color var(--admin-transition-fast) !important;
+
+  &:hover,
+  &.expanded {
+    border-color: var(--admin-primary) !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// SweetAlert soften
+// ---------------------------------------------------------------------------
+
+.swal2-popup {
+  border-radius: var(--admin-radius-lg) !important;
+  font-family: "Inter", system-ui, sans-serif !important;
+}
+
+.swal2-styled.swal2-confirm {
+  border-radius: var(--admin-radius-md) !important;
+  background-color: var(--admin-primary) !important;
+}
+
+.swal2-styled.swal2-cancel {
+  border-radius: var(--admin-radius-md) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Dark mode compatibility
+// ---------------------------------------------------------------------------
+
+[data-bs-theme="dark"] {
+  --admin-bg: #0b1220;
+  --admin-surface: #111827;
+  --admin-border: rgba(255, 255, 255, 0.08);
+  --admin-border-strong: rgba(255, 255, 255, 0.12);
+  --admin-text: #f1f5f9;
+  --admin-text-muted: #94a3b8;
+  --admin-row-hover: rgba(255, 255, 255, 0.04);
+  --admin-primary-subtle: rgba(99, 120, 180, 0.18);
+
+  body {
+    background-color: var(--admin-bg) !important;
+    color: var(--admin-text);
+  }
+
+  .table thead th,
+  .table thead td,
+  .table> :not(caption)>*>th {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+  }
+
+  .btn-secondary,
+  .btn-light {
+    background-color: var(--admin-surface) !important;
+    color: var(--admin-text) !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Page enter (subtle)
+// ---------------------------------------------------------------------------
+
+.main-content .page-content>.container-fluid,
+.main-content .page-content>.container {
+  animation: adminFadeIn 200ms ease-out;
+}
+
+@keyframes adminFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Loading skeleton helper (existing shimmer-friendly)
+// ---------------------------------------------------------------------------
+
+.skeleton,
+.placeholder {
+  border-radius: var(--admin-radius-sm) !important;
+  background: linear-gradient(90deg,
+      rgba(15, 23, 42, 0.04) 25%,
+      rgba(15, 23, 42, 0.08) 37%,
+      rgba(15, 23, 42, 0.04) 63%) !important;
+  background-size: 400% 100% !important;
+  animation: adminSkeleton 1.2s ease infinite !important;
+}
+
+@keyframes adminSkeleton {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
+}

@@ -27,7 +27,8 @@ class PaymentRequest extends Model
      * @var array
      */
     protected $fillable = [
-        'id','user_id', 'amount', 'payment_for', 'status','request_id','currency','is_paid','plan_id','pawapay_deposit_id'
+        'id','user_id', 'amount', 'payment_for', 'status','request_id','food_order_id','courier_order_id','grocery_order_id','pharmacy_order_id','ecommerce_order_id','currency','is_paid','plan_id','pawapay_deposit_id',
+        'gateway','gateway_order_id','gateway_reference','amount_paid','currency_paid','verified_at'
     ];
 
     /**

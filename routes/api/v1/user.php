@@ -24,11 +24,11 @@ use App\Http\Controllers\Api\V1\User\UserDocumentController;
 Route::prefix('user')->group(function () {
 
     // Logged‑in user info
-    Route::middleware(['auth:sanctum', 'throttle:300,1'])
+    Route::middleware(['auth:sanctum', 'throttle:120,1'])
         ->get('/', [AccountController::class, 'me']);
 
     // Authenticated user routes
-    Route::middleware(['auth:sanctum', 'throttle:300,1'])->group(function () {
+    Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
 
         // Profile updates
         Route::post('profile', [ProfileController::class, 'updateProfile']);

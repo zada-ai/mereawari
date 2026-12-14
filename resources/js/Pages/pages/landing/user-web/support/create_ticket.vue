@@ -89,7 +89,6 @@ export default {
 
             try {
                 let response;
-                console.log("data",form.data());
 
                 const formData = new FormData()
   
@@ -155,10 +154,8 @@ export default {
         }
 
         const handleFilesSelected = (files) => {
-            console.log("Selected files:", files); // Check before updating
 
             form.files = [...form.files, ...files]; // Update form files reactively
-            console.log("files",form.files);
         };
         const  removeFile = (index) =>{
          form.files.splice(index, 1);

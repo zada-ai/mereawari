@@ -27,6 +27,6 @@ class PushEnums
 
     const AMOUNT_CREDITED = 'amount_credited';
     const CARD_TO_WALLET_TRANSACTION_FAILED = 'card_to_wallet_transaction_failed';
-
+  
 
 }

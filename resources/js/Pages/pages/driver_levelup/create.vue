@@ -45,7 +45,6 @@ export default {
       zone_type_id: props.zone_type ? props.zone_type.id : null,
       image: props.level ? props.level.image : null,
     });
-console.log(props.zone_type);
     const successMessage = ref(props.successMessage || '');
     const alertMessage = ref(props.alertMessage || '');
 

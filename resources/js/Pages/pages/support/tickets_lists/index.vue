@@ -153,7 +153,6 @@ export default {
                 params.page = page;
                 const response = await axios.get(`/support-tickets/list`, { params });
                 results.value = response.data.results;
-                console.log("result",results.value);
                 paginator.value = response.data.paginator;
                 updatePaginatorOptions(paginator.value.total);// Update paginator options dynamically
                 modalFilter.value = false;
@@ -213,7 +212,6 @@ export default {
             try {
                 const response = await axios.get(`/admins/list?category_type=${categoryType}`);
                 const categoryArray = categoryType.split(',');
-                console.log(response.data.results);
 
                 employees_name.value = response.data.results.filter(emp => 
                    emp.category_type && categoryArray.some(type => emp.category_type.includes(type))
@@ -224,7 +222,6 @@ export default {
         };
 
         const handleSubmit = async () => {
-            console.log("data",form.data());
             try {
                 const response = await axios.post(`support-tickets/update/${ticket_id.value.id}`, {
                     'assign_to':form.assign_to

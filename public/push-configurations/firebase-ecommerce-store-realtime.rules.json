@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "ecommerce-store-notifications": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "ecommerce-store-orders": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "ecommerce-store-stats": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "ecommerce-customer-orders": {
+      "$userId": {
+        ".read": "auth != null && auth.token.rider_id != null && ('' + auth.token.rider_id) === $userId"
+      }
+    }
+  }
+}

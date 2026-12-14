@@ -544,7 +544,7 @@ class DispatcherCreateRequestController extends BaseController
                 $request_params['is_out_station'] = $request->is_out_station;
                 $request_params['offerred_ride_fare'] = $eta_result->data->total;
         
-                if($request->has('is_round_trip') && $request->is_round_trip == 1)
+                if($request->has('is_round_trip'))
                 {
         
                 $return_time = Carbon::parse($request->return_time, $timezone)->setTimezone('UTC')->toDateTimeString();

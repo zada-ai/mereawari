@@ -23,7 +23,7 @@ class DriverWalletHistory extends Model
      *
      * @var array
      */
-    protected $fillable = ['user_id', 'card_id', 'transaction_id', 'request_transaction_id', 'amount','conversion','merchant','admin_id','request_id','remarks','is_credit'];
+    protected $fillable = ['user_id', 'card_id', 'transaction_id', 'amount','conversion','merchant','admin_id','request_id','remarks','is_credit'];
 
     /**
      * The relationships that can be loaded with query string filtering includes.

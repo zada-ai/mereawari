@@ -107,16 +107,9 @@ class SslCommerzController extends PaymentGatewayController
         }
 
         // Validate Payment via Validation API
-        $val_id = $request->input('val_id');
-        if ($this->validatePayment([
-            'val_id' => $request->input('val_id'),
-            'amount' => $payment->amount,
-            'currency' => $payment->currency
-        ])) {
-            // $this->payNow($transaction_id, $this->database);
-            if ($payment->status !== 'S') {
-                $this->payNow($transaction_id, $this->database);
-            }
+        // tran_id, amount and currency are taken from SSLCommerz's own answer, never from the request.
+        if ($payment->status === 'S'
+            || $this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\SslCommerzVerifier::class, $request->all())) {
 
             $request_id = $payment->request_id;
             $web_booking_value = 0;
@@ -152,19 +145,12 @@ class SslCommerzController extends PaymentGatewayController
 
         $tran_id = $request->input('tran_id');
         $val_id = $request->input('val_id');
-        $amount = $request->input('amount');
-        $currency = $request->input('currency');
 
         if ($tran_id && $val_id) {
             $payment = $this->getPaymentDetail($tran_id);
             if ($payment && $payment->status !== 'S') {
-                if ($this->validatePayment([
-                    'val_id' => $val_id,
-                    'amount' => $amount,
-                    'currency' => $currency
-                ])) {
-                    $this->payNow($tran_id, $this->database);
-                }
+                // The amount in the IPN body is attacker controlled: the verifier reads it from SSLCommerz.
+                $this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\SslCommerzVerifier::class, $request->all());
             }
         }
     }

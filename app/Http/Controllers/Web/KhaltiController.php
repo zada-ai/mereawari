@@ -60,7 +60,9 @@ class KhaltiController extends PaymentGatewayController
         }elseif($payment->status == "F"){
             return view('failure',['failure']);
         }
-        $this->payNow($transaction_id,$this->database);
+        if (!$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\KhaltiVerifier::class, $request->all())) {
+            return view('failure',['failure']);
+        }
 
         $request_id = $payment->request_id;
         $request_detail = RequestModel::where('id', $request_id)->first();

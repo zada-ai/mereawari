@@ -1,0 +1,186 @@
+<?php
+
+namespace Modules\Pharmacy\Models;
+
+use App\Base\Uuid\UuidModel;
+use App\Models\Driver\Cod\DriverCashLedger;
+use App\Models\Request\Request;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Modules\Pharmacy\Enums\PharmacyOrderChannel;
+use Modules\Pharmacy\Enums\PharmacyOrderStatus;
+use Modules\Pharmacy\Enums\PharmacyOrderType;
+use Modules\Pharmacy\Enums\PharmacyPaymentMethod;
+
+/**
+ * @group Pharmacy-Model-PharmacyOrder
+ *
+ * Customer pharmacy order header with status, pricing, and delivery linkage.
+ */
+class PharmacyOrder extends Model
+{
+    use UuidModel;
+
+    protected $table = 'pharmacy_orders';
+
+    protected $keyType = 'string';
+
+    public $incrementing = false;
+
+    protected $fillable = [
+        'user_id',
+        'pharmacy_store_id',
+        'request_id',
+        'driver_search_attempts',
+        'driver_search_exhausted_at',
+        'skipped_driver_ids',
+        'order_no',
+        'status',
+        'type',
+        'channel',
+        'customer_name',
+        'customer_mobile',
+        'placed_by_user_id',
+        'delivery_lat',
+        'delivery_lng',
+        'delivery_address',
+        'base_price',
+        'total_price',
+        'delivery_fee',
+        'service_tax',
+        'discount',
+        'discount_type',
+        'convenience_fee',
+        'convenience_fee_type',
+        'cancellation_fee',
+        'store_price',
+        'admin_commission_amount',
+        'promo_discount_amount',
+        'store_net_amount',
+        'delivery_fee_platform_amount',
+        'delivery_fee_driver_amount',
+        'payment_method',
+        'is_paid',
+        'refund_status',
+        'refunded_at',
+        'otp',
+        'is_payout',
+        'pharmacy_store_payout_id',
+        'settlement_finalized_at',
+        'promo_id',
+        'notes',
+        'cancelled_at',
+        'cancellation_stage',
+        'cancellation_reason_code',
+        'user_rated',
+        'rated_at',
+    ];
+
+    protected $casts = [
+        'delivery_lat' => 'float',
+        'delivery_lng' => 'float',
+        'base_price' => 'float',
+        'total_price' => 'float',
+        'delivery_fee' => 'float',
+        'service_tax' => 'float',
+        'discount' => 'float',
+        'convenience_fee' => 'float',
+        'cancellation_fee' => 'float',
+        'store_price' => 'float',
+        'admin_commission_amount' => 'float',
+        'promo_discount_amount' => 'float',
+        'store_net_amount' => 'float',
+        'delivery_fee_platform_amount' => 'float',
+        'delivery_fee_driver_amount' => 'float',
+        'driver_search_attempts' => 'integer',
+        'driver_search_exhausted_at' => 'datetime',
+        'skipped_driver_ids' => 'array',
+        'is_paid' => 'boolean',
+        'refunded_at' => 'datetime',
+        'is_payout' => 'boolean',
+        'settlement_finalized_at' => 'datetime',
+        'cancelled_at' => 'datetime',
+        'user_rated' => 'boolean',
+        'rated_at' => 'datetime',
+        'status' => PharmacyOrderStatus::class,
+        'channel' => PharmacyOrderChannel::class,
+        'type' => PharmacyOrderType::class,
+        'payment_method' => PharmacyPaymentMethod::class,
+    ];
+
+    /** Customer who placed the order. */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class)->withTrashed();
+    }
+
+    /** Store fulfilling this order. */
+    public function store(): BelongsTo
+    {
+        return $this->belongsTo(PharmacyStore::class, 'pharmacy_store_id');
+    }
+
+    /** Linked delivery trip request, when assigned. */
+    public function trip(): BelongsTo
+    {
+        return $this->belongsTo(Request::class, 'request_id');
+    }
+
+    /** Driver cash remittance ledger entry for this order, if any. */
+    public function cashLedgerRemittance(): HasOne
+    {
+        return $this->hasOne(DriverCashLedger::class, 'pharmacy_order_id')
+            ->where('entry_type', DriverCashLedger::TYPE_REMITTANCE_DUE);
+    }
+
+    /** User who placed the order on behalf of the customer (e.g. staff). */
+    public function placedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'placed_by_user_id')->withTrashed();
+    }
+
+    /** Line items on this order. */
+    public function items(): HasMany
+    {
+        return $this->hasMany(PharmacyOrderItem::class, 'pharmacy_order_id');
+    }
+
+    /** Customer review for this order, if submitted. */
+    public function review(): HasOne
+    {
+        return $this->hasOne(PharmacyOrderReview::class, 'pharmacy_order_id');
+    }
+
+    /** Cancellation records for this order. */
+    public function cancellations(): HasMany
+    {
+        return $this->hasMany(PharmacyOrderCancellation::class, 'pharmacy_order_id');
+    }
+
+    /** Prescriptions uploaded against this order. */
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(PharmacyPrescription::class, 'pharmacy_order_id');
+    }
+
+    /** Whether the order can still be cancelled in its current status. */
+    public function isCancellable(): bool
+    {
+        if (! $this->status || $this->status->isCancelled() || $this->status->isTerminal()) {
+            return false;
+        }
+
+        return in_array($this->status, [
+            PharmacyOrderStatus::PendingPayment,
+            PharmacyOrderStatus::Placed,
+            PharmacyOrderStatus::AwaitingRxVerification,
+            PharmacyOrderStatus::StoreAccepted,
+            PharmacyOrderStatus::Dispensing,
+            PharmacyOrderStatus::ReadyForPickup,
+            PharmacyOrderStatus::DriverAssigned,
+        ], true);
+    }
+}
