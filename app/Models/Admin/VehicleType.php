@@ -32,7 +32,8 @@ class VehicleType extends Model
     protected $fillable = [
          'name', 'icon', 'capacity','is_accept_share_ride','active','company_key',
          'description','supported_vehicles','short_description','size',
-         'is_taxi', 'icon_types_for','trip_dispatch_type','map_icon'
+         'is_taxi', 'icon_types_for','trip_dispatch_type','map_icon',
+         'weekly_banner_promotion_amount','monthly_banner_promotion_amount'
     ];
 
     /**

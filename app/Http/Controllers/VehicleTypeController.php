@@ -85,7 +85,7 @@ class VehicleTypeController extends BaseController
             'transport_type' => 'required|in:taxi,delivery,both',
         ]);
 
-        $created_params = $request->only(['name','description','short_description','icon_types_for', 'trip_dispatch_type']);
+        $created_params = $request->only(['name','description','short_description','icon_types_for', 'trip_dispatch_type','weekly_banner_promotion_amount','monthly_banner_promotion_amount']);
 
 
         if ($uploadedFile = $request->file('icon')) {
@@ -166,7 +166,7 @@ class VehicleTypeController extends BaseController
             'transport_type' => 'required|in:taxi,delivery,both',
         ]);
 
-        $updated_params = $request->only(['name','description','short_description','transport_type','icon_types_for','trip_dispatch_type']);
+        $updated_params = $request->only(['name','description','short_description','transport_type','icon_types_for','trip_dispatch_type','weekly_banner_promotion_amount','monthly_banner_promotion_amount']);
         // $updated_params['name'] = $validated['languageFields']['en'];
 
         if($request->hasFile('icon')){
