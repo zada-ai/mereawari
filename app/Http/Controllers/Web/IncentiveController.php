@@ -28,46 +28,52 @@ class IncentiveController extends Controller
     } 
     public function update(Request $request)
     {
-        // dd('rdxrdxcrd');
-    // Retrieve the 'Daily' and 'Weekly' data from the request
-    $daily = $request->Daily;
-    $weekly = $request->Weekly;
-    Incentive::whereIn('mode', ['daily','weekly'])->where('zone_type_id',$request->zone_type_id)->delete();
+        $daily = is_array($request->Daily) ? $request->Daily : [];
+        $weekly = is_array($request->Weekly) ? $request->Weekly : [];
+        $zoneTypeId = $request->zone_type_id
+            ?? ($daily[0]['zone_type_id'] ?? null)
+            ?? ($weekly[0]['zone_type_id'] ?? null);
 
-    // Handle 'Daily' incentives
-    if (is_array($daily) && !empty($daily)) {
-        // Remove all existing 'Daily' incentives
+        \Illuminate\Support\Facades\DB::transaction(function () use ($daily, $weekly, $zoneTypeId) {
+            if ($zoneTypeId) {
+                Incentive::whereIn('mode', ['daily', 'weekly'])
+                    ->where('zone_type_id', $zoneTypeId)
+                    ->lockForUpdate()
+                    ->delete();
+            }
 
-        // Create new 'Daily' incentives
-        foreach ($daily as $item) {
-            Incentive::create([
-                'mode' => 'daily',
-                'ride_count' => $item['ride_count'],
-                'amount' => $item['amount'],
-                'zone_type_id' => $item['zone_type_id'],
-            ]);
-        }
-    }
+            $seenDaily = [];
+            foreach ($daily as $item) {
+                $rc = $item['ride_count'] ?? null;
+                if ($rc === null || isset($seenDaily[$rc])) {
+                    continue;
+                }
+                $seenDaily[$rc] = true;
+                Incentive::create([
+                    'mode' => 'daily',
+                    'ride_count' => $rc,
+                    'amount' => $item['amount'],
+                    'zone_type_id' => $item['zone_type_id'] ?? $zoneTypeId,
+                ]);
+            }
 
-    // Handle 'Weekly' incentives
-    if (is_array($weekly) && !empty($weekly)) {
-        // Remove all existing 'Weekly' incentives
-        // Incentive::where('mode', 'weekly')->delete();
+            $seenWeekly = [];
+            foreach ($weekly as $item) {
+                $rc = $item['ride_count'] ?? null;
+                if ($rc === null || isset($seenWeekly[$rc])) {
+                    continue;
+                }
+                $seenWeekly[$rc] = true;
+                Incentive::create([
+                    'mode' => 'weekly',
+                    'ride_count' => $rc,
+                    'amount' => $item['amount'],
+                    'zone_type_id' => $item['zone_type_id'] ?? $zoneTypeId,
+                ]);
+            }
+        });
 
-        // Create new 'Weekly' incentives
-        foreach ($weekly as $item) {
-            Incentive::create([
-                'mode' => 'weekly',
-                'ride_count' => $item['ride_count'],
-                'amount' => $item['amount'],
-                'zone_type_id' => $item['zone_type_id'],
-            ]);
-        }
-    }
-
-    // Return a success message or redirect
-    return back()->with('success', 'Incentives updated successfully.');
-
+        return back()->with('success', 'Incentives updated successfully.');
     } 
 }
 

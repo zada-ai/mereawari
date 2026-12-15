@@ -2392,7 +2392,18 @@ class DriverManagementController extends BaseController
                 ->saveDriverLevelImage();
         }
 
-        $level = DriverLevelUp::create($params);
+        $level = \Illuminate\Support\Facades\DB::transaction(function () use ($params) {
+            $existing = DriverLevelUp::where('zone_type_id', $params['zone_type_id'])
+                ->where('level', $params['level'])
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing) {
+                return $existing;
+            }
+
+            return DriverLevelUp::create($params);
+        });
 
         return response()->json([
             'successMessage' => 'Driver Level created successfully.',

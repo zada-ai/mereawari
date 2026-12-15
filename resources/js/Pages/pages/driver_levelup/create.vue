@@ -67,14 +67,17 @@ export default {
 
     const validationRef = ref(null);
     const errors = ref({});
+    const isSubmitting = ref(false);
 
 
 const handleSubmit = async () => {
+    if (isSubmitting.value) return;
 
     errors.value = validationRef.value.validate();
     if (Object.keys(errors.value).length > 0) {
         return;
     }
+    isSubmitting.value = true;
     try {
         const formData = new FormData(); // Ensure it's FormData
 
@@ -102,6 +105,8 @@ const handleSubmit = async () => {
     } catch (error) {
         console.error(t('error_submitting_form'), error);
         Swal.fire(t('error'), t('an_error_occurred_while_submitting_the_form'), 'error');
+    } finally {
+        isSubmitting.value = false;
     }
 };
 
@@ -127,6 +132,7 @@ const handleSubmit = async () => {
       level,
       handleImageSelected,
       handleImageRemoved,
+      isSubmitting,
     };
   },
   mounted() {
@@ -310,7 +316,7 @@ const handleSubmit = async () => {
 
                                 <div class="col-lg-12">
                                     <div class="text-end">
-                                        <button type="submit" class="btn btn-primary"> {{ level ? $t('update') : $t('save') }}</button>
+                                        <button type="submit" class="btn btn-primary" :disabled="isSubmitting"> {{ level ? $t('update') : $t('save') }}</button>
                                     </div>
                                 </div>
                             </div>
