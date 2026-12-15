@@ -18,6 +18,7 @@ use App\Base\Libraries\QueryFilter\QueryFilterContract;
 use App\Base\Services\ImageUploader\ImageUploaderContract;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\FoodDelivery\Models\FoodStore;
 
 use Illuminate\Http\Request;
 
@@ -93,6 +94,8 @@ class PushNotificationController extends BaseController
             $created_params['for_driver'] = true;
         }elseif($request->send_to == 'owner'){
             $created_params['for_owner'] = true;
+        }elseif($request->send_to == 'store'){
+            $created_params['for_restaurant'] = true;
         }
         
         $notification = $this->notification->create($created_params);
@@ -103,8 +106,6 @@ class PushNotificationController extends BaseController
 
 
         $serviceLocationId = $request->service_location_id;
-        $zwZone = trim((string) $request->header('X-Zone-Assign', '')); // ZONEWISE
-        $zwZone = ($zwZone === '' || $zwZone === 'all') ? null : $zwZone;
         $zones = Zone::where('service_location_id', $serviceLocationId)->get();
         
 
@@ -116,7 +117,6 @@ class PushNotificationController extends BaseController
                         $users = User::select('users.*')
                         ->whereNotNull('users.fcm_token')
                         ->where('service_location_id', $serviceLocationId)
-                        ->when($zwZone, fn ($q) => $q->where('users.zone_id', $zwZone)) // ZONEWISE
                         ->belongsToRole(Role::USER)
                         ->skip(($page - 1) * $perPage)
                         ->take($perPage)
@@ -143,8 +143,7 @@ class PushNotificationController extends BaseController
                     $perPage = 100;
                     $page = 1;
                     do {
-                        $drivers = Driver::where('service_location_id', $serviceLocationId)->when($zwZone, fn ($q) => $q->where('drivers.zone_id', $zwZone)) // ZONEWISE
-
+                        $drivers = Driver::where('service_location_id', $serviceLocationId)
                             ->whereHas('user', function ($query) {
                                 $query->whereNotNull('fcm_token');
                             })
@@ -199,6 +198,42 @@ class PushNotificationController extends BaseController
                             $page++;
                         } while ($owners->count() > 0);
                     
+                    break;
+
+            case 'store':
+                    $storeOwnerUserIds = FoodStore::query()
+                        ->where('service_location_id', $serviceLocationId)
+                        ->where('active', true)
+                        ->whereNotNull('user_id')
+                        ->pluck('user_id')
+                        ->unique()
+                        ->values();
+
+                    $perPage = 100;
+                    $page = 1;
+                    do {
+                        $users = User::query()
+                            ->whereIn('id', $storeOwnerUserIds)
+                            ->whereNotNull('fcm_token')
+                            ->belongsToRole(Role::STORE_OWNER)
+                            ->skip(($page - 1) * $perPage)
+                            ->take($perPage)
+                            ->get();
+
+                        $userIds = $users->pluck('id');
+
+                        Log::info('store owners');
+                        Log::info($userIds);
+
+                        foreach ($users as $user) {
+                            dispatch(new SendPushNotification($user, $title, $body));
+                        }
+
+                        dispatch(new UserDriverNotificationSaveJob($userIds, null, null, $notification));
+
+                        $page++;
+                    } while ($users->count() > 0);
+
                     break;
         }
 

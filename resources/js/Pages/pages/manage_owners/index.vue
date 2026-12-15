@@ -162,7 +162,6 @@ export default {
             }
         };
         watch(selectedLocation, (value)=> {                
-            console.log("value",value);
             filter.owner_service_location = value;
             fetchDatas();
         });

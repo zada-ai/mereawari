@@ -14,9 +14,6 @@ trait StoreEtaDetailForRideHelper
 
     protected function storeEta($request_detail,$eta_result)
     {
-        // Log::info("eta-distance");
-        // Log::info($eta_result->data->distance);
-
          // Calculate ETA
          $request_eta_params=[
             'base_price'=>$eta_result->data->base_price,

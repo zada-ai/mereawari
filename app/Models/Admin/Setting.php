@@ -60,9 +60,4 @@ class Setting extends Model
     public function uploadPath(){
         return config('base.system-admin.upload.logo.path');
     }
-
-    public static function franchiserReferralConfig(): array
-    {
-        return self::where('category', 'franchiser_referral')->pluck('value', 'name')->all();
-    }
 }

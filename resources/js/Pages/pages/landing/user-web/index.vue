@@ -566,7 +566,6 @@
             {
               size: 'invisible',
               callback: () => {
-                console.log('reCAPTCHA solved');
               },
             }
           );
@@ -650,7 +649,6 @@
       } catch (error) {
         if (error.response && error.response.status === 422) {
           
-          console.log("error-validation");
 
           this.otpError = true;
           this.otpErrorMessage = error.response.data.errors.message;
@@ -668,14 +666,16 @@
         const credential = PhoneAuthProvider.credential(this.verificationId, this.verificationCode);
 
         try {
-          await signInWithCredential(auth, credential);
+          const userCredential = await signInWithCredential(auth, credential);
 
-          // Firebase OTP verification is client-side; mark OTP as verified on server for downstream flows.
-          try {
-            await axios.post('/social/mobile-otp-verified', { mobile: this.phoneNumber });
-          } catch (e) {
-            // ignore
-          }
+          // The server never trusts the browser's claim: it verifies the Firebase ID token itself
+          // (signature, phone number) before marking the mobile as verified.
+          const firebaseIdToken = await userCredential.user.getIdToken();
+          await axios.post('/social/mobile-otp-verified', {
+            mobile: this.phoneNumber,
+            firebase_id_token: firebaseIdToken,
+            country_code: this.selectedCountry.dial_code,
+          });
 
           if (this.appleSignupPending) {
             this.resumeAppleSignup();
@@ -690,7 +690,6 @@
         } catch (error) {
           if (error.response && error.response.status === 422) {
             
-            console.log("error-validation");
 
             this.otpError = true;
             this.otpErrorMessage = error.response.data.errors.message;

@@ -75,37 +75,12 @@ export default {
             infobip_api_key: props.settings?.infobip_api_key ?? '',
             infobip_sender_id: props.settings?.infobip_sender_id ?? '',
 
-            enable_msgowl: props.settings?.enable_msgowl ?? false,
-            msgowl_api_url: props.settings?.msgowl_api_url ?? '',
-            msgowl_api_key: props.settings?.msgowl_api_key ?? '',
-            msgowl_sender_id: props.settings?.msgowl_sender_id ?? '',
-
-            enable_termii: props.settings?.enable_termii ?? false,
-            termii_base_url: props.settings?.termii_base_url ?? '',
-            termii_api_key: props.settings?.termii_api_key ?? '',
-            termii_sender_id: props.settings?.termii_sender_id ?? '',
-            termii_channel: props.settings?.termii_channel ?? 'generic',
-            termii_type: props.settings?.termii_type ?? 'plain',
-
-            enable_h3: props.settings?.enable_h3 ?? false,
-            h3_email: props.settings?.h3_email ?? '',
-            h3_key: props.settings?.h3_key ?? '',
-            h3_mask: props.settings?.h3_mask ?? '',
-
-            enable_gezya: props.settings?.enable_gezya ?? false,
-            gezya_sms_apikey: props.settings?.gezya_sms_apikey ?? '',
-
-            enable_whatsapp_mushwari: props.settings?.enable_whatsapp_mushwari ?? false,
-            whatsapp_unique_id: props.settings?.whatsapp_unique_id ?? '',
-            whatsapp_api_key: props.settings?.whatsapp_api_key ?? '',
-
-            // PINGZAAR
-            enable_pingzaar: props.settings?.enable_pingzaar ?? false,
-            pingzaar_channel: props.settings?.pingzaar_channel || 'sms',
-            pingzaar_sms_token: props.settings?.pingzaar_sms_token ?? '',
-            pingzaar_sims: props.settings?.pingzaar_sims ?? '',
-            pingzaar_wa_secret: props.settings?.pingzaar_wa_secret ?? '',
-            pingzaar_wa_account: props.settings?.pingzaar_wa_account ?? '',
+            // enable_termii: props.settings?.enable_termii ?? false,
+            // termii_base_url: props.settings?.termii_base_url ?? '',
+            // termii_api_key: props.settings?.termii_api_key ?? '',
+            // termii_sender_id: props.settings?.termii_sender_id ?? '',
+            // termii_channel: props.settings?.termii_channel ?? 'generic',
+            // termii_type: props.settings?.termii_type ?? 'plain',
         });
 
         const successMessage = ref(props.successMessage || '');
@@ -158,7 +133,6 @@ export default {
                 }
 
                 let response = await axios.post('/sms-gateway/update', formData);
-                console.log("formdata",form.data());
 
                 if (response.status === 201) {
                     successMessage.value = t('sms_configuration_updated_successfully');
@@ -510,45 +484,7 @@ export default {
                                         </BCardBody>
                                     </BCard>
                                 </BCol>
-                                <BCol lg="6">
-                                    <BCard no-body id="tasksList" class="border">
-                                        <BCardHeader class="border-0 mt-2 p-4 border-bottom">
-                                            <div class="row">
-                                                <div class="col-6">
-                                                    <h5>{{$t("msgowl")}}</h5>
-                                                </div>
-                                                <div class="col-6">
-                                                    <div class="form-check form-switch form-switch-lg float-end me-3">
-                                                        <input v-model="form.enable_msgowl" class="form-check-input" type="checkbox" role="switch" id="enable_msgowl" @change="handleCheckboxChange('enable_msgowl')" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </BCardHeader>
-                                        <BCardBody>
-                                        <div class="text-center mb-4">
-                                                <img src="@assets/images/owl.png" style="width: 200px;" />
-                                            </div>
-                                            <div class="mb-3">
-                                                <label for="msgowl_api_url" class="form-label">{{ $t("msgowl_api_url") }}</label>
-                                                <input :readonly="app_for === 'demo'" v-model="form.msgowl_api_url" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :placeholder="$t('your_msgowl_api_url')" id="msgowl_api_url" />
-                                            </div>
-                                            <div class="mb-3">
-                                                <label for="msgowl_api_key" class="form-label">{{ $t("msgowl_api_key") }}</label>
-                                                <input :readonly="app_for === 'demo'" v-model="form.msgowl_api_key" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :placeholder="$t('your_msgowl_api_key')" id="msgowl_api_key" />
-                                            </div>
-                                            <div class="mb-3">
-                                                <label for="msgowl_sender_id" class="form-label">{{ $t("msgowl_sender_id") }}</label>
-                                                <input :readonly="app_for === 'demo'" v-model="form.msgowl_sender_id" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :placeholder="$t('your_msgowl_sender_id')" id="msgowl_sender_id" />
-                                            </div>
-                                            <div class="col-lg-12">
-                                                <div class="text-end">
-                                                    <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
-                                                </div>
-                                            </div>
-                                        </BCardBody>
-                                    </BCard>
-                                </BCol>
-                                <BCol lg="6">
+                                <!-- <BCol lg="6">
                                     <BCard no-body id="tasksList" class="border">
                                         <BCardHeader class="border-0 mt-2 p-4 border-bottom">
                                             <div class="row">
@@ -593,92 +529,7 @@ export default {
                                             </div>
                                         </BCardBody>
                                     </BCard>
-                                </BCol>
-                                <BCol lg="6">
-                                    <BCard no-body id="tasksList" class="border">
-                                        <BCardHeader class="border-0 mt-2 p-4 border-bottom">
-                                            <div class="row">
-                                                <div class="col-6">
-                                                    <h5>H3 SMS</h5>
-                                                </div>
-                                                <div class="col-6">
-                                                    <div class="form-check form-switch form-switch-lg float-end me-3">
-                                                        <input v-model="form.enable_h3" class="form-check-input" type="checkbox" role="switch" id="enable_h3" @change="handleCheckboxChange('enable_h3')" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </BCardHeader>
-                                        <BCardBody>
-                                            <div class="mb-3">
-                                                <label for="h3_email" class="form-label">{{ $t("email") }}</label>
-                                                <input :readonly="app_for === 'demo'" v-model="form.h3_email" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" placeholder="H3 Email" id="h3_email" />
-                                            </div>
-                                            <div class="mb-3">
-                                                <label for="h3_key" class="form-label">{{ $t("api_key") }}</label>
-                                                <input :readonly="app_for === 'demo'" v-model="form.h3_key" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" placeholder="H3 API Key" id="h3_key" />
-                                            </div>
-                                            <div class="mb-3">
-                                                <label for="h3_mask" class="form-label">{{ $t("mask") }}</label>
-                                                <input :readonly="app_for === 'demo'" v-model="form.h3_mask" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" placeholder="H3 Mask" id="h3_mask" />
-                                            </div>
-                                            <div class="col-lg-12">
-                                                <div class="text-end">
-                                                    <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
-                                                </div>
-                                            </div>
-                                        </BCardBody>
-                                    </BCard>
-                                </BCol>
-                                <!-- PINGZAAR: replaces the old Gezya SMS / WhatsApp Mushwari cards (same company, new name) -->
-                                <BCol lg="6">
-                                    <BCard no-body id="tasksList" class="border">
-                                        <BCardHeader class="border-0 mt-2 p-4 border-bottom">
-                                            <div class="row">
-                                                <div class="col-8">
-                                                    <h5>PingZaar (SIM SMS / WhatsApp)</h5>
-                                                </div>
-                                                <div class="col-4">
-                                                    <div class="form-check form-switch form-switch-lg float-end me-3">
-                                                        <input v-model="form.enable_pingzaar" class="form-check-input" type="checkbox" role="switch" id="enable_pingzaar" @change="handleCheckboxChange('enable_pingzaar')" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </BCardHeader>
-                                        <BCardBody>
-                                            <div class="mb-3">
-                                                <label for="pingzaar_channel" class="form-label">Send OTP by</label>
-                                                <select :disabled="app_for === 'demo'" v-model="form.pingzaar_channel" class="form-select" id="pingzaar_channel">
-                                                    <option value="sms">SMS Only</option>
-                                                    <option value="whatsapp">WhatsApp Only</option>
-                                                    <option value="both">Send via WhatsApp; Retry via SMS if It Fails</option>
-                                                    <option value="sms_first">Send via SMS; Retry via WhatsApp if It Fails</option>
-                                                </select>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label for="pingzaar_sms_token" class="form-label">SMS API Token</label>
-                                                <input :readonly="app_for === 'demo'" v-model="form.pingzaar_sms_token" type="password" autocomplete="new-password" class="form-control" placeholder="app.pingzaar.com API token" id="pingzaar_sms_token" />
-                                            </div>
-                                            <div class="mb-3">
-                                                <label for="pingzaar_sims" class="form-label">SIM ID(s)</label>
-                                                <input :readonly="app_for === 'demo'" v-model="form.pingzaar_sims" type="text" class="form-control" placeholder="Empty = all SIMs (auto rotate)" id="pingzaar_sims" />
-                                                <small class="text-muted">To send from one number, put that SIM's ID from app.pingzaar.com. Several: 12,15</small>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label for="pingzaar_wa_secret" class="form-label">WhatsApp API Key</label>
-                                                <input :readonly="app_for === 'demo'" v-model="form.pingzaar_wa_secret" type="password" autocomplete="new-password" class="form-control" placeholder="wa.pingzaar.com API secret" id="pingzaar_wa_secret" />
-                                            </div>
-                                            <div class="mb-3">
-                                                <label for="pingzaar_wa_account" class="form-label">WhatsApp Account Unique ID</label>
-                                                <input :readonly="app_for === 'demo'" v-model="form.pingzaar_wa_account" type="text" class="form-control" placeholder="wa.pingzaar.com account unique ID" id="pingzaar_wa_account" />
-                                            </div>
-                                            <div class="col-lg-12">
-                                                <div class="text-end">
-                                                    <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
-                                                </div>
-                                            </div>
-                                        </BCardBody>
-                                    </BCard>
-                                </BCol>
+                                </BCol> -->
                             </BRow>
                         </BCardBody>
                     </BCard>

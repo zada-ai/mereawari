@@ -7,7 +7,7 @@ use App\Http\Controllers\Api\V1\Request\EtaController;
 use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\Api\V1\Request\PromoCodeController;
 
-Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'taxi_delivery_addon'])->group(function () {
 
 
     Route::group(['prefix' => 'dispatcher'], function () {

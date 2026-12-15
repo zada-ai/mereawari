@@ -207,6 +207,14 @@ class Settings
     const ENABLE_MAP_SHOW_HOME_SCREEN="enable_map_show_home_screen";
 
     const ENABLE_VASE_MAP="enable_vase_map";
+    const ENABLE_IN_APP_NAVIGATION="enable_in_app_navigation";
+    const ENABLE_GOOGLE_MAP_NAVIGATION="enable_google_map_navigation";
+
+    const NAVIGATION_OPTION_KEYS = [
+        self::ENABLE_IN_APP_NAVIGATION,
+        self::ENABLE_GOOGLE_MAP_NAVIGATION,
+        self::ENABLE_VASE_MAP,
+    ];
 
 /*mercadopago*/
     const ENABLE_MERCADOPAGO= 'enable_mercadopago';

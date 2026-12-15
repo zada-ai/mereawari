@@ -7,13 +7,14 @@ use App\Http\Controllers\Api\V1\Auth\Password\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\Registration\UserRegistrationController;
 use App\Http\Controllers\Api\V1\Auth\Registration\DriverSignupController;
 use App\Http\Controllers\Api\V1\Auth\Registration\ReferralController;
-use App\Http\Controllers\Api\V1\Auth\Registration\AdminRegistrationController;
 
 Route::middleware('throttle:120,1')->group(function () {
 
     // OTP for login
-    Route::post('mobile-otp', [LoginController::class, 'mobileOtp']);
-    Route::post('validate-otp', [LoginController::class, 'validateSmsOtp']);
+    Route::post('mobile-otp', [LoginController::class, 'mobileOtp'])->middleware('throttle:5,1');
+    Route::post('validate-otp', [LoginController::class, 'validateSmsOtp'])->middleware('throttle:10,1');
+    // Firebase phone-auth: the ID token is verified server-side before the mobile is marked verified
+    Route::post('verify-firebase-otp', [LoginController::class, 'verifyFirebaseOtp'])->middleware('throttle:10,1');
 
     /**
      * Login Routes
@@ -22,12 +23,16 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::post('driver/login', [LoginController::class, 'loginDriver']);
     Route::post('user/social/{provider}', [LoginController::class, 'socialLoginOrSignupUser']);
 
+    // Firebase Realtime Database session: custom token carrying this account's role / ids (see rules)
+    Route::post('firebase/token', [\App\Http\Controllers\FirebaseTokenController::class, '__invoke'])
+        ->middleware(['auth:sanctum', 'throttle:30,1']);
+
     // Logout
     Route::post('logout', [LoginController::class, 'logout'])
         ->middleware(['auth:sanctum', 'throttle:10,1']);
 
     // Reset password (mobile check)
-    Route::post('reset-password', [PasswordResetController::class, 'validateUserMobileIsExistForForgetPassword']);
+    Route::post('reset-password', [PasswordResetController::class, 'validateUserMobileIsExistForForgetPassword'])->middleware('throttle:10,1');
 
     /**
      * Registration Routes
@@ -40,8 +45,8 @@ Route::middleware('throttle:120,1')->group(function () {
         Route::post('user/validate-mobile-for-login', [UserRegistrationController::class, 'validateUserMobileForLogin']);
 
         // Reset Password
-        Route::post('user/update-password', [UserRegistrationController::class, 'updatePassword']);
-        Route::post('driver/update-password', [DriverSignupController::class, 'updatePassword']);
+        Route::post('user/update-password', [UserRegistrationController::class, 'updatePassword'])->middleware('throttle:5,1');
+        Route::post('driver/update-password', [DriverSignupController::class, 'updatePassword'])->middleware('throttle:5,1');
 
         // Driver Registration
         Route::post('driver/register', [DriverSignupController::class, 'register']);
@@ -49,7 +54,7 @@ Route::middleware('throttle:120,1')->group(function () {
         Route::post('driver/validate-mobile-for-login', [DriverSignupController::class, 'validateDriverMobileForLogin']);
 
         // OTP for registration
-        Route::post('user/register/send-otp', [UserRegistrationController::class, 'sendOTP']);
+        Route::post('user/register/send-otp', [UserRegistrationController::class, 'sendOTP'])->middleware('throttle:5,1');
 
         // Owner Registration
         Route::post('owner/register', [DriverSignupController::class, 'ownerRegister']);
@@ -66,14 +71,14 @@ Route::middleware('throttle:120,1')->group(function () {
             ->middleware(['auth:sanctum', 'throttle:10,1']);
 
         // Email OTP
-        Route::post('send-mail-otp', [UserRegistrationController::class, 'sendMailOTP']);
-        Route::post('validate-email-otp', [UserRegistrationController::class, 'validateEmailOTP']);
+        Route::post('send-mail-otp', [UserRegistrationController::class, 'sendMailOTP'])->middleware('throttle:5,1');
+        Route::post('validate-email-otp', [UserRegistrationController::class, 'validateEmailOTP'])->middleware('throttle:10,1');
 
         // Validate registration OTP
-        Route::post('user/register/validate-otp', [UserRegistrationController::class, 'validateOTP']);
+        Route::post('user/register/validate-otp', [UserRegistrationController::class, 'validateOTP'])->middleware('throttle:10,1');
 
-        // Admin Registration
-        Route::post('admin/register', [AdminRegistrationController::class, 'register']);
+        // NOTE: there is intentionally no public admin registration route. Staff/admin accounts
+        // are created from the authenticated admin panel (permission-gated) only.
     });
 
     /**
@@ -83,7 +88,7 @@ Route::middleware('throttle:120,1')->group(function () {
 
         Route::post('forgot', [PasswordResetController::class, 'forgotPassword']);
         Route::post('validate-token', [PasswordResetController::class, 'validateToken']);
-        Route::post('reset', [PasswordResetController::class, 'reset']);
+        Route::post('reset', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1');
     });
 
     // Additional routes (commented)

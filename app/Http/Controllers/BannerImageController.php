@@ -10,7 +10,6 @@ use App\Base\Libraries\QueryFilter\QueryFilterContract;
 use App\Models\Master\MobileAppSetting;
 use App\Models\Admin\BannerImageModel;
 use Illuminate\Support\Facades\Validator;
-use App\Models\ThirdPartySetting;
 
 class BannerImageController extends Controller
 {
@@ -175,12 +174,9 @@ class BannerImageController extends Controller
     public function bannerCreate()
     {
         $app_module = MobileAppSetting::where('active', true)->get();
-        $settings = ThirdPartySetting::where('module', 'ai-setup')->pluck('value', 'name')->toArray();
 
         return Inertia::render('pages/banners/create', [
-            'app_modules' => $app_module,
-            'app_for'=>env('APP_FOR'),
-            'settings'=>$settings['enable_open_ai_setup']
+            'app_modules' => $app_module
         ]);
     }
        
@@ -198,15 +194,17 @@ class BannerImageController extends Controller
             'banner_description_color' => 'nullable',
             'banner_button_color' => 'nullable',
             'banner_button_text_color' => 'nullable',
-            'banner_layout' =>'nullable',
         ]);
+                
+        $bannerTypeFields = $this->resolveBannerTypeFields($request);
+
 
         $created_params = [
             'title' => $request->title,
             'bannertype' => $request->bannertype,
-            'imageurl' => $request->imageurl,
+            'imageurl' => $bannerTypeFields['imageurl'],
             'description' => $request->description,
-            'appmodule_id' => $request->appmodule_id,
+            'appmodule_id' => $bannerTypeFields['appmodule_id'],
             'button_name' => $request->button_name,
             'enable_banner_button' => $request->enable_banner_button,
             'banner_bg_color' => $request->banner_bg_color,
@@ -223,10 +221,9 @@ class BannerImageController extends Controller
                 ->saveBannerImage();
         }
         
-        // 1️⃣ create banner
         $banner = BannerImageModel::create($created_params);
 
-       // 2️ save preview image
+        // 2️ save preview image
         if ($request->previewimage) {
             $this->saveBannerPreview($banner, $request->previewimage);
         }
@@ -241,13 +238,10 @@ class BannerImageController extends Controller
 
         $bannerimages = BannerImageModel::findorfail($id);
         $app_module = MobileAppSetting::where('active', true)->get();
-        $settings = ThirdPartySetting::where('module', 'ai-setup')->pluck('value', 'name')->toArray();
 
         return Inertia::render('pages/banners/create', ['app_for'=>env('APP_FOR'),
             'app_modules' => $app_module,
             'bannerimages' => $bannerimages,
-            'app_for'=>env('APP_FOR'),
-            'settings'=>$settings['enable_open_ai_setup']
         ]);
 
     }
@@ -264,16 +258,15 @@ class BannerImageController extends Controller
             'banner_title_color' => 'nullable',
             'banner_description_color' => 'nullable',
             'banner_button_color' => 'nullable',
-            'banner_button_text_color' => 'nullable',
-            'banner_layout' =>'nullable',
         ]);
+        $bannerTypeFields = $this->resolveBannerTypeFields($request);
 
         $updated_params = [
             'title' => $request->title,
             'bannertype' => $request->bannertype,
-            'imageurl' => $request->imageurl,
+            'imageurl' => $bannerTypeFields['imageurl'],
             'description' => $request->description,
-            'appmodule_id' => $request->appmodule_id,
+            'appmodule_id' => $bannerTypeFields['appmodule_id'],
             'button_name' => $request->button_name,
             'enable_banner_button' => $request->enable_banner_button,
             'banner_bg_color' => $request->banner_bg_color,
@@ -332,8 +325,8 @@ class BannerImageController extends Controller
             'successMessage' => 'Banner Image status updated successfully',
         ]);
 
-    }   
-// color settings endpoints kept for backward compatibility.
+    }
+    // color settings endpoints kept for backward compatibility.
     // Banner color persistence is now handled per-banner in `bannersimages`.
     public function getColorSettings()
     {
@@ -349,7 +342,23 @@ class BannerImageController extends Controller
             'alertMessage' => 'Global banner color settings are disabled. Save colors in banner form.'
         ], 422);
     }
-    
+    private function resolveBannerTypeFields(Request $request): array
+    {
+        $isAppModuleBanner = (string) $request->bannertype === '1';
+
+        if ($isAppModuleBanner) {
+            return [
+                'appmodule_id' => $request->appmodule_id ?: null,
+                'imageurl' => null,
+            ];
+        }
+
+        return [
+            'appmodule_id' => null,
+            'imageurl' => $request->imageurl ?: null,
+        ];
+    }
+
     private function saveBannerPreview(BannerImageModel $bannerimage, string $base64)
     {
         if (!$base64) {

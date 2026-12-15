@@ -24,16 +24,4 @@ class ComplaintTitle extends Model
         return $this->hasMany(ComplaintTitleTranslation::class, 'complaint_title_id', 'id');
     }
 
-    public static function listActiveFor(string $userType, string $complaintType)
-    {
-        return self::where('active', true)
-            ->where('user_type', $userType)
-            ->where('complaint_type', $complaintType)
-            ->get();
-    }
-
-    public static function resolveComplaintType(?string $inputType): string
-    {
-        return $inputType === 'request' ? 'request_help' : 'general';
-    }
 }

@@ -82,7 +82,6 @@ interface ImageUploaderContract
     public function saveFleetBackSideImage();
 
     public function saveBannerImage();
-    public function savePopularCityImage();
     
     public function OnboardingImage();
 
@@ -113,4 +112,6 @@ interface ImageUploaderContract
     public function saveBannerPreview();
     
     public function saveUserDocument($user_id);
+
+    public function savePopularCityImage();
 }

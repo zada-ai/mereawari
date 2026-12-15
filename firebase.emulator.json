@@ -1,0 +1,14 @@
+{
+  "database": {
+    "rules": "public/push-configurations/firebase-realtime.rules.json"
+  },
+  "emulators": {
+    "database": {
+      "host": "127.0.0.1",
+      "port": 9423
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
+}

@@ -132,7 +132,12 @@ class TripRequestTransformer extends Transformer
             'drop_poc_instruction'=>$request->requestPlace->drop_poc_instruction??null,
             'requested_currency_code'=>$request->requested_currency_code,
             'requested_currency_symbol'=>$request->requested_currency_symbol,
-            'paid_at'=>$request->paid_at,
+            'paid_at'=>(is_string($request->paid_at) && in_array($request->paid_at, ['Sender', 'Receiver'], true))
+                ? $request->paid_at
+                : null,
+            'payment_party'=>(is_string($request->paid_at) && in_array($request->paid_at, ['Sender', 'Receiver'], true))
+                ? $request->paid_at
+                : null,
             'user_cancellation_fee'=>0,
             'is_rental'=>(bool)$request->is_rental,
             'shared_ride'=>(bool)$request->shared_ride,
@@ -416,66 +421,20 @@ class TripRequestTransformer extends Transformer
             $params['enable_digital_signature'] = get_settings(Settings::ENABLE_DIGITAL_SIGNATURE);
         }
 
+        if ($transportType === 'food' && class_exists(\Modules\FoodDelivery\Services\FoodTripEnrichmentService::class)) {
+            $params['food_delivery'] = app(\Modules\FoodDelivery\Services\FoodTripEnrichmentService::class)->enrich($request);
+        }
 
-        $settings = [
-            'enable_paystack' => get_payment_settings('enable_paystack'),
-            'enable_cashfree' => get_payment_settings('enable_cashfree'),
-            'enable_mercadopago' => get_payment_settings('enable_mercadopago'),
-            'enable_stripe' => get_payment_settings('enable_stripe'),
-            'enable_flutterwave' => get_payment_settings('enable_flutterwave'),
-            'enable_razorpay' => get_payment_settings('enable_razorpay'),
-            'enable_khalti' => get_payment_settings('enable_khalti'),
-            'enable_xendit' => get_payment_settings('enable_xendit'),
-            'enable_flexpaie' => get_payment_settings('enable_flexpaie'),
-            'enable_openpix'=> get_payment_settings('enable_openpix'),
-            'enable_myfatoora'=> get_payment_settings('enable_myfatoora'),
-            'enable_paymongo'=> get_payment_settings('enable_paymongo'),
-            'enable_paypal'=> get_payment_settings('enable_paypal'),
-            'enable_fedapay'=> get_payment_settings('enable_fedapay'),
-            'enable_sslcommerz' => get_payment_settings('enable_sslcommerz'),
-            'enable_pawapay' => get_payment_settings('enable_pawapay'),
-        ];
+        if ($transportType === 'grocery' && class_exists(\Modules\Grocery\Services\GroceryTripEnrichmentService::class)) {
+            $params['grocery_delivery'] = app(\Modules\Grocery\Services\GroceryTripEnrichmentService::class)->enrich($request);
+        }
 
-        $flags = [];
-
-        foreach ($settings as $flag => $settingKey) {
-        // dd($flag);
-
-            $flags[$flag] = get_payment_settings($flag) == '1';
+        if ($transportType === 'pharmacy' && class_exists(\Modules\Pharmacy\Services\PharmacyTripEnrichmentService::class)) {
+            $params['pharmacy_delivery'] = app(\Modules\Pharmacy\Services\PharmacyTripEnrichmentService::class)->enrich($request);
         }
 
 
-        $images = [
-            'flutterwave' => asset('assets/img/flutterwave.png'),
-            'mercadopago' => asset('assets/img/mercadepago.png'),
-            'cashfree' => asset('assets/img/cashfree.png'),
-            'paystack' => asset('assets/img/paystack.png'),
-            'razorpay' => asset('assets/img/razor.png'),
-            'stripe' => asset('assets/img/stripe.png'),
-            'khalti' => asset('assets/img/khalti.png'),
-            'xendit' => asset('assets/img/xendit-logo.jpg'),
-            'flexpaie' => asset('assets/img/flexpaie.png'),
-            'openpix' => asset('assets/img/openpix.png'),
-            'myfatoora' => asset('assets/img/myfatoora.png'),
-            'paymongo' => asset('assets/img/paymongo.png'),
-            'paypal' => asset('assets/img/paypal.png'),
-            'fedapay' => asset('assets/img/fedapay.svg'),
-            'sslcommerz' => asset('assets/img/sslcommerz.png'),
-            'pawapay' => asset('assets/img/pawapay.png'),
-
-        ];
-
-        $payment_gateways = [];
-
-        foreach ($images as $gateway => $image) 
-        {
-            $payment_gateways[] = [
-                'gateway' => $this->toCamelCase($gateway),
-                'enabled' => $flags["enable_{$gateway}"] ?? false,
-                'image' => $image,
-                'url' => route($gateway),
-            ];
-        }
+        $payment_gateways = app(\App\Services\PaymentGatewayListService::class)->listForTripTransformer();
 
 
         $params['payment_gateways'] =  $payment_gateways;

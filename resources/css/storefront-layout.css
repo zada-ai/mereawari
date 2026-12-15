@@ -1,0 +1,119 @@
+/*
+ * Shared customer-storefront layout primitives (Grocery, Pharmacy, Food, ...).
+ *
+ * Pages compose these classes instead of hand-rolling Bootstrap rows/cols, so
+ * every module gets the same width, gutters, grids and responsive behaviour.
+ *
+ *   .sf-page            page wrapper (use with .container for header/footer parity)
+ *   .sf-grid            fluid auto-fill card grid (stores, products)
+ *   .sf-split           main column + sticky aside (cart, checkout)
+ *   .sf-split--sidebar  left sidebar + main (catalog); drops the sidebar column
+ *                       entirely when the markup omits .sf-split__aside
+ */
+
+.storefront-layout {
+  --sf-max: 1440px;
+  --sf-gutter: clamp(1rem, 3vw, 2.5rem);
+  --sf-gap: clamp(0.875rem, 1.6vw, 1.5rem);
+  --sf-header-h: 68px;
+  --sf-card-min: 240px;
+  --sf-aside-w: 380px;
+  --sf-sidebar-w: 260px;
+}
+
+/* One width for header, content and footer so everything lines up. */
+.storefront-layout .container {
+  width: 100%;
+  max-width: var(--sf-max);
+  margin-inline: auto;
+  padding-inline: var(--sf-gutter);
+}
+
+/* ── Card grid ─────────────────────────────────────────────────────────── */
+.sf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--sf-card-min), 1fr));
+  gap: var(--sf-gap);
+  align-items: stretch;
+}
+
+.sf-grid > * {
+  min-width: 0;
+}
+
+.sf-grid--compact {
+  --sf-card-min: 200px;
+}
+
+@media (max-width: 575.98px) {
+  .sf-grid {
+    --sf-card-min: 150px;
+    gap: 0.75rem;
+  }
+
+  .sf-grid--stack {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Main + aside split ────────────────────────────────────────────────── */
+.sf-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sf-aside-w);
+  gap: var(--sf-gap);
+  align-items: start;
+}
+
+.sf-split__main,
+.sf-split__aside {
+  min-width: 0;
+}
+
+.sf-split__aside--sticky {
+  position: sticky;
+  top: calc(var(--sf-header-h) + 1rem);
+}
+
+.sf-split--sidebar {
+  grid-template-columns: var(--sf-sidebar-w) minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+/* No sidebar rendered -> products take the full width. */
+.sf-split--sidebar:not(:has(> .sf-split__aside)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sf-split--sidebar > .sf-split__aside {
+  order: -1;
+}
+
+@media (max-width: 991.98px) {
+  .sf-split,
+  .sf-split--sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sf-split__aside--sticky {
+    position: static;
+  }
+
+  /* Summary sits below the list on tablet/mobile; sidebars hide (pills take over). */
+  .sf-split--sidebar > .sf-split__aside {
+    display: none;
+  }
+}
+
+/* Centered narrow content (empty states, payment step, forms). */
+.sf-narrow {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+/* Results stay in place (dimmed) while a filter change reloads them. */
+.sf-results--refreshing {
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}

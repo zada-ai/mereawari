@@ -40,7 +40,7 @@ class Setting extends Model
     public static function getCached(): array
     {
         return Cache::remember(self::CACHE_KEY, 3600, function () {
-            return static::withoutGlobalScope('zonewise')->when(class_exists(\App\Providers\ZoneWiseServiceProvider::class) && \App\Providers\ZoneWiseServiceProvider::$active, fn ($q) => $q->whereNull('zone_id'))->pluck('value', 'name')->toArray(); // ZONEWISE: default values only
+            return static::pluck('value', 'name')->toArray();
         });
     }
 

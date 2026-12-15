@@ -105,7 +105,8 @@ class ReportController extends BaseController
         $transportType = $request->input('select_transport_type');
     // dd($dateOption);
         $query = Driver::query()->with([
-            'SubscriptionDetails.subscription'
+            'SubscriptionDetails.subscription',
+            'commissionGroup:id,name',
         ]);
     
         // Filter by vehicle types

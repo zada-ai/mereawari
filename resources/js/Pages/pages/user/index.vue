@@ -360,7 +360,6 @@ export default {
             try {
                
                 const params = filter.data();
-                console.log(params);
                 params.search = searchTerm.value;
                 params.page = page;
                if (props.approved !== undefined) {

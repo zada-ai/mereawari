@@ -43,14 +43,12 @@ export default {
     app_for: String,
     app_modules: Array,
     settings: Object,
-    validate: Function,
-    settings: Array, // Define the prop to receive the method
+    validate: Function, // Define the prop to receive the method
   },
   setup(props) {
     const { t } = useI18n();
-    const enableOpenAI = ref(props.settings);
-    console.log("enableOpenAI",enableOpenAI.value);
-  
+    
+
     const form = useForm({
       image: props.bannerimages ? props.bannerimages.image || "" : "",
       appmodule_id: props.bannerimages? props.bannerimages.appmodule_id || "": "",
@@ -64,8 +62,7 @@ export default {
       banner_title_color: props.bannerimages ? props.bannerimages.banner_title_color || "":"",
       banner_description_color: props.bannerimages ? props.bannerimages.banner_description_color || "":"",
       banner_button_color: props.bannerimages ? props.bannerimages.banner_button_color || "":"",
-      banner_button_text_color: props.bannerimages ? props.bannerimages.banner_button_text_color || "":"",
-      banner_layout: props.bannerimages?.banner_layout || "image-left",
+      banner_button_text_color: props.bannerimages ? props.bannerimages.banner_button_text_color || "":""
     });
     const validationRules = {
       image: { required: true },
@@ -109,7 +106,6 @@ export default {
           Swal.fire(t('error'), t('you_are_not_authorised'), 'error');
           return;
       }
-      console.log('errors', errors.value);
       errors.value = validationRef.value.validate();
       if (Object.keys(errors.value).length > 0) {
         return;
@@ -126,10 +122,8 @@ export default {
           logging: false,
         });
         const previewImage = canvas.toDataURL("image/png");
-        console.log(previewImage);
         
         const formData = new FormData();
-          console.log('formData',formData);
           formData.append("previewimage", previewImage);
           formData.append("title", form.title);
           formData.append("description", form.description);
@@ -144,7 +138,6 @@ export default {
           formData.append("banner_description_color", form.banner_description_color || "");
           formData.append("banner_button_color", form.banner_button_color || "");
           formData.append("banner_button_text_color",form.banner_button_text_color || "");
-          formData.append("banner_layout", form.banner_layout);
         if (Image.value) {
           formData.append("image", form.image);
         }
@@ -199,26 +192,6 @@ export default {
 
       return URL.createObjectURL(form.image);
     });
-    const ai_text = ref({});
-    const generateAiText = async (field) => {
-      try {
-
-          ai_text.value[field] = 'Generating...';
-
-          let response = await axios.post('/generate-ai-landing-text', {
-              type: field,
-              value: form[field]
-          });
-
-          //  THIS decides which input to update
-          form[field] = response.data.text;
-
-          ai_text.value[field] = 'Re-generate';
-
-      } catch (error) {
-          ai_text.value[field] = 'Generate';
-      }
-  };
 
   
     const iconUrl = props.bannerimages ? props.bannerimages.image :null;
@@ -245,9 +218,6 @@ export default {
       bannerDescriptionStyle,
       bannerButtonStyle,
       bannerButtonTextStyle,
-      ai_text,
-      generateAiText,
-      enableOpenAI
     };
   }
 };
@@ -349,15 +319,9 @@ export default {
                       </BCardHeader>
                         <div class="col-sm-12 mt-4">
                             <div class="mb-3">
-                              <div class="d-flex justify-content-between">
                                 <label for="title" class="form-label">{{$t("title")}}
                                     <span class="text-danger">*</span>
                                 </label>
-                                <button type="submit" class="btn" @click.prevent="generateAiText('title')" v-if="enableOpenAI == 1"> 
-                                  <img src="@assets/images/ai-icon.jpg" alt="ai-icon" width="23px">
-                                  <span class="text-primary fs-16">{{ai_text.title || 'Generate'}}</span>
-                                </button>
-                              </div>
                                 <input type="text" class="form-control" title="title" :placeholder="$t('enter_title')" id="title"  v-model="form.title" :readonly="app_for === 'demo'" 
                                 />
                                 <span v-if="errors.title" class="text-danger">{{ errors.title }}</span>
@@ -365,27 +329,12 @@ export default {
                         </div> 
                         <div class="col-sm-12">
                             <div class="mb-3">
-                              <div class="d-flex justify-content-between">
-                                <label>{{$t("description")}}</label>
-                                <button type="submit" class="btn" @click.prevent="generateAiText('description')" v-if="enableOpenAI == 1"> 
-                                  <img src="@assets/images/ai-icon.jpg" alt="ai-icon" width="23px">
-                                  <span class="text-primary fs-16">{{ai_text.description || 'Generate'}}</span>
-                                </button>
-                              </div>
+                            <label>{{$t("description")}}</label>
                             <ckeditor v-model="form.description"  :editor="editor" :disabled="app_for === 'demo'" ></ckeditor>
                             <span v-for="(error, index) in errors.description" :key="index" class="text-danger">
                             {{ error }}
                             </span>
                             </div>
-                        </div>
-                        <div class="col-sm-12">
-                          <div class="mb-3">
-                            <label class="form-label">Banner Layout</label>
-                            <select class="form-select" v-model="form.banner_layout">
-                              <option value="image-left">Image Left / Text Right</option>
-                              <option value="image-right">Text Left / Image Right</option>
-                            </select>
-                          </div>
                         </div>
                         <!-- SERVICE  TYPE -->
                         <div class="col-md-12">
@@ -496,15 +445,7 @@ export default {
                           
                         <div id="bannerPreview" class="banner"><div class="overlap">
                           <div style="card cards">
-                            <div
-                              id="bannerCard"
-                              class="cards banner-flex"
-                              :class="{
-                                'layout-image-left': form.banner_layout === 'image-left',
-                                'layout-image-right': form.banner_layout === 'image-right'
-                              }"
-                              :style="bannerCardStyle"
-                            >
+                           <div id="bannerCard" class="cards banner-flex" :style="bannerCardStyle">
   
                             <div class="banner-left">
                              <img 
@@ -626,7 +567,7 @@ export default {
 }
 .cards{
   position: relative;
-  top: 463px;
+  top: 399px;
   left: -1px;
   z-index: 2;
   width: 272px;
@@ -657,8 +598,8 @@ export default {
 }
 
 .banner-description{
-  font-size:8px;
-  margin-top:3px;
+  font-size:13px;
+  margin-top:5px;
 }
 
 .color-picker {
@@ -712,17 +653,20 @@ export default {
   border-color: #777;
 }
 
+.banner-title{
+  /* color: var(--banner_title_color); */
+}
+.banner-description{
+  /* color: var(--banner_description_color); */
+  margin-top: 4px;
+}
 .banner-flex{
   display:flex;
   align-items:center;
-  justify-content: space-between;
-  gap:12px;
+  gap:10px;
 }
 .banner-left{
   flex:0 0 80px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 .banner-left img{
   width: 118px;
@@ -732,10 +676,6 @@ export default {
 }
 .banner-right{
   flex:1;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  margin-left: 20px;
 }
 .banner-title{
   font-size:14px;
@@ -743,11 +683,11 @@ export default {
   margin-bottom:4px;
 }
 .banner-description{
-  font-size:8px;
+  font-size:12px;
   line-height:1.3;
 }
 .banner-btn{
-  margin-top: 5px;
+  margin-top: 6px;
   position: absolute;
   padding: 1px 10px;
   font-size: 10px;
@@ -758,13 +698,6 @@ export default {
   cursor: pointer;
   /* background-color: var(--banner_button_color); */
   top: 73px;
-}
-.layout-image-left{
-  flex-direction:row;
-}
-/* Image Right */
-.layout-image-right{
-  flex-direction:row-reverse;
 }
 /* media query */
 @media (min-width: 100px) and (max-width: 320px) {

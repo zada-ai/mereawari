@@ -14,7 +14,7 @@ class SingleLandingPage extends Model
     
     protected $table = 'single_landing_page'; 
 
-   protected $fillable = ['hero_para','hero_img_1','hero_img_2','hero_img_3','hero_img_4','hero_img_5','adv_title','adv_para',
+   protected $fillable = ['hero_para','hero_img_1','hero_img_2','hero_img_3','hero_img_4','hero_img_5','modules_title','modules_para','modules_coming_soon','adv_title','adv_para',
    'adv_box1_title','adv_box1_para','adv_box1_img','adv_box2_title','adv_box2_para','adv_box2_img','adv_box3_title','adv_box3_para',
    'adv_box3_img','adv_box4_title','adv_box4_para','adv_box4_img','adv_box5_title','adv_box5_para','adv_box5_img','app_works_title',
    'app_works_para','app_works_user_title','app_works_driver_title','user_box1_title','user_box1_para','user_box2_title','user_box2_para',

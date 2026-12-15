@@ -47,8 +47,11 @@ Route::prefix('request')
         Route::post('promocode-redeem', [PromoCodeController::class, 'redeem']);
         Route::post('promocode-clear', [PromoCodeController::class, 'clear']);
 
-        Route::post('create', [CreateRequestController::class, 'createRequest']);
-        Route::post('delivery/create', [DeliveryCreateRequestController::class, 'createRequest']);
+        // Only new-request creation is gated here — in-flight rides (respond/arrived/
+        // started/end/cancel/chat/rating) stay reachable so a ride already underway when
+        // the module gets disabled can still be completed instead of getting stuck.
+        Route::post('create', [CreateRequestController::class, 'createRequest'])->middleware('taxi_delivery_addon');
+        Route::post('delivery/create', [DeliveryCreateRequestController::class, 'createRequest'])->middleware('taxi_delivery_addon');
 
         Route::post('change-drop-location', [EtaController::class, 'changeDropLocation']);
         Route::post('cancel', [UserCancelRequestController::class, 'cancelRequest']);
@@ -71,8 +74,8 @@ Route::prefix('request')
         |--------------------------------------------------------------------------
         */
 
-        Route::post('create-instant-ride', [InstantRideController::class, 'createRequest']);
-        Route::post('create-delivery-instant-ride', [InstantRideController::class, 'createDeliveryRequest']);
+        Route::post('create-instant-ride', [InstantRideController::class, 'createRequest'])->middleware('taxi_delivery_addon');
+        Route::post('create-delivery-instant-ride', [InstantRideController::class, 'createDeliveryRequest'])->middleware('taxi_delivery_addon');
 
         Route::post('respond', [RequestAcceptRejectController::class, 'respondRequest']);
         Route::post('arrived', [DriverArrivedController::class, 'arrivedRequest']);

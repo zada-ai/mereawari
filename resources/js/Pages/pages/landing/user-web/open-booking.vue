@@ -134,7 +134,6 @@ methods: {
           /* Read more about handling dismissals below */
           result.dismiss === Swal.DismissReason.timer
         ) {
-          console.log("I was closed by the timer"); // eslint-disable-line
         }
       });
     },
@@ -440,7 +439,6 @@ const applyPromo = async () => {
                     }
                 );
                 
-                console.log("response", response);
                 
                 // ADD THIS: If promo apply is successful, fetch the ETA again!
                 if (response.data && response.data.success) {
@@ -951,7 +949,6 @@ return { lat: lat, lon: lon };
     }
 
     const selectStopSuggestion = (index, suggestion) => {
-        console.log(stopovers[index]);
         
       stopovers[index].address = suggestion.display_name;
       stopovers[index].latitude = suggestion.lat;
@@ -1137,8 +1134,6 @@ if(stopovers.length>0){
 form.stops = JSON.stringify(stopovers);
 }
 
-console.log("booking-info");
-console.log(form.data());
 
 
 try {
@@ -1238,14 +1233,11 @@ form.country=country.dial_code;
 const validateNumber = debounce(async () => {
 // event.target.value = event.target.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');
 const response = await axios.get(`/dispatch/fetch-user-detail`, { params:{mobile:form.mobile} });
-console.log(response.data.data);
 
 if(response.data.data){
-console.log("if")
 form.name = response.data.data.name;
 form.user_id = response.data.data.id;
 }else{
-console.log("else")
 form.user_id=null;
 form.name=null;
 }
@@ -1266,7 +1258,6 @@ const results = ref([]); // Spread the results to make them reactive
       try {
           const response = await axios.get(`/user/promocode-list`);
           results.value = response.data.data;
-          console.log("results.value",results.value);
           modalFilter.value = false;
       } catch (error) {
           console.error(t('error_fetching_admin'), error);

@@ -11,6 +11,8 @@ use App\Models\User;
 use Illuminate\Contracts\Auth\PasswordBroker;
 use App\Mail\ForgotPasswordMail;
 use Illuminate\Support\Facades\Mail;
+use App\Services\Auth\OtpVerificationService;
+use App\Base\Constants\Auth\Role;
 
 /**
  * @group Password-Reset
@@ -116,29 +118,40 @@ class PasswordResetController extends ApiController
     public function reset(ResetPasswordRequest $request)
     {
         $password = $request->input('password');
+        $user = null;
 
-        if ($request->has('email')&&$request->has('token')) {
-            $token = $request->input('token');
-            $email = $request->input('email');
-            $user = $this->validateResetToken($email, $token);
-        }
+        if ($request->filled('email') && $request->filled('token')) {
+            $user = $this->validateResetToken($request->input('email'), $request->input('token'));
+        } elseif ($request->filled('mobile') && $request->filled('role')) {
+            // Only customer-facing roles may be reset by mobile + OTP; staff/admin accounts never.
+            if (!in_array($request->role, [Role::USER, Role::DRIVER, Role::OWNER], true)) {
+                return $this->respondBadRequest('input_params_mismatched');
+            }
 
-        if ($request->has('mobile') && $request->has('role')) {
-            $mobile = $request->input('mobile');
+            $mobile = (string) $request->input('mobile');
+
+            // The caller must have proven ownership of this mobile (OTP / Firebase token).
+            if (!app(OtpVerificationService::class)->verifyMobileForRequest($request, $mobile)) {
+                $this->throwCustomValidationException('The otp provided is invalid.', 'otp');
+            }
+
             $user = $this->resolveUserFromMobile($mobile, $request->role);
+        } else {
+            return $this->respondBadRequest('input_params_mismatched');
         }
 
-        if (!$request->has('mobile')&&!$request->has('email')) {
-            return $this->respondBadRequest('Input Params could be mismatched.');
+        if (!$user) {
+            $this->throwCustomValidationException('User not found.', 'mobile');
         }
-
 
         $user->forceFill([
             'password' => bcrypt($password),
             'remember_token' => null,
         ])->save();
 
-        if ($request->has('email')&&$request->has('token')) {
+        $user->tokens()->delete();
+
+        if ($request->filled('email') && $request->filled('token')) {
             $this->broker->deleteToken($user);
         }
 
@@ -164,6 +177,22 @@ class PasswordResetController extends ApiController
         }
 
         return $user;
+    }
+
+    /**
+     * Resolve the user from their mobile number for a particular (customer-facing) role.
+     *
+     * @param string $mobile
+     * @param string|null $role
+     * @return \App\Models\User|null
+     */
+    protected function resolveUserFromMobile($mobile, $role = null)
+    {
+        $query = $role
+            ? $this->user->belongsToRole($role)
+            : $this->user->doesNotBelongToRole($this->rolesUsingUsername());
+
+        return $query->where('mobile', $mobile)->first();
     }
 
     /**

@@ -71,7 +71,6 @@ methods: {
           /* Read more about handling dismissals below */
           result.dismiss === Swal.DismissReason.timer
         ) {
-          console.log("I was closed by the timer"); // eslint-disable-line
         }
       });
     },
@@ -125,7 +124,6 @@ const assignDriver = async (driver) => {
       Swal.fire(t('success'), t('users_deleted_successfully'), 'success');
     } else {
       Swal.fire(t('Warning'),response.data.message , 'warning');
-      console.log( response );
     }
   } catch (error) {
     Swal.fire(t('Warning'), response.data.message, 'warning');

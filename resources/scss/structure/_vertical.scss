@@ -54,9 +54,10 @@
         .navbar-nav {
             .menu-link{
                 &.active {
-                    color: $white !important;
-                    background-color:var(--side_menu);
-                    &[data-bs-toggle=collapse][aria-expanded=true]:after {    color: $white !important;
+                    color: var(--side_menu) !important;
+                    background-color: color-mix(in srgb, var(--side_menu) 12%, transparent) !important;
+                    &[data-bs-toggle=collapse][aria-expanded=true]:after {    
+                        color: var(--side_menu) !important;
                     }
                 }
                 

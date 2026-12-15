@@ -53,6 +53,10 @@ class RazerpayController extends ApiController
     */
     public function addMoneyToWallet(AddMoneyToWalletRequest $request)
     {
+        // DISABLED: this credited the wallet with whatever amount/payment_id the client sent, without asking
+        // Razorpay. Wallet top-ups are settled only by the verified gateway callbacks (see App\Services\Payments).
+        abort(410, 'Wallet top-up through this endpoint is disabled.');
+
         
             $transaction_id = $request->payment_id;
             $user = auth()->user();

@@ -4,6 +4,7 @@ namespace App\Transformers\Requests;
 
 use App\Models\Admin\Promo;
 use App\Transformers\Transformer;
+use Illuminate\Support\Facades\Cache;
 
 class PromoCodesTransformer extends Transformer
 {
@@ -30,7 +31,7 @@ class PromoCodesTransformer extends Transformer
         $appliedPromoCode = null;
     
         if ($user) {
-            $appliedPromoCode = cache()->get('active_promo_user_' . $user->id);
+            $appliedPromoCode = Cache::store('file')->get('active_promo_user_' . $user->id);
         }
 
         $params = [

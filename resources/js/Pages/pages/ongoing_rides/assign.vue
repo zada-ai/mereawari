@@ -45,8 +45,8 @@ driver_radius: Number,
 result: Object,
 baseUrl:String,
 isReassign: {
-    type: Boolean,
-    default: false,
+  type: Boolean,
+  default: false,
 },
 },
 
@@ -73,7 +73,6 @@ methods: {
           /* Read more about handling dismissals below */
           result.dismiss === Swal.DismissReason.timer
         ) {
-          console.log("I was closed by the timer"); // eslint-disable-line
         }
       });
     },

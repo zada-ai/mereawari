@@ -225,6 +225,8 @@ class StripeController extends BaseController
         $user = auth()->user();
 
         $requested_amount = $request->amount;
+
+        $requested_currency = $user->countryDetail->currency_code;
         $minimum_wallet_amount_to_add = get_settings(Settings::MINIMUM_AMOUNT_ADDED_TO_WALLET);
 
         if ($requested_amount < $minimum_wallet_amount_to_add) {
@@ -232,12 +234,6 @@ class StripeController extends BaseController
             //Throw exception
             $this->throwCustomException('Minimum Wallet Top-Up Amount: ' .$minimum_wallet_amount_to_add);
 
-        }
-
-        $requested_currency = $user->countryDetail->currency_code;
-
-        if (strtoupper((string) $requested_currency) === 'PKR' && (float) $requested_amount < stripe_minimum_pkr_amount()) {
-            $this->throwCustomException('Minimum online payment is Rs' . number_format(stripe_minimum_pkr_amount(), 0) . ' (Stripe converts PKR to GBP internally and requires ~£0.30 minimum).');
         }
 
         $conditional_description = 'add-money-to-wallet';

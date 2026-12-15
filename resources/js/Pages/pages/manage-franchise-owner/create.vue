@@ -33,8 +33,8 @@ export default {
   },
   setup(props) {
     const { t } = useI18n();
-
-
+   
+    
 
     const form = useForm({
       zone_id: props.franchise ? props.franchise.zone_id || "" : "",
@@ -46,7 +46,7 @@ export default {
       confirm_password: props.franchise ? props.franchise.password || "" : "",
       profile_picture: props.franchise ? props.franchise.user.profile_picture || "" : "",
       country: props.franchise ? props.franchise.user.country: '',
-
+      
     });
 
     const validationRules = {

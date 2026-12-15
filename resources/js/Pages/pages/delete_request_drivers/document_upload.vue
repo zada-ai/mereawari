@@ -30,7 +30,6 @@ export default {
     validate: Function, // Define the prop to receive the method
   },
   setup(props) {
-    console.log(props.serviceLocation);
     const form = useForm({
       country: props.serviceLocation ? props.serviceLocation.country || "" : "",
       name: props.serviceLocation ? props.serviceLocation.name || "" : "",
