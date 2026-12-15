@@ -28,6 +28,14 @@ class OnlineOfflineController extends BaseController
 
     }
 
+    /**
+     * Calculate a safe duration in minutes between two timestamps.
+     */
+    private function calculateDurationMinutes(Carbon $start, Carbon $end): float
+    {
+        return round(max(0, $end->getTimestamp() - $start->getTimestamp()) / 60, 2);
+    }
+
 
     /**
      * Online-Offline driver
@@ -205,12 +213,19 @@ class OnlineOfflineController extends BaseController
 
                 $onlineTime = Carbon::parse($availability->online_at);
                 $offlineTime = Carbon::now();
-                $duration = $offlineTime->diffInSeconds($onlineTime) / 60;
+                $duration = $this->calculateDurationMinutes($onlineTime, $offlineTime);
 
                 $availability->update([
                     'offline_at' => $offlineTime,
-                    'duration' => $availability->duration + abs($duration),
+                    'duration' => round($availability->duration + $duration, 2),
                     'is_online' => false
+                ]);
+            } else {
+                $driver->driverAvailabilities()->create([
+                    'is_online' => false,
+                    'online_at' => $current_date,
+                    'offline_at' => $current_date,
+                    'duration' => 0,
                 ]);
             }
         }
@@ -218,27 +233,27 @@ class OnlineOfflineController extends BaseController
         // =============================
         // Franchise Assign
         // =============================
-        if (get_settings('franchise-addons') == 1) {
+        // if (get_settings('franchise-addons') == 1) {
 
-            if ($driver->franchise_owner_id == null) {
+        //     if ($driver->franchise_owner_id == null) {
 
-                $current_lat = $driver->user->current_lat;
-                $current_lng = $driver->user->current_lng;
+        //         $current_lat = $driver->user->current_lat;
+        //         $current_lng = $driver->user->current_lng;
 
-                $zone_detail = find_zone($current_lat, $current_lng);
+        //         $zone_detail = find_zone($current_lat, $current_lng);
 
-                if ($zone_detail) {
+        //         if ($zone_detail) {
 
-                    $franchise = Franchise::where('zone_id', $zone_detail->id)
-                        ->where('approve', true)
-                        ->first();
+        //             $franchise = Franchise::where('zone_id', $zone_detail->id)
+        //                 ->where('approve', true)
+        //                 ->first();
 
-                    if ($franchise) {
-                        $driver->franchise_owner_id = $franchise->id;
-                    }
-                }
-            }
-        }
+        //             if ($franchise) {
+        //                 $driver->franchise_owner_id = $franchise->id;
+        //             }
+        //         }
+        //     }
+        // }
 
         // =============================
         // Update Driver Status
