@@ -53,7 +53,7 @@ class ZoneFilter implements FilterContract {
     }
     public function service_location_id($builder, $value=null) {
         $builder->whereIn('service_location_id',get_user_location_ids(auth()->user()));
-        if($value !== "all"){
+        if($value !== "all" && $value !== null && $value !== ''){
             $builder->where('service_location_id',$value);
         }
     }

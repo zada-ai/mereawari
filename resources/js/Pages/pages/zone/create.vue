@@ -500,6 +500,16 @@ export default {
         const fetchCitiesForCountry = async (isoCode) => {
             if (!isoCode) { cities.value = []; return; }
             if (cityCache[isoCode]) { cities.value = cityCache[isoCode]; return; }
+            // Check localStorage cache (7 days) so Overpass API rate limits don't block repeat zone creation.
+            const storageKey = 'zone_cities_v1_' + isoCode;
+            try {
+                const cached = JSON.parse(localStorage.getItem(storageKey) || 'null');
+                if (cached && Array.isArray(cached.list) && cached.list.length && (Date.now() - cached.ts) < 7 * 86400 * 1000) {
+                    cityCache[isoCode] = cached.list;
+                    cities.value = cached.list;
+                    return;
+                }
+            } catch (e) {}
             loadingCities.value = true;
 
             // POST body form so long queries don't hit URL-length limits.
@@ -571,6 +581,9 @@ export default {
                 })
                 .sort((a, b) => b.population - a.population || a.name.localeCompare(b.name));
             cityCache[isoCode] = list;
+            if (list.length) {
+                try { localStorage.setItem(storageKey, JSON.stringify({ ts: Date.now(), list })); } catch (e) {}
+            }
             cities.value = list;
             loadingCities.value = false;
         };

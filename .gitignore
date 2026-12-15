@@ -6,6 +6,8 @@
 /public/storage
 .env
 .env.*
+public/push-configurations/firebase.json
+public/firebase-database.json
 *.bak
 *.bak.*
 *.bak[0-9]*
