@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Common\DocumentDetailController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Api\V1\Common\CountryController;
@@ -29,9 +30,12 @@ use App\Http\Controllers\Api\V1\Common\PopularCityController;
 */
 
 Route::get('countries', [CountryController::class, 'index']);
+Route::get('countries/with-service-locations', [CountryController::class, 'withServiceLocations']);
 Route::get('on-boarding', [CountryController::class, 'onBoarding']);
 Route::get('on-boarding-driver', [CountryController::class, 'onBoardingDriver']);
 Route::get('on-boarding-owner', [CountryController::class, 'onBoardingOwner']);
+
+Route::post('fetch-document-detail', [DocumentDetailController::class, 'fetchDocumentDetail']);
 
 /*
 |--------------------------------------------------------------------------

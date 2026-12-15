@@ -296,7 +296,7 @@ export default {
                                 </thead>
                                 <tbody v-if="results.length > 0">
                                     <tr v-for="(result, index) in results" :key="index">
-                                        <td><img :src="getFullImageUrl(result.image)"  :alt="result.image ? 'Banner Image' : 'No image available'" height="40px" width="200"></td> 
+                                        <td><img :src="getFullImageUrl(result.image)"  :alt="result.image ? 'Banner Image' : 'No image available'" height="40px" width="auto"></td> 
                                         <td>{{ result.title}}</td>
                                         <td>
                                             <span v-if="result.bannertype == 1">

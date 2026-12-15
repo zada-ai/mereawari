@@ -77,6 +77,7 @@ export default {
             approve: 0,
             transport_type: 'all',
             driver_service_location: "all",
+            zone_id: "all",
             upload_pending: null,
             document_status: null,
             vehicle_type: [],
@@ -84,6 +85,7 @@ export default {
             created_within_days: null,
             limit:10
         });
+        const zoneOptions = ref([]);
         const results = ref([]); // Spread the results to make them reactive
         const paginator = ref({}); // Spread the results to make them reactive
         const modalShow = ref(false);
@@ -181,10 +183,32 @@ export default {
             }
         };
 
-        watch(selectedLocation, (value)=> {                
+        watch(selectedLocation, (value)=> {
+            console.log("value",value);
             filter.driver_service_location = value;
+            filter.zone_id = "all";
+            loadZonesForFilter(value);
             fetchDatas();
         });
+
+        watch(() => filter.driver_service_location, (value) => {
+            filter.zone_id = "all";
+            loadZonesForFilter(value);
+        });
+
+        const loadZonesForFilter = async (serviceLocationId) => {
+            if(!serviceLocationId || serviceLocationId === "all"){
+                zoneOptions.value = [];
+                return;
+            }
+            try {
+                const response = await axios.get(`/approved-drivers/zones-for-filter/${serviceLocationId}`);
+                zoneOptions.value = response.data.zones || [];
+            } catch (error) {
+                console.error('Failed to load zones for filter', error);
+                zoneOptions.value = [];
+            }
+        };
         const handlePageChanged = async (page) => {
             localStorage.setItem("approved-drivers/list", page); // Save to localStorage
             fetchDatas(page);
@@ -270,7 +294,9 @@ export default {
             editPassData,
             changeEntriesPerPage,
             paginatorOption,
-            selectedLocation
+            selectedLocation,
+            zoneOptions,
+            loadZonesForFilter,
         };
     },
     computed: {
@@ -279,6 +305,9 @@ export default {
   },
     mounted() {
         this.filter.driver_service_location = this.selectedLocation;
+        if(this.selectedLocation && this.selectedLocation !== "all"){
+            this.loadZonesForFilter(this.selectedLocation);
+        }
         const urlParams = new URLSearchParams(window.location.search);
         const pageFromUrl = urlParams.get('page');
         const savedPage = localStorage.getItem("approved-drivers/list");
@@ -639,6 +668,24 @@ export default {
                             <option value="both">{{$t("both")}}</option>
                             <option value="taxi">{{$t("taxi")}}</option>
                             <option value="delivery">{{$t("delivery")}}</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="svc-location-filter-pending"
+                            class="form-label text-muted text-uppercase fw-semibold mb-3">{{$t("service_location")}}</label>
+                        <select class="form-control" v-model="filter.driver_service_location" id="svc-location-filter-pending">
+                            <option value="all">{{$t("all")}}</option>
+                            <option v-for="loc in serviceLocations" :key="loc.id" :value="loc.id">{{ loc.name }}</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="zone-filter-pending"
+                            class="form-label text-muted text-uppercase fw-semibold mb-3">{{$t("zone")}}</label>
+                        <select class="form-control" v-model="filter.zone_id" id="zone-filter-pending" :disabled="!zoneOptions.length">
+                            <option value="all">{{$t("all")}}</option>
+                            <option v-for="zone in zoneOptions" :key="zone.id" :value="zone.id">{{ zone.name }}</option>
                         </select>
                     </div>
 

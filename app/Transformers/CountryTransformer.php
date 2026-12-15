@@ -31,6 +31,11 @@ class CountryTransformer extends Transformer
             $params['default'] = true;
         }
 
+        $params['service_location_count'] = \App\Models\Admin\ServiceLocation::active()
+            ->companyKey()
+            ->where('country', $country->id)
+            ->count();
+
         return $params;
     }
 }

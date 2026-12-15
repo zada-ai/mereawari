@@ -167,8 +167,14 @@ export default {
      || path.startsWith('/referral-settings') ||path.startsWith('/driver-referral-settings') ||path.startsWith('/referral-translation') || path.startsWith('/referral-dashboard') || path.startsWith('/agents') || path.startsWith('/agent-commission') || path.startsWith('/owner-dashboard') || path.startsWith('/withdrawal-request-owners') ||
         path.startsWith('/category') ||  path.startsWith('/title')||  path.startsWith('/support-tickets') ||(path.startsWith('/user-import')) || (path.startsWith('/driver-import')) || path.startsWith('/owner/bookride') ||path.startsWith('/withdrawal-request-agents') || path.startsWith('/approved-franchise-drivers') || path.startsWith('/pending-franchise-drivers')
         || path.startsWith('/manage-franchise-owner') ||path.startsWith('/withdrawal-request-franchise') || path.startsWith('/franchiseowner-dashboard')||(path.startsWith('/franchise/promo-code')) || path.startsWith('/franchise-owner-needed-documents') || path.startsWith('/franchiseowner-dashboard') || path.startsWith('/franchise/withdrawal-request')
-      
-       
+        || path.startsWith('/approved-franchise-driver') || path.startsWith('/unapproved-franchise-driver')
+        || path.startsWith('/franchises-wallet-requests') || path.startsWith('/franchise-wallet-requests')
+        || path.startsWith('/mock-location-detections')
+        || path.startsWith('/recharge-request-drivers') || path.startsWith('/recharge-request-customers') || path.startsWith('/recharge-request-owners')
+        || path.startsWith('/driver-banner-promotion')
+        || path.startsWith('/manage-franchiser')
+        || path.startsWith('/franchiser-referral-settings') || path.startsWith('/franchiser-referral-tracking')
+        || path.startsWith('/my-franchiser-referrals')
     ) 
     {
       this.activeMenu = 'Users';

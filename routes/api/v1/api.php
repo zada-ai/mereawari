@@ -30,8 +30,10 @@ Route::namespace('Common')->group(function () {
 
     Route::middleware(['auth:sanctum','throttle:120,1'])->group(function () {
 
-        // Get all the ServiceLocation.
+        // Service locations
         Route::get('servicelocation', [ServiceLocationController::class, 'index']);
+        Route::get('servicelocation/by-country/{countryId}', [ServiceLocationController::class, 'byCountry']);
+        Route::get('servicelocation/{serviceLocationId}/zones', [ServiceLocationController::class, 'zonesByServiceLocation']);
 
     });
 

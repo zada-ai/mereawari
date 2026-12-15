@@ -58,7 +58,8 @@ class Driver extends Model
         'vehicle_year','transport_type','accepts_food_delivery','accepts_grocery_delivery','accepts_pharmacy_delivery','accepts_courier_delivery','custom_make','custom_model','my_route_lat',
         'my_route_lng','my_route_address','is_subscribed','is_on_commission','subscription_detail_id',
         'enable_my_route_booking','route_coordinates',
-        'price_per_distance','driver_level_up_id','occupied_seats','franchise_owner_id'
+        'price_per_distance','driver_level_up_id','occupied_seats','franchise_owner_id',
+        'driver_owner_id','banner_promotion_plan'
         ];
     /**
     * The accessors to append to the model's array form.
@@ -451,5 +452,33 @@ class Driver extends Model
     public static function applyZoneFilter($builder, $zoneId)
     {
         $builder->where(driver_zone_filter_column(), $zoneId);
+    }
+
+    public function driverOwner()
+    {
+        return $this->belongsTo(Owner::class, 'driver_owner_id');
+    }
+
+    public static function normalizeGenderForMatching($gender)
+    {
+        if ($gender === null) {
+            return null;
+        }
+        $needle = strtolower(trim((string) $gender));
+        if (in_array($needle, \App\Models\User::GENDER_ANY_TOKENS, true)) {
+            return null;
+        }
+        return \App\Models\User::GENDER_ALIASES[$needle] ?? $needle;
+    }
+
+    public static function pickPickerFields($request): array
+    {
+        $picked = [];
+        foreach ([\App\Models\Admin\ServiceLocation::registrationFieldName(), \App\Models\Admin\Zone::registrationFieldName()] as $field) {
+            if ($request->filled($field)) {
+                $picked[$field] = $request->input($field);
+            }
+        }
+        return $picked;
     }
 }

@@ -188,6 +188,31 @@ class PromoCodeController extends Controller
 
         return response()->json(['message' => 'Promo code updated successfully.'], 200);
     }
+    public function redeem(Request $request)
+    {
+        $request->validate(['promo_code' => 'required|string']);
+
+        $promo = Promo::where('code', $request->promo_code)->where('active', true)->first();
+
+        if (!$promo) {
+            return response()->json(['success' => false, 'message' => 'Invalid or inactive promo code.'], 422);
+        }
+
+        $user = auth()->user();
+        cache()->put('active_promo_user_' . $user->id, $request->promo_code, now()->addMinutes(30));
+
+        return response()->json(['success' => true, 'message' => 'Promo code applied successfully.']);
+    }
+
+    public function clear()
+    {
+        $user = auth()->user();
+        if ($user) {
+            cache()->forget('active_promo_user_' . $user->id);
+        }
+        return response()->json(['success' => true, 'message' => 'Promo code cleared.']);
+    }
+
     public function destroy(Promo $promo)
     {
         // $promo->promoServiceDetails()->delete();

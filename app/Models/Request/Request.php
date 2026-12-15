@@ -696,5 +696,12 @@ class Request extends Model
     public function franchisePromo()
     {
         return $this->belongsTo(FranchisePromo::class, 'franchise_promo_id', 'id');
-    } 
+    }
+
+    public static function completedCountForDriver($driverId): int
+    {
+        return self::where('driver_id', $driverId)
+            ->where('is_completed', 1)
+            ->count();
+    }
 }

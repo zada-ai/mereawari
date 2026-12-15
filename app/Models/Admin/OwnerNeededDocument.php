@@ -15,7 +15,7 @@ class OwnerNeededDocument extends Model
     protected $fillable = [
         'name', 'doc_type', 'has_identify_number','has_expiry_date','active','identify_number_locale_key'
         ,'image_type','is_editable',
-        'document_name_front','document_name_back','is_required'
+        'document_name_front','document_name_back','is_required','service_location_id'
     ];
 
             /**
@@ -42,4 +42,9 @@ class OwnerNeededDocument extends Model
     {
         return $this->hasOne(OwnerDocument::class, 'document_id', 'id');
     }
+
+    public function serviceLocation()
+    {
+        return $this->belongsTo(ServiceLocation::class, 'service_location_id', 'id')->withTrashed();
+    }  
 }

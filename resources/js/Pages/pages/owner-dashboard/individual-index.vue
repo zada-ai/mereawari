@@ -33,13 +33,30 @@ export default {
     fleetDriverEarnings: Array,
     total_drivers:Object,
     total_fleets:Object,
-
     fire_base_driver_ids: Array,
-
     map_key: String,
     default_lat:Number,
     default_lng:Number,
-
+    franchiseEarnings: Object,
+    franchiseTodayEarnings: Object,
+    owner: Object,
+    remainingDrivers: Number,
+    total_franchise_drivers: Object,
+    auth: Object,
+    franchiserReferralData: Object,
+  },
+  computed: {
+    isFranchiser() { return this.owner && this.owner.owner_type === '1'; },
+    referralLink() {
+      return this.isFranchiser
+        ? `${window.location.origin}/franchiser-driver/create?ref=${this.owner.id}`
+        : '#';
+    },
+    qrCodeUrl() {
+      return this.isFranchiser
+        ? `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(this.referralLink)}`
+        : '';
+    },
   },
   data() {
     return {};
@@ -69,6 +86,7 @@ export default {
 
     const total_drivers = props.total_drivers;
     const total_fleets = props.total_fleets;
+    const total_franchise_drivers = props.total_franchise_drivers;
 
     const { t } = useI18n();
         // Reactive references for counting
@@ -116,6 +134,8 @@ const fetchNearbyDrivers = () => {
           // console.log(`Driver ID ${driverId} is not included in fire_base_driver_ids`);
           return;
       }
+          console.log("selected drivers id");
+          console.log(driverId);
 
             const driver = drivers[driverId];
             const driverGeoHash = driver.g;
@@ -272,7 +292,8 @@ const fetchNearbyDrivers = () => {
       offLine,
       blockedFleetDrivers,
       total_drivers,
-      total_fleets,      
+      total_fleets,
+      total_franchise_drivers,
       // Today earnings chart options
       series: [
         Number(props.todayTrips.today_completed),
@@ -371,7 +392,32 @@ const fetchNearbyDrivers = () => {
     };
   },
 
-  methods: {},
+  methods: {
+    copyToClipboard() {
+      if (this.isFranchiser) {
+        navigator.clipboard.writeText(this.referralLink).then(() => {
+          alert("Referral link copied!");
+        });
+      }
+    },
+    downloadQR() {
+      if (!this.qrCodeUrl) return;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = this.qrCodeUrl;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = "qrcode.png";
+        link.click();
+      };
+    },
+  },
 };
 </script>
 
@@ -379,6 +425,178 @@ const fetchNearbyDrivers = () => {
   <Layout>
     <PageHeader :title="$t('owner-dashboard')" :pageTitle="$t('owner-dashboard')" pageLink="/owner-dashboard"/>
     <div class="row">
+      <!-- franchiser cards -->
+      <div v-if="owner && owner.owner_type === '1'" class="row">
+        <div class="col-xl-4">
+          <div class="card card-animate">
+            <div class="card-body text-center">
+              <img ref="qrImage" :src="qrCodeUrl" alt="QR Code" class="rounded mb-3" width="150" />
+              <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-sm btn-primary" @click="copyToClipboard">Copy Link</button>
+                <a href="#" @click.prevent="downloadQR" class="btn btn-sm btn-success">Download QR</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card card-animate">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="avatar-sm flex-shrink-0">
+                  <span class="avatar-title bg-info-subtle text-info rounded-2 fs-2"><i class="ri-store-3-line"></i></span>
+                </div>
+                <div class="flex-grow-1 overflow-hidden ms-3">
+                  <h4 class="text-uppercase fw-medium text-muted text-truncate mb-3"><span class="text-info">Package</span> {{ owner.package }}</h4>
+                  <div class="d-flex align-items-center mb-3">
+                    <h4 class="fs-4 flex-grow-1 mb-0">Drivers {{ owner.no_of_vehicle }}</h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card card-animate">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="avatar-sm flex-shrink-0">
+                  <span class="avatar-title bg-info-subtle text-info rounded-2 fs-2"><i class="ri-store-3-line"></i></span>
+                </div>
+                <div class="flex-grow-1 overflow-hidden ms-3">
+                  <h4 class="text-uppercase fw-medium text-muted text-truncate mb-3"><span class="text-info">Referral Code</span></h4>
+                  <div class="d-flex align-items-center mb-3">
+                    <h4 class="fs-4 flex-grow-1 mb-0">{{ owner.referal_code }}</h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card card-animate">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <p class="fw-medium text-muted mb-0">{{ $t("Franchise Earnings") }}</p>
+                  <h2 class="mt-4 ff-secondary fw-semibold">
+                    <span class="counter-value">{{ currencySymbol }}</span> {{ owner.owner_wallet }}
+                  </h2>
+                </div>
+                <div>
+                  <div class="avatar-sm flex-shrink-0">
+                    <span class="avatar-title bg-danger-subtle rounded-circle fs-2"><i class="bx bx-money text-danger icon-lg"></i></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card card-animate">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="avatar-sm flex-shrink-0">
+                  <span class="avatar-title bg-info-subtle text-info rounded-2 fs-2"><i class="ri-store-3-line"></i></span>
+                </div>
+                <div class="flex-grow-1 overflow-hidden ms-3">
+                  <h4 class="text-uppercase fw-medium text-muted text-truncate mb-3"><span class="text-info">Remaining Franchise Drivers</span></h4>
+                  <div class="d-flex align-items-center mb-3">
+                    <h4 class="fs-4 flex-grow-1 mb-0">{{ remainingDrivers }}</h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card card-animate">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="avatar-sm flex-shrink-0">
+                  <span class="avatar-title bg-info-subtle text-info rounded-2 fs-2"><i class="ri-store-3-line"></i></span>
+                </div>
+                <div class="flex-grow-1 overflow-hidden ms-3">
+                  <h4 class="text-uppercase fw-medium text-muted text-truncate mb-3"><span class="text-info">Remaining Wallet</span></h4>
+                  <div class="d-flex align-items-center mb-3">
+                    <h4 class="fs-4 flex-grow-1 mb-0">{{ owner.owner_wallet }}</h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card card-animate">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="avatar-sm flex-shrink-0">
+                  <span class="avatar-title bg-info-subtle text-info rounded-2 fs-2"><i class="ri-store-3-line"></i></span>
+                </div>
+                <div class="flex-grow-1 overflow-hidden ms-3">
+                  <h4 class="text-uppercase fw-medium text-muted text-truncate mb-3"><span class="text-info">Total Withdraw</span></h4>
+                  <div class="d-flex align-items-center mb-3">
+                    <h4 class="fs-4 flex-grow-1 mb-0">{{ owner.total_withdraw_amount }}</h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- franchise driver stat cards -->
+      <div class="col-xl-4" v-if="owner && owner.owner_type === '1'">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="avatar-sm flex-shrink-0">
+                <span class="avatar-title bg-danger-subtle text-danger rounded-2 fs-2"><i class="ri-steering-2-fill"></i></span>
+              </div>
+              <div class="flex-grow-1 ms-3">
+                <h4 class="text-uppercase fw-medium text-muted mb-3"><span class="text-danger">Franchise Drivers</span> Awaiting Review</h4>
+                <div class="d-flex align-items-center mb-3">
+                  <h4 class="fs-4 flex-grow-1 mb-0">{{ total_franchise_drivers?.declined }}</h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-4" v-if="owner && owner.owner_type === '1'">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="avatar-sm flex-shrink-0">
+                <span class="avatar-title bg-success-subtle text-success rounded-2 fs-2"><i class="ri-steering-2-fill"></i></span>
+              </div>
+              <div class="flex-grow-1 overflow-hidden ms-3">
+                <h4 class="text-uppercase fw-medium text-muted text-truncate mb-3"><span class="text-success">Registered Franchise</span> Drivers</h4>
+                <div class="d-flex align-items-center mb-3">
+                  <h4 class="fs-4 flex-grow-1 mb-0">{{ total_franchise_drivers?.total }}</h4>
+                  <Link href="/approved-franchise-driver" class="text-decoration-underline">{{ $t("view_all") }}</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-4" v-if="owner && owner.owner_type === '1'">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="avatar-sm flex-shrink-0">
+                <span class="avatar-title bg-success-subtle text-success rounded-2 fs-2"><i class="ri-steering-2-fill"></i></span>
+              </div>
+              <div class="flex-grow-1 overflow-hidden ms-3">
+                <h4 class="text-uppercase fw-medium text-muted text-truncate mb-3"><span class="text-success">Approved Franchise</span> Drivers</h4>
+                <div class="d-flex align-items-center mb-3">
+                  <h4 class="fs-4 flex-grow-1 mb-0">{{ total_franchise_drivers?.approved }}</h4>
+                  <Link href="/approved-franchise-driver" class="text-decoration-underline">{{ $t("view_all") }}</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
  <!-- vehicles cards -->
       <div class="col-xl-4">
               <div class="card card-animate">

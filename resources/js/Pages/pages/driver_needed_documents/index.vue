@@ -40,8 +40,8 @@ export default {
         alertMessage: String,
 
         serviceLocations: {
-            type: Object,
-            required: true,
+            type: Array,
+            default: () => [],
         }
 
 
@@ -49,6 +49,7 @@ export default {
     setup(props) {
         const { t } = useI18n();
         const searchTerm = ref("");
+        const selectedCountry = ref('all');
         const filter = useForm({
             all: "",
             locked: "",
@@ -107,7 +108,7 @@ export default {
         //             results.value[index].active = status; // Update the active status locally
         //         }
         //         // Optionally, you may want to re-fetch all data to ensure consistency
-        //         // fetchDatas(); 
+        //         // fetchDatas();
         //     } catch (error) {
         //         console.error(t('error_updating_status'), error);
         //     }
@@ -171,6 +172,7 @@ export default {
                 const params = filter.data();
                 params.search = searchTerm.value;
                 params.page = page;
+                params.service_location_id = selectedCountry.value || 'all';
                 const response = await axios.get(`/driver-needed-documents/list`, { params });
                 results.value = response.data.results;
                 paginator.value = response.data.paginator;
@@ -186,7 +188,7 @@ export default {
         };
 
         const editData = async (result) =>  {
-            router.get(`/driver-needed-documents/edit/${result.id}`); 
+            router.get(`/driver-needed-documents/edit/${result.id}`);
         };
         const updatePaginatorOptions = () => {
             paginatorOption.value = [10, 25, 50, 100,200,500]; // Default static options
@@ -208,6 +210,7 @@ export default {
             deleteData,
             dismissMessage,
             searchTerm,
+            selectedCountry,
             paginator,
             modalFilter,
             clearFilter,
@@ -217,7 +220,8 @@ export default {
             editData,
             toggleActiveStatus,
             paginatorOption,
-            changeEntriesPerPage
+            changeEntriesPerPage,
+            serviceLocations: props.serviceLocations
         };
     },
     computed: {
@@ -252,23 +256,28 @@ export default {
                                     <label class="ms-2 text-muted">{{$t("entries")}}</label>
                                 </div>
                             </BCol>
-                            <BCol md="3">
-                                <!-- <div class="search-box">
-                                    <input type="text" id="name" class="form-control search"
-                                        placeholder="Search Service..." v-model="searchTerm" @keyup.enter="fetchDatas" />
-                                    <i class="ri-search-line search-icon"></i>
-                                </div> -->
-                            </BCol>
                             <BCol md="auto" class="ms-auto">
-                                <div class="d-flex align-items-center gap-2">
-                                    <!-- <searchbar></searchbar> -->
-                                    <!-- <BButton variant="danger" @click="rightOffcanvas = true"><i
-                                            class="ri-filter-2-line me-1 align-bottom"></i> {{$t("filters")}}</BButton> -->
+                                <div class="d-flex">
 
-                                    <Link href="/driver-needed-documents/create" v-if="permissions.includes('add-driver-needed-document')">
-                                    <BButton variant="primary" class="float-end"> <i
-                                            class="ri-add-line align-bottom me-1"></i> {{$t("add_driver_needed_documents")}}</BButton>
-                                    </Link>
+                                    <div class="d-flex align-items-center me-2">
+                                        <label class="me-2 text-muted">{{$t("country")}}</label>
+                                        <select v-model="selectedCountry" @change="fetchDatas(1)" class="form-select form-select-sm w-auto">
+                                            <option value="all">{{$t("all")}}</option>
+                                            <option v-for="location in serviceLocations" :key="location.id" :value="location.id">
+                                                {{ location.name || 'N/A' }}
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <!-- <searchbar></searchbar> -->
+                                        <!-- <BButton variant="danger" @click="rightOffcanvas = true"><i
+                                                class="ri-filter-2-line me-1 align-bottom"></i> {{$t("filters")}}</BButton> -->
+
+                                        <Link href="/driver-needed-documents/create" v-if="permissions.includes('add-driver-needed-document')">
+                                        <BButton variant="primary" class="float-end"> <i
+                                                class="ri-add-line align-bottom me-1"></i> {{$t("add_driver_needed_documents")}}</BButton>
+                                        </Link>
+                                    </div>
                                 </div>
                             </BCol>
                         </BRow>
@@ -279,6 +288,7 @@ export default {
                                 <thead class="table-active">
                                     <tr>
                                         <th scope="col">{{$t("name")}}</th>
+                                        <th scope="col">{{$t("country")}}</th>
                                         <th scope="col">{{$t("account_type")}}</th>
                                         <th scope="col">{{$t("status")}}</th>
                                         <th scope="col">{{$t("action")}}</th>
@@ -287,6 +297,7 @@ export default {
                                 <tbody v-if="results.length > 0">
                                     <tr v-for="(result, index) in results" :key="index">
                                         <td>{{ result.name }}</td>
+                                        <td>{{ result.country || 'N/A' }}</td>
                                         <td>{{ result.account_type }}</td>
                                        <td v-if="permissions.includes('toggle-driver-needed-document')">
                                             <div :class="{
@@ -297,7 +308,7 @@ export default {
                                                 }">
                                                 <input class="form-check-input" type="checkbox" role="switch" @click.prevent="toggleActiveStatus(result.id,!result.active)" :id="'status_'+result.id" :checked="result.active">
                                             </div>
-                                        </td>                                
+                                        </td>
                                         <td>
                                             <div class="d-flex">
                                                 <BButton @click.prevent="editData(result)" v-if="permissions.includes('edit-driver-needed-document')"

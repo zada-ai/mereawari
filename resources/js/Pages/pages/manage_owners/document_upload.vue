@@ -22,11 +22,12 @@
 
                   <div v-if="document && document.has_identify_number == 1" class="col-6">
                     <div class="mb-3">
-                      <label for="identify_number" class="form-label">{{$t("identify_number")}}
+                        <label for="identify_number" class="form-label">{{$t("identify_number")}}
                         <span class="text-danger">*</span>
-                      </label>
-                      <input type="text" class="form-control" :placeholder="$t('enter_identify_number')" id="identify_number" v-model="form.identify_number" />
-                      <span v-for="(error, index) in errors.identify_number" :key="index" class="text-danger">{{ error }}</span>
+                        <span v-if="isFetchingDetails" class="spinner-border spinner-border-sm ms-2" role="status"></span>
+                        </label>
+                        <input type="text" class="form-control" :placeholder="$t('enter_identify_number')" id="identify_number" v-model="form.identify_number" :disabled="isFetchingDetails" />
+                        <span v-for="(error, index) in errors.identify_number" :key="index" class="text-danger">{{ error }}</span>
                     </div>
                   </div>
 
@@ -61,8 +62,8 @@
                         </template>
                       </label>
                       <!-- <image-upload v-model="form.iconFile"></image-upload> -->
-                      <ImageUpload  :imageType="'owner-documents'" :initialImageUrl="form.image"   :flexStyle="'0 0 calc(50% - 20px)'" :aspectRatio="'5 / 5'"   
-                      @image-selected="(file) => handleImageSelected(file, 'image')" @image-removed="() => handleImageRemoved('image')">
+                      <ImageUpload  :imageType="'owner-documents'" :initialImageUrl="form.image"   :flexStyle="'0 0 calc(50% - 20px)'" :aspectRatio="'5 / 5'"
+                        :acceptedFileTypes="acceptedFileTypes" @image-selected="(file) => handleImageSelected(file, 'image')" @image-removed="() => handleImageRemoved('image')" @invalid-file="() => handleInvalidFile('image')">
                       </ImageUpload>
                       <span v-if="errors.image" class="text-danger">{{ errors.image }}</span>
                     </div>
@@ -78,18 +79,21 @@
                         <span><h5 class="text-muted mt-1 mb-0 fs-13">(512px x 512px)</h5></span>
                       </label>
                       <!-- <image-upload v-model="form.backImageFile"></image-upload> -->
-                      <ImageUpload  :imageType="'owner-documents'" :initialImageUrl="form.back_image"   :flexStyle="'0 0 calc(50% - 20px)'" :aspectRatio="'5 / 5'"   
-                      @image-selected="(file) => handleImageSelected(file, 'back_image')" @image-removed="() => handleImageRemoved('back_image')">
+                      <ImageUpload  :imageType="'owner-documents'" :initialImageUrl="form.back_image"   :flexStyle="'0 0 calc(50% - 20px)'" :aspectRatio="'5 / 5'"
+                        :acceptedFileTypes="acceptedFileTypes" @image-selected="(file) => handleImageSelected(file, 'back_image')" @image-removed="() => handleImageRemoved('back_image')" @invalid-file="() => handleInvalidFile('back_image')">
                       </ImageUpload>
-                      <span v-if="errors.backImageFile" class="text-danger">{{ errors.backImageFile }}</span>
+                      <span v-if="errors.back_image" class="text-danger">{{ errors.back_image }}</span>
                     </div>
                   </div>
                    </div>
-                  
+
 
                   <div class="col-lg-12">
                     <div class="text-end">
-                      <button type="submit" class="btn btn-primary">{{ document ? $t('update') : $t('save') }}</button>
+                        <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
+                        <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                        {{ isSubmitting ? $t('loading') : (document ? $t('update') : $t('save')) }}
+                        </button>
                     </div>
                   </div>
                 </div>
@@ -160,16 +164,62 @@ export default {
     const errors = ref({});
     const successMessage = ref(props.successMessage || '');
     const alertMessage = ref(props.alertMessage || '');
+    const isFetchingDetails = ref(false);
+    const frontIdentifyNumber = ref('');
+    const backIdentifyNumber = ref('');
+    const frontDocumentVerified = ref(false);
+    const backDocumentVerified = ref(false);
+    const acceptedFileTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tif', 'tiff', 'pdf'];
+
+    const normalizeValue = (value) => String(value || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+      .replace(/\s+/g, ' ');
+
+    const isPakistanServiceLocation = computed(() => {
+      const serviceLocationName = props.ownerId
+        ? (
+            props.ownerId.serviceLocation?.name
+            ?? props.ownerId.service_location?.name
+            ?? props.ownerId.service_location_name
+            ?? props.ownerId.serviceLocationName
+            ?? ''
+          )
+        : '';
+      return String(serviceLocationName || '').trim().toLowerCase() === 'pakistan';
+    });
+    const isOwnerCnic = computed(() => normalizeValue((form.name || '').trim()) === 'owner cnic');
+    const isSecpCertificate = computed(() => normalizeValue((form.name || '').trim()) === 'secp certificate incorporation documents');
+    const isPoliceCharacterCertificate = computed(() => normalizeValue((form.name || '').trim()) === 'police character certificate verification');
+    const isAutoPopulateDocument = computed(() => isSecpCertificate.value || isPoliceCharacterCertificate.value);
+    const requiresDocumentVerification = computed(() => isPakistanServiceLocation.value && (isOwnerCnic.value || isAutoPopulateDocument.value));
+    const hasImageErrors = computed(() => Boolean(errors.value.image || errors.value.back_image));
 
     const dismissMessage = () => {
       successMessage.value = "";
       alertMessage.value = "";
     };
 
-// console.log(props.uploaded);
+    const isSubmitting = ref(false);
+
+    const clearVerificationError = (fieldName) => {
+      if (errors.value[fieldName] && errors.value[fieldName][0] !== 'required') {
+        delete errors.value[fieldName];
+      }
+    };
 
     const handleSubmit = async () => {
       errors.value = validationRef.value.validate();
+      if (requiresDocumentVerification.value && isFetchingDetails.value) {
+        errors.value.image = ['Please wait while the document is being verified.'];
+      }
+      if (isPakistanServiceLocation.value && requiresDocumentVerification.value && form.image instanceof File && !frontDocumentVerified.value) {
+        errors.value.image = errors.value.image || [`${form.name} is invalid.`];
+      }
+      if (isPakistanServiceLocation.value && isOwnerCnic.value && props.document && props.document.image_type === 'front_and_back' && form.back_image instanceof File && !backDocumentVerified.value) {
+        errors.value.back_image = errors.value.back_image || ['Back Image is Invalid'];
+      }
       if (Object.keys(errors.value).length > 0) {
         return;
       }
@@ -186,26 +236,24 @@ export default {
         formData.append('back_image', form.back_image);
       }
 
+      isSubmitting.value = true;
+
       try {
         let response;
         if (props.document && props.document.id) {
           response = await axios.post(`/manage-owners/document-upload/${props.document.id}/${props.ownerId.id}`, formData, {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-            },
+            headers: { 'Content-Type': 'multipart/form-data' },
           });
         } else {
           response = await axios.post(`/manage-owners/document-upload/${props.ownerId.id}`, formData, {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-            },
+            headers: { 'Content-Type': 'multipart/form-data' },
           });
         }
 
         if (response.status === 201) {
           successMessage.value = t('document_successfully_uploaded');
           form.reset();
-            router.get(`/manage-owners/document/${props.ownerId.id}`); // Redirect or navigate to another route
+          router.get(`/manage-owners/document/${props.ownerId.id}`);
         } else {
           alertMessage.value = t('failed_to_upload_document');
         }
@@ -216,26 +264,144 @@ export default {
           console.error(t('error_uploading_document'), error);
           alertMessage.value = t('failed_to_upload_document');
         }
+      } finally {
+        isSubmitting.value = false;
       }
     };
 
-
     const iconFile = ref('');
-        const imageSrc = computed(() => {
-            return form.iconFile ? iconFile.value : (props.uploaded && props.uploaded.image ? props.uploaded.image : '/default-profile.jpeg');
-        });
+    const imageSrc = computed(() => {
+      return form.iconFile ? iconFile.value : (props.uploaded && props.uploaded.image ? props.uploaded.image : '/default-profile.jpeg');
+    });
     const backImageFile = ref('');
-        const backImageSrc = computed(() => {
-            return form.iconBackFile ? iconBackFile.value : (props.uploaded && props.uploaded.back_image ? props.uploaded.back_image : '/default-profile.jpeg');
+    const backImageSrc = computed(() => {
+      return form.iconBackFile ? iconBackFile.value : (props.uploaded && props.uploaded.back_image ? props.uploaded.back_image : '/default-profile.jpeg');
+    });
+
+    const fetchDocumentDetails = async (file, fieldName) => {
+      if (!isPakistanServiceLocation.value) {
+        return;
+      }
+
+      isFetchingDetails.value = true;
+      try {
+        const detailFormData = new FormData();
+        detailFormData.append('document', file);
+        detailFormData.append('document_type', form.name);
+
+        const response = await axios.post('/api/v1/fetch-document-detail', detailFormData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
         });
 
-        const handleImageSelected = (file, fieldName) => {
-          form[fieldName] = file;
-        };
+        const data = response.data && response.data.success ? response.data.data || {} : {};
 
-        const handleImageRemoved = (fieldName) => {
-          form[fieldName] = null;
-        };
+        if (fieldName === 'image') {
+          frontIdentifyNumber.value = data.identify_number || '';
+          form.identify_number = data.identify_number || '';
+          form.expiry_date = data.expiry_date || '';
+
+          if (isOwnerCnic.value) {
+            if (!frontIdentifyNumber.value) {
+              errors.value.image = ['Owner CNIC is invalid.'];
+            } else {
+              frontDocumentVerified.value = true;
+              clearVerificationError('image');
+            }
+            return;
+          }
+
+          if (isAutoPopulateDocument.value) {
+            if (frontIdentifyNumber.value || form.expiry_date) {
+              frontDocumentVerified.value = true;
+              clearVerificationError('image');
+            } else {
+              errors.value.image = ['Document details could not be fetched.'];
+            }
+            return;
+          }
+
+          const expectedName = normalizeValue(props.ownerId && props.ownerId.name);
+          const actualName = normalizeValue(data.name);
+          const ocrText = normalizeValue(data.orc_text || data.ocr_text);
+          const nameMatches = actualName === expectedName || ocrText.includes(expectedName);
+
+          if (data.document_type === 'invalid' || !nameMatches) {
+            errors.value.image = [`${form.name} is invalid.`];
+          } else if (data.expiry_date && new Date(data.expiry_date) < new Date()) {
+            errors.value.image = [`${form.name} is expired.`];
+          } else if (nameMatches) {
+            frontDocumentVerified.value = true;
+            clearVerificationError('image');
+          }
+        } else {
+          backIdentifyNumber.value = data.identify_number || '';
+
+          if (isOwnerCnic.value) {
+            if (normalizeValue(frontIdentifyNumber.value) !== normalizeValue(backIdentifyNumber.value)) {
+              errors.value.back_image = ['Back Image is Invalid'];
+            } else if (backIdentifyNumber.value) {
+              backDocumentVerified.value = true;
+              clearVerificationError('back_image');
+            }
+            return;
+          }
+
+          if (isAutoPopulateDocument.value) {
+            if (backIdentifyNumber.value || data.expiry_date) {
+              backDocumentVerified.value = true;
+              clearVerificationError('back_image');
+            } else {
+              errors.value.back_image = ['Document details could not be fetched.'];
+            }
+            return;
+          }
+
+          if (normalizeValue(frontIdentifyNumber.value) !== normalizeValue(backIdentifyNumber.value)) {
+            errors.value.back_image = ['Back Image is Invalid'];
+          } else if (backIdentifyNumber.value) {
+            backDocumentVerified.value = true;
+            clearVerificationError('back_image');
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching document details', error);
+        errors.value[fieldName] = [fieldName === 'back_image' ? 'Back Image is Invalid' : `${form.name} is invalid.`];
+      } finally {
+        isFetchingDetails.value = false;
+      }
+    };
+
+    const handleImageSelected = (file, fieldName) => {
+      form[fieldName] = file;
+      delete errors.value[fieldName];
+
+      if (fieldName === 'image') {
+        frontIdentifyNumber.value = '';
+        frontDocumentVerified.value = false;
+      } else {
+        backIdentifyNumber.value = '';
+        backDocumentVerified.value = false;
+      }
+
+      if (isPakistanServiceLocation.value && requiresDocumentVerification.value && file && (fieldName === 'image' || isOwnerCnic.value || isAutoPopulateDocument.value)) {
+        fetchDocumentDetails(file, fieldName);
+      }
+    };
+
+    const handleImageRemoved = (fieldName) => {
+      form[fieldName] = null;
+      if (fieldName === 'image') {
+        frontIdentifyNumber.value = '';
+        frontDocumentVerified.value = false;
+      } else {
+        backIdentifyNumber.value = '';
+        backDocumentVerified.value = false;
+      }
+    };
+
+    const handleInvalidFile = (fieldName) => {
+      errors.value[fieldName] = ['Only jpg, jpeg, png, gif, bmp, tif, tiff, pdf are accepted.'];
+    };
 
     return {
       form,
@@ -249,7 +415,17 @@ export default {
       imageSrc,
       backImageSrc,
       handleImageSelected,
-      handleImageRemoved
+      handleImageRemoved,
+      handleInvalidFile,
+      acceptedFileTypes,
+      isSubmitting,
+      isFetchingDetails,
+      isPakistanServiceLocation,
+      isOwnerCnic,
+      isSecpCertificate,
+      isPoliceCharacterCertificate,
+      isAutoPopulateDocument,
+      hasImageErrors,
     };
   },
 };
