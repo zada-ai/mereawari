@@ -204,7 +204,6 @@ const categories = ref([]); // Holds fetched category data
     const handleSubmit = async () => {
       errors.value = validationRef.value.validate();
         if (Object.keys(errors.value).length > 0) {
-          console.log(errors.value);
         return;
       }
         try {

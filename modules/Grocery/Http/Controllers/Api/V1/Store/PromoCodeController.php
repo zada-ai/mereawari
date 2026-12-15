@@ -1,0 +1,242 @@
+<?php
+
+namespace Modules\Grocery\Http\Controllers\Api\V1\Store;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Modules\Grocery\Http\Controllers\Api\Concerns\AuthorizesStorePortal;
+use Modules\Grocery\Http\Controllers\Api\Concerns\FormatsGroceryApiResponse;
+use Modules\Grocery\Models\GroceryPromoCode;
+use Modules\Grocery\Models\GroceryStoreOffer;
+use Modules\Grocery\Services\StorePortalContext;
+
+/**
+ * @group Grocery-Store-Api-Promo-Codes
+ *
+ * Store mobile CRUD for branch-scoped promo codes.
+ */
+class PromoCodeController extends Controller
+{
+    use AuthorizesStorePortal;
+    use FormatsGroceryApiResponse;
+
+    public function __construct(private readonly StorePortalContext $portal)
+    {
+    }
+
+    /**
+     * Paginated list of promo codes for the active branch.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $portal = $this->authorizeStorePortal();
+        $this->authorizeStorePromos($portal);
+
+        $store = $this->portal->resolveCurrentStore();
+
+        $query = GroceryPromoCode::withCount(['usages', 'products', 'categories'])
+            ->withSum('usages as total_discount_given', 'discount_applied')
+            ->withMax('usages as last_used_at', 'created_at')
+            ->where('store_id', $store->id)
+            ->orderByDesc('created_at');
+
+        if ($search = trim((string) $request->input('search'))) {
+            $query->where('code', 'like', '%'.$search.'%');
+        }
+
+        if ($request->filled('status')) {
+            $query->where('active', (int) $request->input('status') === 1);
+        }
+
+        $perPage = (int) $request->input('limit', $request->input('per_page', 10));
+        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+
+        $results = $query->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'data' => $results->items(),
+            'meta' => $this->paginationMeta($results),
+        ]);
+    }
+
+    /**
+     * Single promo code with its targeted product/category ids, for editing.
+     */
+    public function show(int $id): JsonResponse
+    {
+        $portal = $this->authorizeStorePortal();
+        $this->authorizeStorePromos($portal);
+
+        $store = $this->portal->resolveCurrentStore();
+
+        $promo = GroceryPromoCode::with([
+            'products:id,name,grocery_category_id,grocery_store_id',
+            'categories:id,name,grocery_store_id',
+        ])->where('store_id', $store->id)->findOrFail($id);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'promo' => array_merge($promo->toArray(), [
+                    'product_ids' => $promo->products->pluck('id')->values()->all(),
+                    'category_ids' => $promo->categories->pluck('id')->values()->all(),
+                ]),
+            ],
+        ]);
+    }
+
+    /**
+     * Create a promo code scoped to the active branch.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $portal = $this->authorizeStorePortal();
+        $this->authorizeStorePromos($portal);
+        $this->denyIfDemo();
+
+        $currentStore = $this->portal->resolveCurrentStore();
+
+        $validated = $this->validatePromoRequest($request);
+        [$promoData, $productIds, $categoryIds] = $this->splitPayload($validated);
+
+        $promoData['store_id'] = $currentStore->id;
+
+        $promo = GroceryPromoCode::create($promoData);
+        $promo->products()->sync($productIds);
+        $promo->categories()->sync($categoryIds);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Promo code created successfully.',
+            'data' => ['promo' => $promo],
+        ], 201);
+    }
+
+    /**
+     * Update a promo code belonging to the active branch.
+     */
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $portal = $this->authorizeStorePortal();
+        $this->authorizeStorePromos($portal);
+        $this->denyIfDemo();
+
+        $currentStore = $this->portal->resolveCurrentStore();
+
+        $promo = GroceryPromoCode::where('store_id', $currentStore->id)->findOrFail($id);
+
+        $validated = $this->validatePromoRequest($request, $promo->id);
+        [$promoData, $productIds, $categoryIds] = $this->splitPayload($validated);
+
+        $promoData['store_id'] = $currentStore->id;
+
+        $promo->fill($promoData)->save();
+        $promo->products()->sync($productIds);
+        $promo->categories()->sync($categoryIds);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Promo code updated successfully.',
+            'data' => ['promo' => $promo],
+        ]);
+    }
+
+    /**
+     * Delete a promo code and unlink it from related store offers.
+     */
+    public function destroy(int $id): JsonResponse
+    {
+        $portal = $this->authorizeStorePortal();
+        $this->authorizeStorePromos($portal);
+        $this->denyIfDemo();
+
+        $store = $this->portal->resolveCurrentStore();
+
+        $promo = GroceryPromoCode::where('store_id', $store->id)->findOrFail($id);
+        GroceryStoreOffer::where('grocery_promo_code_id', $promo->id)->update([
+            'active' => false,
+            'grocery_promo_code_id' => null,
+        ]);
+        $promo->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Promo code deleted successfully.',
+        ]);
+    }
+
+    /** Validate and normalize promo code create/update payload. */
+    private function validatePromoRequest(Request $request, ?int $excludeId = null): array
+    {
+        $codeRule = 'required|string|max:50|unique:grocery_promo_codes,code'.($excludeId ? ','.$excludeId : '');
+
+        $validated = $request->validate([
+            'code' => $codeRule,
+            'type' => 'required|in:percentage,flat',
+            'value' => 'required|numeric|min:0',
+            'min_order_value' => 'nullable|numeric|min:0',
+            'max_discount_amount' => 'nullable|numeric|min:0',
+            'total_uses_limit' => 'nullable|integer|min:1',
+            'per_user_limit' => 'nullable|integer|min:1',
+            'discount_target' => 'nullable|in:order,items',
+            'product_ids' => 'nullable|array',
+            'product_ids.*' => 'integer|exists:grocery_products,id',
+            'category_ids' => 'nullable|array',
+            'category_ids.*' => 'integer|exists:grocery_categories,id',
+            'starts_at' => 'nullable|date',
+            'ends_at' => 'nullable|date|after_or_equal:starts_at',
+            'active' => 'nullable|boolean',
+        ]);
+
+        return array_merge($validated, [
+            'code' => strtoupper(trim($validated['code'])),
+            'min_order_value' => $validated['min_order_value'] ?? 0,
+            'per_user_limit' => $validated['per_user_limit'] ?? 1,
+            'discount_target' => $validated['discount_target'] ?? 'order',
+            'active' => $request->boolean('active', true),
+        ]);
+    }
+
+    /**
+     * Separate pivot arrays from the model payload.
+     *
+     * @return array{0: array, 1: array<int>, 2: array<int>}
+     */
+    private function splitPayload(array $validated): array
+    {
+        $productIds = array_map('intval', $validated['product_ids'] ?? []);
+        $categoryIds = array_map('intval', $validated['category_ids'] ?? []);
+
+        $promoData = array_diff_key($validated, array_flip(['product_ids', 'category_ids', 'store_id']));
+
+        return [$promoData, $productIds, $categoryIds];
+    }
+
+    /**
+     * Paginated usage history for a promo code on the active branch.
+     */
+    public function usages(int $id): JsonResponse
+    {
+        $portal = $this->authorizeStorePortal();
+        $this->authorizeStorePromos($portal);
+
+        $store = $this->portal->resolveCurrentStore();
+        $promo = GroceryPromoCode::where('store_id', $store->id)->findOrFail($id);
+
+        $usages = $promo->usages()
+            ->with(['user:id,name,mobile', 'order:id,order_no,total_price,created_at'])
+            ->latest()
+            ->paginate(20);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'promo' => $promo,
+                'usages' => $usages->items(),
+            ],
+            'meta' => $this->paginationMeta($usages),
+        ]);
+    }
+}

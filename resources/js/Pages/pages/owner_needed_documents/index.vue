@@ -40,8 +40,8 @@ export default {
         alertMessage: String,
 
         serviceLocations: {
-            type: Array,
-            default: () => [],
+            type: Object,
+            required: true,
         }
 
 
@@ -49,7 +49,6 @@ export default {
     setup(props) {
         const { t } = useI18n();
         const searchTerm = ref("");
-        const selectedCountry = ref('all');
         const filter = useForm({
             all: "",
             locked: "",
@@ -171,12 +170,11 @@ export default {
                 const params = filter.data();
                 params.search = searchTerm.value;
                 params.page = page;
-                params.service_location_id = selectedCountry.value || 'all';
                 const response = await axios.get(`/owner-needed-documents/list`, { params });
                 results.value = response.data.results;
                 paginator.value = response.data.paginator;
                 updatePaginatorOptions(paginator.value.total);// Update paginator options dynamically
-
+                
                 modalFilter.value = false;
             } catch (error) {
                 console.error(t('error_fetching_documents'), error);
@@ -188,7 +186,7 @@ export default {
         };
 
         const editData = async (result) =>  {
-            router.get(`/owner-needed-documents/edit/${result.id}`);
+            router.get(`/owner-needed-documents/edit/${result.id}`); 
         };
         const updatePaginatorOptions = () => {
             paginatorOption.value = [10, 25, 50, 100,200,500]; // Default static options
@@ -210,7 +208,6 @@ export default {
             deleteData,
             dismissMessage,
             searchTerm,
-            selectedCountry,
             paginator,
             toggleActiveStatus,
             modalFilter,
@@ -220,8 +217,7 @@ export default {
             handlePageChanged,
             editData,
             paginatorOption,
-            changeEntriesPerPage,
-            serviceLocations: props.serviceLocations
+            changeEntriesPerPage
         };
     },
     computed: {
@@ -265,15 +261,6 @@ export default {
                             </BCol>
                             <BCol md="auto" class="ms-auto">
                                 <div class="d-flex align-items-center gap-2">
-                                    <div class="d-flex align-items-center me-2">
-                                        <label class="me-2 text-muted">{{$t("country")}}</label>
-                                        <select v-model="selectedCountry" @change="fetchDatas(1)" class="form-select form-select-sm w-auto">
-                                            <option value="all">{{$t("all")}}</option>
-                                            <option v-for="location in serviceLocations" :key="location.id" :value="location.id">
-                                                {{ location.name || 'N/A' }}
-                                            </option>
-                                        </select>
-                                    </div>
                                     <!-- <searchbar></searchbar> -->
                                     <!-- <BButton variant="danger" @click="rightOffcanvas = true"><i
                                             class="ri-filter-2-line me-1 align-bottom"></i> {{$t("filters")}}</BButton> -->
@@ -293,7 +280,6 @@ export default {
                                     <tr>
                                         <th scope="col"> {{$t("name")}}</th>
                                         <th scope="col"> {{$t("document_type")}}</th>
-                                        <th scope="col"> {{$t("country")}}</th>
                                         <th scope="col"> {{$t("has_expiry_date")}}</th>
                                         <th scope="col"> {{$t("status")}}</th>
                                         <th scope="col"> {{$t("action")}}</th>
@@ -304,7 +290,6 @@ export default {
                                         <!-- <td>{{ index+1 }}</td> -->
                                         <td>{{ result.name }}</td>
                                         <td>{{ result.doc_type }}</td>
-                                        <td>{{ result.country || 'N/A' }}</td>
                                         <td>{{ result.has_expiry_date ? 'Yes' : "No" }}</td>
                                         <td v-if="permissions.includes('toggle-owner-needed-document')">
                                             <div :class="{
@@ -315,7 +300,7 @@ export default {
                                                 }">
                                                 <input class="form-check-input" type="checkbox" role="switch" @click.prevent="toggleActiveStatus(result.id,!result.active)" :id="'status_'+result.id" :checked="result.active">
                                             </div>
-                                        </td>
+                                        </td>                                      
                                         <td>
                                             <BButton @click.prevent="editData(result)" v-if="permissions.includes('edit-owner-needed-document')"
                                                 class="btn btn-soft-warning btn-sm m-2"

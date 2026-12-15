@@ -62,6 +62,7 @@
                 <th>Status</th>
                 <th>Subscription Status</th>
                 <th>Subscription Details</th>
+                <th>Commission Group</th>
             </tr>
         </thead>
         <tbody>
@@ -103,10 +104,11 @@
                             -
                         @endif
                     </td>
+                    <td>{{ $driver->owner_id ? '-' : ($driver->commissionGroup->name ?? 'Default') }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="10" class="no-data">No Data Found</td>
+                    <td colspan="11" class="no-data">No Data Found</td>
                 </tr>
             @endforelse
         </tbody>

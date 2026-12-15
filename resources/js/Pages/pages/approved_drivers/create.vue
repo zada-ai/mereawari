@@ -3,7 +3,7 @@ import { Head, useForm, router } from '@inertiajs/vue3';
 import Layout from "@/Layouts/main.vue";
 import PageHeader from "@/Components/page-header.vue";
 import Pagination from "@/Components/Pagination.vue";
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch } from "vue";
 import axios from "axios";
 import imageUpload from "@/Components/widgets/imageUpload.vue";
 import Multiselect from "@vueform/multiselect";
@@ -29,8 +29,7 @@ export default {
     serviceLocations: Array,
     vehicleTypes: Array,   
     app_for: String,
-    selected_vehicle_type:Array,
-    owners: Array,
+    selected_vehicle_type:Array, 
     validate: Function, // Define the prop to receive the method
     countries: Array,
     default_dial_code: String,
@@ -38,6 +37,7 @@ export default {
     user: Array,
     default_country_id: Number, // Ensure this is provided from the parent component or initialized    
     preferences: Object,
+    commissionGroups: { type: Array, default: () => [] },
     
   },
   setup(props) {
@@ -51,7 +51,6 @@ export default {
     const form = useForm({
       name: props.driver ? props.driver.name || "" : "",
       service_location_id: props.driver ? props.driver.service_location_id || "" : "",
-      zone_id: props.driver ? props.driver.zone_id || "" : "",
       mobile: props.driver ? props.driver.mobile || "" : "",
       email: props.driver ? props.driver.email || "" : "",
       gender: props.driver ? props.driver.gender || "" : "",
@@ -61,19 +60,13 @@ export default {
       vehicle_model: props.driver ? props.driver.custom_model || "" : "",
       car_color: props.driver ? props.driver.car_color || "" : "",
       car_number: props.driver ? props.driver.car_number || "" : "",
-      banner_promotion_plan: props.driver ? props.driver.banner_promotion_plan || "" : "",
-      driver_owner_id: props.driver ? props.driver.driver_owner_id || "" : "",
       profilePictureFile: null,
       profile_picture: props.driver ? props.driver.profile_picture || "" : "",
       country: props.driver ? props.driver.country.id || "" : null, // Assuming country is an object with an ID
       password: props.driver ? props.driver.password || "" : "",
       confirm_password: props.driver ? props.driver.password || "" : "",
       preference: props.driver ? props.driver.preference || [] : [],
-    });
-    const filteredVehicleTypes = computed(() => {
-      return props.vehicleTypes.filter(vehicle =>
-        vehicle.is_taxi === form.transport_type
-      );
+      commission_group_id: props.driver ? props.driver.commission_group_id || "" : "",
     });
     const validationRules = {
       name: { required: true },
@@ -93,33 +86,6 @@ export default {
     };
     const validationRef = ref(null);
     const errors = ref({});
-
-    // Zones dropdown that depends on the selected service_location (Country).
-    const zones = ref([]);
-    const loadingZones = ref(false);
-    const fetchZonesFor = async (serviceLocationId) => {
-      if (!serviceLocationId) { zones.value = []; return; }
-      loadingZones.value = true;
-      try {
-        const res = await axios.get(`/zones/by-service-location/${serviceLocationId}`);
-        zones.value = res.data.zones || [];
-      } catch (err) {
-        console.error('Failed to fetch zones', err);
-        zones.value = [];
-      } finally {
-        loadingZones.value = false;
-      }
-    };
-    watch(() => form.service_location_id, (newId, oldId) => {
-      // On a real change (not initial hydrate), clear the picked zone.
-      if (oldId !== undefined && oldId !== newId) {
-        form.zone_id = "";
-      }
-      fetchZonesFor(newId);
-    });
-    onMounted(() => {
-      if (form.service_location_id) fetchZonesFor(form.service_location_id);
-    });
     const successMessage = ref(props.successMessage || '');
     const alertMessage = ref(props.alertMessage || '');
     const isButtonDisabled = ref(false);
@@ -276,7 +242,6 @@ export default {
       errors,
       selectCountry,
       selectedCountry,
-      filteredVehicleTypes,
       searchQuery,
       filteredCountries,
       onFileChange,
@@ -284,9 +249,7 @@ export default {
       driverProfilePictureUrl,
       handleImageSelected,
       handleImageRemoved,
-      isButtonDisabled,
-      zones,
-      loadingZones,
+      isButtonDisabled
     };
   }
 };
@@ -318,30 +281,6 @@ export default {
               </option>
             </select>
             <span v-for="(error, index) in errors.service_location_id" :key="index" class="text-danger">{{ error }}</span>
-          </div>
-        </div>
-        <div class="col-12">
-          <div class="mb-3">
-            <label for="zone_id" class="form-label">Zone</label>
-            <select id="zone_id" class="form-select" v-model="form.zone_id" :disabled="!form.service_location_id || loadingZones">
-              <option value="">{{ loadingZones ? 'Loading zones…' : (!form.service_location_id ? '— select a country first —' : (zones.length ? 'Select a zone' : 'No zones for this country')) }}</option>
-              <option v-for="z in zones" :key="z.id" :value="z.id">{{ z.name }}</option>
-            </select>
-            <span v-for="(error, index) in errors.zone_id" :key="index" class="text-danger">{{ error }}</span>
-          </div>
-        </div>
-        <div class="col-12" v-if="$page.props.auth.user.is_super_admin">
-          <div class="mb-3">
-            <label for="driver_owner_id" class="form-label">{{$t("Franchiser")}}
-              <span class="text-danger">*</span>
-            </label>
-            <select id="driver_owner_id" class="form-select" v-model="form.driver_owner_id">
-              <option disabled value="">{{$t("select")}}</option>
-              <option v-for="owner in owners" :key="owner.id" :value="owner.id">
-                {{ owner.company_name }}
-              </option>
-            </select>
-            <span v-for="(error, index) in errors.driver_owner_id" :key="index" class="text-danger">{{ error }}</span>
           </div>
         </div>
         <div class="col-sm-6">
@@ -441,7 +380,7 @@ export default {
             </label>
             <select id="vehicle_type" class="form-select" v-model="form.vehicle_type">
               <option disabled value="">{{$t("select")}}</option>
-              <option v-for="vehicle in filteredVehicleTypes" :key="vehicle.id" :value="vehicle.id">
+              <option v-for="vehicle in vehicleTypes" :key="vehicle.id" :value="vehicle.id">
                 {{ vehicle.name }}
               </option>
             </select>
@@ -484,16 +423,15 @@ export default {
             <span v-if="errors.car_number" class="text-danger">{{ errors.car_number }}</span>
           </div>
         </div>
-        <div class="col-sm-6">
+        <div class="col-sm-6" v-if="commissionGroups.length && !driver?.owner_id">
           <div class="mb-3">
-            <label for="banner_promotion_plan" class="form-label">{{$t("banner_promotion_plan")}}
-            </label>
-            <select id="banner_promotion_plan" class="form-select" v-model="form.banner_promotion_plan">
-              <option value="">{{$t("select_plan")}}</option>
-              <option value="weekly">{{$t("weekly")}}</option>
-              <option value="monthly">{{$t("monthly")}}</option>
+            <label for="commission_group_id" class="form-label">{{$t("commission_group")}}</label>
+            <select id="commission_group_id" class="form-select" v-model="form.commission_group_id">
+              <option value="">{{$t("default_zone_commission")}}</option>
+              <option v-for="group in commissionGroups" :key="group.id" :value="group.id">
+                {{ group.name }} ({{ group.commission_type == 1 ? group.commission_value + '%' : group.commission_value }})
+              </option>
             </select>
-            <span v-if="errors.banner_promotion_plan" class="text-danger">{{ errors.banner_promotion_plan }}</span>
           </div>
         </div>
         <div class="col-sm-6" v-if="preferences?.length">

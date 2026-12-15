@@ -343,7 +343,7 @@ const confirmToggle = async (field, value) => {
                       />
                       <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                     </div>
-                  </div>
+                  </div>  
                   <!-- <div class="col-sm-6">
                     <div class="mb-3">
                       <label for="how_many_times_a_driver_can_enable_the_my_route_booking_per_day" class="form-label">{{$t("how_many_times_a_driver_can_enable_the_my_route_booking_per_day")}}</label>

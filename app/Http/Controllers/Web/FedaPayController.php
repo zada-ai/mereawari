@@ -92,29 +92,6 @@ class FedaPayController extends PaymentGatewayController
 
     public function fedapayCheckoutSuccess(ValidatorRequest $request)
     {
-
-        if(get_payment_settings('fedapay_environment') == 'test'){
-            $env = 'sandbox';
-            $secret_key = get_payment_settings('fedapay_test_secret_key');
-        }else{
-            $env = 'live';
-            $secret_key = get_payment_settings('fedapay_live_secret_key');
-        }
-
-        FedaPay::setApiKey($secret_key);
-        FedaPay::setEnvironment($env); // 'sandbox' or 'live'
-
-        $transaction = Transaction::retrieve($request->id,[],[]);
-
-        if(!$transaction || $transaction->status != "approved"){
-            Log::info([
-                'fedapay'=> $request->all(),
-                'transaction' => $transaction
-            ]);
-            return redirect()->route('failure');
-        }
-
-
         $web_booking_value=0;
         $payment = $this->getPaymentDetail($request->transaction_id);
         $transaction_id = $request->transaction_id;
@@ -134,7 +111,9 @@ class FedaPayController extends PaymentGatewayController
         }elseif($payment->status == "F"){
             return view('failure',['failure']);
         }
-        $this->payNow($transaction_id,$this->database);
+        if (!$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\FedaPayVerifier::class, $request->all())) {
+            return view('failure',['failure']);
+        }
 
         $request_id = $payment->request_id;
         $request_detail = RequestModel::where('id', $request_id)->first();

@@ -1,0 +1,165 @@
+{
+  "base_location": {
+    "latitude": 12.9716,
+    "longitude": 77.5946,
+    "city": "Bengaluru",
+    "address_prefix": "MG Road"
+  },
+  "store_count": 120,
+  "cuisines": [
+    { "name": "South Indian", "sort_order": 1 },
+    { "name": "North Indian", "sort_order": 2 },
+    { "name": "Biryani", "sort_order": 3 },
+    { "name": "Chinese", "sort_order": 4 },
+    { "name": "Arabian", "sort_order": 5 },
+    { "name": "Pizza", "sort_order": 6 },
+    { "name": "Burgers", "sort_order": 7 },
+    { "name": "Desserts", "sort_order": 8 },
+    { "name": "Healthy", "sort_order": 9 },
+    { "name": "Chettinad", "sort_order": 10 }
+  ],
+  "restaurants": [
+    {
+      "name": "Annapoorna Kitchen",
+      "description": "Classic South Indian meals, tiffin, and filter coffee.",
+      "cuisines": ["South Indian", "Desserts"],
+      "is_veg_only": true,
+      "rating": 4.6,
+      "minimum_order_value": 149
+    },
+    {
+      "name": "Kovai Biryani House",
+      "description": "Aromatic biryanis and spicy gravies for late-night cravings.",
+      "cuisines": ["Biryani", "South Indian"],
+      "is_veg_only": false,
+      "rating": 4.4,
+      "minimum_order_value": 199
+    },
+    {
+      "name": "Saravana Express",
+      "description": "Quick vegetarian meals and combo thalis.",
+      "cuisines": ["South Indian"],
+      "is_veg_only": true,
+      "rating": 4.3,
+      "minimum_order_value": 129
+    },
+    {
+      "name": "Arabian Grill Hub",
+      "description": "Shawarma, grills, and Arabian platters.",
+      "cuisines": ["Arabian"],
+      "is_veg_only": false,
+      "rating": 4.5,
+      "minimum_order_value": 179
+    },
+    {
+      "name": "Wok Street Chinese",
+      "description": "Noodles, fried rice, and Indo-Chinese favorites.",
+      "cuisines": ["Chinese"],
+      "is_veg_only": false,
+      "rating": 4.2,
+      "minimum_order_value": 159
+    },
+    {
+      "name": "Pizza Borough",
+      "description": "Wood-fired pizzas and garlic breads.",
+      "cuisines": ["Pizza"],
+      "is_veg_only": false,
+      "rating": 4.1,
+      "minimum_order_value": 199
+    },
+    {
+      "name": "Burger Junction",
+      "description": "Gourmet burgers, fries, and milkshakes.",
+      "cuisines": ["Burgers"],
+      "is_veg_only": false,
+      "rating": 4.0,
+      "minimum_order_value": 149
+    },
+    {
+      "name": "North Spice Route",
+      "description": "Curries, naans, and North Indian combos.",
+      "cuisines": ["North Indian"],
+      "is_veg_only": false,
+      "rating": 4.3,
+      "minimum_order_value": 189
+    },
+    {
+      "name": "Chettinad Pepper Pot",
+      "description": "Fiery Chettinad chicken, mutton, and veg specials.",
+      "cuisines": ["Chettinad", "South Indian"],
+      "is_veg_only": false,
+      "rating": 4.7,
+      "minimum_order_value": 219
+    },
+    {
+      "name": "Fresh Bowl Co",
+      "description": "Salads, smoothie bowls, and protein meals.",
+      "cuisines": ["Healthy"],
+      "is_veg_only": true,
+      "rating": 4.4,
+      "minimum_order_value": 169
+    },
+    {
+      "name": "Madras Cafe",
+      "description": "Filter coffee, dosas, and evening snacks.",
+      "cuisines": ["South Indian", "Desserts"],
+      "is_veg_only": true,
+      "rating": 4.5,
+      "minimum_order_value": 99
+    },
+    {
+      "name": "Royal Dum Biryani",
+      "description": "Handi biryanis, kebabs, and raita combos.",
+      "cuisines": ["Biryani", "North Indian"],
+      "is_veg_only": false,
+      "rating": 4.6,
+      "minimum_order_value": 249
+    }
+  ],
+  "category_templates": [
+  {
+    "name": "Bestsellers",
+    "items": [
+      { "name": "Chef Special Combo", "food_type": "veg", "base_price": 199, "has_variants": true },
+      { "name": "House Signature Platter", "food_type": "nonveg", "base_price": 279, "has_variants": true },
+      { "name": "Classic Meal Box", "food_type": "veg", "base_price": 149 },
+      { "name": "Spicy Deluxe Bowl", "food_type": "nonveg", "base_price": 229 },
+      { "name": "Family Feast Pack", "food_type": "nonveg", "base_price": 499, "has_variants": true },
+      { "name": "Lite Bite Snack", "food_type": "veg", "base_price": 99 }
+    ]
+  },
+  {
+    "name": "Mains",
+    "items": [
+      { "name": "Butter Masala Delight", "food_type": "veg", "base_price": 189 },
+      { "name": "Grilled Pepper Chicken", "food_type": "nonveg", "base_price": 249 },
+      { "name": "Steamed Rice Bowl", "food_type": "veg", "base_price": 129 },
+      { "name": "Chef Curry Special", "food_type": "nonveg", "base_price": 269, "has_variants": true },
+      { "name": "Veg Loaded Bowl", "food_type": "veg", "base_price": 179 },
+      { "name": "Smoky Grill Plate", "food_type": "nonveg", "base_price": 299 }
+    ]
+  },
+  {
+    "name": "Starters",
+    "items": [
+      { "name": "Crispy Fry", "food_type": "veg", "base_price": 119 },
+      { "name": "Chilli Tossed Bites", "food_type": "nonveg", "base_price": 159 },
+      { "name": "Golden Fritters", "food_type": "veg", "base_price": 109 },
+      { "name": "Tandoori Starter", "food_type": "nonveg", "base_price": 199, "has_variants": true },
+      { "name": "Soup of the Day", "food_type": "veg", "base_price": 89 },
+      { "name": "Spiced Wings", "food_type": "nonveg", "base_price": 189 }
+    ]
+  },
+  {
+    "name": "Beverages & Desserts",
+    "items": [
+      { "name": "Fresh Lime Soda", "food_type": "veg", "base_price": 59 },
+      { "name": "Cold Coffee", "food_type": "veg", "base_price": 99 },
+      { "name": "Filter Coffee", "food_type": "veg", "base_price": 49 },
+      { "name": "Chocolate Brownie", "food_type": "veg", "base_price": 129 },
+      { "name": "Ice Cream Scoop", "food_type": "veg", "base_price": 79, "has_variants": true },
+      { "name": "Seasonal Fruit Bowl", "food_type": "veg", "base_price": 139 }
+    ]
+  }
+  ]
+}

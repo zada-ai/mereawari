@@ -172,7 +172,6 @@ export default {
           formData.append(`footer[${index}][footer_linkedinlink]`, footer[key].footer_linkedinlink);
         });
 
-      console.log(footer.value);
         if (props.emails && props.emails.id) {
           response = await axios.post(`/mail-template/update/${props.emails.id}`, formData, {
             headers: {
@@ -504,7 +503,7 @@ export default {
                                         {{ stripHtmlTags(footer.footer_copyrights) }}
                                       </p>
                                       <p v-else style="font-family: 'Roboto', sans-serif; font-size: 14px;color: #98a6ad; margin: 0px;">
-                                        2021 Misoftwares & Rights Reserved
+                                        2021 Rebytes & Rights Reserved
                                       </p>
                                     </div>
 

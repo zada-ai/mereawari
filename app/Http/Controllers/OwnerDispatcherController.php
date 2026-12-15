@@ -114,16 +114,10 @@ class OwnerDispatcherController extends StripeController
     public function bookrides(ValidatorRequest $request) {
 
         $owner = null;
-        $owner_driver_ids = null;
-
-        if (auth()->user()->hasRole('owner')) {
+        
+         if (auth()->user()->hasRole('owner')) {
+            // Retrieve the specific owner associated with the authenticated user
             $owner = auth()->user()->owner;
-            if ($owner) {
-                $owner_driver_ids = Driver::where(function ($q) use ($owner) {
-                    $q->where('owner_id', $owner->id)
-                      ->orWhere('driver_owner_id', $owner->id);
-                })->pluck('id')->toArray();
-            }
         }
         $type = [];
         $trip_start_time = $request->query('date'); 
@@ -217,8 +211,7 @@ class OwnerDispatcherController extends StripeController
             'transport_type_outstation' => $transport_type_outstation,'schedule_a_ride'=>$schedule_a_ride,
             'transport_type_rental' =>$transport_type_rental, 'transport_type_regular' =>$transport_type_regular,
             'is_pet_available' => $pet_preference, 'is_luggage_available' => $luggage_preference,'preference'=> $preference,'app_modules' => $app_modules,
-            'package' => $package,'trip_start_time' => $trip_start_time,'booking_details' => $booking_details,'owner' =>$owner,
-            'owner_driver_ids' => $owner_driver_ids
+            'package' => $package,'trip_start_time' => $trip_start_time,'booking_details' => $booking_details,'owner' =>$owner
             ]);   
 
         }else{
@@ -239,8 +232,7 @@ class OwnerDispatcherController extends StripeController
             'transport_type_rental' =>$transport_type_rental, 'transport_type_regular' =>$transport_type_regular,
             'is_pet_available' => $pet_preference, 'is_luggage_available' => $luggage_preference, 'preference'=> $preference,
             'app_modules' => $app_modules,'package' => $package,'trip_start_time' => $trip_start_time,
-            'booking_details' => $booking_details,'type'=> $type, 'owner' => $owner,
-            'owner_driver_ids' => $owner_driver_ids
+            'booking_details' => $booking_details,'type'=> $type, 'owner' => $owner
             ]);
 
     

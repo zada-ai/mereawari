@@ -94,71 +94,7 @@ class SingleLandingPageController extends BaseController
             'adv_box5_title' => 'required',
             'adv_box5_para' => 'required',
             'adv_box5_img' => 'required',
-            'app_works_title' => 'required',
-            'app_works_para' => 'required',
-            'app_works_user_title' => 'required',
-            'app_works_driver_title' => 'required',
-            'user_box1_title' => 'required',
-            'user_box1_para' => 'required',
-            'user_box2_title' => 'required', 
-            'user_box2_para' => 'required',
-            'user_box3_title' => 'required',            
-            'user_box3_para' => 'required',
-            'user_box4_title' => 'required', 
-            'user_box4_para' => 'required', 
-            'driver_box1_title' => 'required',
-            'driver_box1_para' => 'required',
-            'driver_box2_title' => 'required',
-            'driver_box2_para' => 'required',
-            'driver_box3_title' => 'required',
-            'driver_box3_para' => 'required',
-            'driver_box4_title' => 'required',
-            'driver_box4_para' => 'required',
-            'app_user_img'=>'required',
-            'app_driver_img' => 'required',
             'adv_box5_para' => 'required',
-            'why_choose_title' => 'required',
-            'why_choose_box1_title' => 'required',
-            'why_choose_box1_para' => 'required',
-            'why_choose_box2_title' => 'required',
-            'why_choose_box2_para' => 'required',
-            'why_choose_box3_title' => 'required',
-            'why_choose_box3_para' => 'required',
-            'why_choose_box4_title' => 'required', 
-            'why_choose_box4_para' => 'required',
-            'why_choose_img' => 'required',            
-            'about_title_1' => 'required',
-            'about_title_2' => 'required', 
-            'about_img' => 'required', 
-            'about_para' => 'required',
-            'ceo_title_1' => 'required',
-            'ceo_title_2' => 'required',
-            'ceo_para' => 'required',
-            'ceo_img' => 'required',
-            'download_title' => 'required',
-            'download_para' => 'required',
-            'download_user_link_android' => 'required',
-            'download_user_link_apple'=>'required',
-            'download_driver_link_android' => 'required',
-            'download_driver_link_apple' => 'required',
-            'download_img1' => 'required',
-            'download_img2' => 'required',
-            'contact_heading' => 'required',
-            'contact_para' => 'required',
-            'contact_address_title' => 'required',
-            'contact_address' => 'required',
-            'contact_phone_title' => 'required',
-            'contact_phone' => 'required',
-            'contact_mail_title' => 'required',
-            'contact_mail' => 'required',
-            'contact_web_title' => 'required',
-            'contact_web' => 'required',
-            'form_name' => 'required',
-            'form_mail' => 'required',
-            'form_subject' => 'required',
-            'form_message' => 'required',
-            'form_btn' => 'required',
-            'contact_img' => 'required',
             'locale' => 'required',
             'language' => 'required',
         ]);
@@ -211,34 +147,6 @@ class SingleLandingPageController extends BaseController
             foreach ($request->file('adv_box5_img') as $file) {
                 $created_params['adv_box5_img']  = $this->imageUploader->file($file)->saveSingleLandingPage();
             }
-        }
-        if ($uploadedFile = $request->file('app_user_img')) {
-            $created_params['app_user_img'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('app_driver_img')) {
-            $created_params['app_driver_img'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('why_choose_img')) {
-            $created_params['why_choose_img'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('about_img')) {
-            $created_params['about_img'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('ceo_img')) {
-            $created_params['ceo_img'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('download_img1')) {
-            $created_params['download_img1'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('download_img2')) {
-            $created_params['download_img2'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
         }
        
         if ($request->hasFile('contact_img')) {
@@ -295,71 +203,7 @@ class SingleLandingPageController extends BaseController
             'adv_box5_title' => 'required',
             'adv_box5_para' => 'required',
             // 'adv_box5_img' => 'required',
-            'app_works_title' => 'required',
-            'app_works_para' => 'required',
-            'app_works_user_title' => 'required',
-            'app_works_driver_title' => 'required',
-            'user_box1_title' => 'required',
-            'user_box1_para' => 'required',
-            'user_box2_title' => 'required', 
-            'user_box2_para' => 'required',
-            'user_box3_title' => 'required',            
-            'user_box3_para' => 'required',
-            'user_box4_title' => 'required', 
-            'user_box4_para' => 'required', 
-            'driver_box1_title' => 'required',
-            'driver_box1_para' => 'required',
-            'driver_box2_title' => 'required',
-            'driver_box2_para' => 'required',
-            'driver_box3_title' => 'required',
-            'driver_box3_para' => 'required',
-            'driver_box4_title' => 'required',
-            'driver_box4_para' => 'required',
-            'app_user_img'=>'required',
-            'app_driver_img' => 'required',
             'adv_box5_para' => 'required',
-            'why_choose_title' => 'required',
-            'why_choose_box1_title' => 'required',
-            'why_choose_box1_para' => 'required',
-            'why_choose_box2_title' => 'required',
-            'why_choose_box2_para' => 'required',
-            'why_choose_box3_title' => 'required',
-            'why_choose_box3_para' => 'required',
-            'why_choose_box4_title' => 'required', 
-            'why_choose_box4_para' => 'required',
-            'why_choose_img' => 'required',            
-            'about_title_1' => 'required',
-            'about_title_2' => 'required', 
-            'about_img' => 'required', 
-            'about_para' => 'required',
-            'ceo_title_1' => 'required',
-            'ceo_title_2' => 'required',
-            'ceo_para' => 'required',
-            'ceo_img' => 'required',
-            'download_title' => 'required',
-            'download_para' => 'required',
-            'download_user_link_android' => 'required',
-            'download_user_link_apple'=>'required',
-            'download_driver_link_android' => 'required',
-            'download_driver_link_apple' => 'required',
-            'download_img1' => 'required',
-            'download_img2' => 'required',
-            'contact_heading' => 'required',
-            'contact_para' => 'required',
-            'contact_address_title' => 'required',
-            'contact_address' => 'required',
-            'contact_phone_title' => 'required',
-            'contact_phone' => 'required',
-            'contact_mail_title' => 'required',
-            'contact_mail' => 'required',
-            'contact_web_title' => 'required',
-            'contact_web' => 'required',
-            'form_name' => 'required',
-            'form_mail' => 'required',
-            'form_subject' => 'required',
-            'form_message' => 'required',
-            'form_btn' => 'required',
-            // 'contact_img' => 'required',
             'locale' => 'required',
             'language' => 'required',
         ]);
@@ -410,34 +254,6 @@ class SingleLandingPageController extends BaseController
                 $updated_params['adv_box5_img']  = $this->imageUploader->file($file)->saveSingleLandingPage();
             }
         }
-        if ($uploadedFile = $request->file('app_user_img')) {
-            $updated_params['app_user_img'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('app_driver_img')) {
-            $updated_params['app_driver_img'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('why_choose_img')) {
-            $updated_params['why_choose_img'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('about_img')) {
-            $updated_params['about_img'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('ceo_img')) {
-            $updated_params['ceo_img'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('download_img1')) {
-            $updated_params['download_img1'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
-        if ($uploadedFile = $request->file('download_img2')) {
-            $updated_params['download_img2'] = $this->imageUploader->file($uploadedFile)
-                ->saveSingleLandingPage();
-        }
         
         if ($request->hasFile('contact_img')) {
             foreach ($request->file('contact_img') as $file) {
@@ -469,40 +285,45 @@ class SingleLandingPageController extends BaseController
     }
 public function contact_message(Request $request)
 {
-    //  dd($request->all());
-   
-    // Validate the incoming request
-    $request->validate([
-        'name' => 'required',
-        'mail' => 'required',
-        'subject' => 'required',
-        'comments' => 'required',
-        // 'recaptchaResponse' => 'required',
-        'recaptchaResponse' => $request->has('recaptchaResponse') ? 'required' : 'nullable',
-    ]);
-   
-    if ($request->has('recaptchaResponse')) {
-        $recaptchaResponse = $request->recaptchaResponse;
-        $secret_Key = config('services.recaptcha.secret');
+    // Hidden field that only bots fill in: pretend it worked.
+    if ($request->filled('website')) {
+        return response()->json(['successMessage' => 'Message created successfully.'], 201);
+    }
 
+    $recaptchaOn = (int) config('services.recaptcha.enable_recapcha') === 1;
+
+    $request->validate([
+        'name' => 'required|string|max:150',
+        'mail' => 'required|email|max:190',
+        'subject' => 'required|string|max:190',
+        'comments' => 'required|string|max:3000',
+        // Required whenever reCAPTCHA is switched on, not only when the browser happens to send it.
+        'recaptchaResponse' => $recaptchaOn ? 'required|string' : 'nullable',
+    ]);
+
+    if ($recaptchaOn) {
         $recaptchaVerification = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
-            'secret'   => $secret_Key,
-            'response' => $recaptchaResponse,
+            'secret'   => config('services.recaptcha.secret'),
+            'response' => $request->recaptchaResponse,
         ])->json();
 
         if (empty($recaptchaVerification['success'])) {
             return response()->json(['error' => 'reCAPTCHA validation failed.'], 422);
         }
     }
-    // Create a new message
+
     $created_params = $request->only(['name', 'mail', 'subject', 'comments']);
-    //  dd($created_params);
     LandingEmail::create($created_params);
 
-    // Optionally, send the email
-    Mail::to( env('MAIL_FROM_ADDRESS'))->send(new LandingContactEmail($created_params));
+    // The message is already saved; an email problem must not turn that into an error.
+    try {
+        if ($to = env('MAIL_FROM_ADDRESS')) {
+            Mail::to($to)->send(new LandingContactEmail($created_params));
+        }
+    } catch (\Throwable $e) {
+        \Log::warning('Landing contact email failed: ' . $e->getMessage());
+    }
 
-    // Return a response
     return response()->json([
         'successMessage' => 'Message created successfully.',
         'created_params' => $created_params,

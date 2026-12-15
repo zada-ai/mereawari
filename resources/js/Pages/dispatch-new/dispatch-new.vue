@@ -119,7 +119,6 @@ export default {
                     /* Read more about handling dismissals below */
                     result.dismiss === Swal.DismissReason.timer
                 ) {
-                    console.log("I was closed by the timer"); // eslint-disable-line
                 }
             });
         },
@@ -144,7 +143,6 @@ export default {
                 ":" +
                 "00"; // Always set seconds to 00
 
-            console.log("Formatted Time:", formattedTime);
             return formattedTime;
             // return now;
         },
@@ -1548,7 +1546,6 @@ export default {
                         },
                     }).then((result) => {
                         if ( result.dismiss === Swal.DismissReason.timer ) {
-                            console.log("I was closed by the timer");
                         }
                         enableBooking.value = true;
                     });
@@ -1626,7 +1623,6 @@ export default {
         const fetchRecentSearches = async () => {
             try {
                 const response = await axios.get( `/dispatch/fetch-user-detail`, { params: { mobile: form.mobile } } );
-                console.log(response);
                 recentSearches.value = response.data.data;
             } catch (error) {
                 recentSearches.value = [];

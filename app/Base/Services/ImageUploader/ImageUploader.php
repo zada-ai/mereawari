@@ -307,12 +307,14 @@ class ImageUploader implements ImageUploaderContract
         $fileName = "firebase.json";
         if($result['status'])
         {
-            $filePath = storage_path('push-configurations/'.$fileName.'');
+            // Private storage only (see App\Support\FirebaseCredentials), never public/.
+            $filePath = \App\Support\FirebaseCredentials::privatePath();
 
             if (File::exists($filePath)) {
                  File::delete($filePath);
             }
-            $image->move(storage_path('push-configurations'), $fileName);
+            $image->move(dirname($filePath), $fileName);
+            @chmod($filePath, 0600);
             $result['file_name'] = $fileName;
         }
 
@@ -333,7 +335,13 @@ class ImageUploader implements ImageUploaderContract
         
         // Store the file in the 'public' disk under the specified path
         $path = Storage::disk('local')->putFileAs($filePath, $image, $filename);
-    
+
+        // putFileAs returns false when the file could not be written (for example a folder PHP cannot write to).
+        // Saving the filename anyway leaves a broken image behind, so stop here with a clear error.
+        if ($path === false) {
+            throw new \RuntimeException("Could not save the vehicle type image to [{$filePath}]. Check that the storage folder is writable by the web server.");
+        }
+
         return $filename; // Return the relative path (including filename) for storage in your database
     }
     /**
@@ -576,37 +584,37 @@ class ImageUploader implements ImageUploaderContract
         return $filename;
     }
 
-    public function savePopularCityImage()
-    {
-        $this->validateFile();
-
-        $config = $this->config('cities.upload.images');
-
-        $image = $this->file;
-        $file_format = $image->getClientOriginalExtension();
-        $filename = $this->hashGenerator->extension($file_format)->make();
-        // $filePath = data_get($config, 'path');
-        // Storage::disk('public')->putFileAs($filePath, $image, $filename);
-        $filePath = file_path(data_get($config, 'path'),'');
-        $path = Storage::disk('local')->putFileAs($filePath, $image, $filename);
-
-        return $filename;
-    }
-
 
     public function OnboardingImage()
     {
         $this->validateFile();
 
         $config = $this->config('onboarding.upload');
+        $maxWidth = (int) data_get($config, 'image.store_resolution', 750);
+        $filePath = rtrim(file_path(data_get($config, 'path'), ''), '/');
 
-        $image = $this->file;
-        $file_format = $image->getClientOriginalExtension();
-        $filename = $this->hashGenerator->extension($file_format)->make();
-        $filePath = file_path(data_get($config, 'path'),'');
-        $path = Storage::disk('local')->putFileAs($filePath, $image, $filename);
+        // Resize/compress for fast mobile onboarding loads (keep JPEG for broad compatibility).
+        try {
+            $manager = new \Intervention\Image\ImageManager(
+                new \Intervention\Image\Drivers\Gd\Driver()
+            );
+            $encoded = $manager
+                ->read($this->file->getPathname())
+                ->scaleDown(width: max(320, $maxWidth))
+                ->toJpeg(quality: 78);
 
-        return $filename;
+            $filename = $this->hashGenerator->extension('jpg')->make();
+            Storage::disk('local')->put($filePath.'/'.$filename, (string) $encoded);
+
+            return $filename;
+        } catch (\Throwable $e) {
+            $image = $this->file;
+            $file_format = $image->getClientOriginalExtension();
+            $filename = $this->hashGenerator->extension($file_format)->make();
+            Storage::disk('local')->putFileAs($filePath, $image, $filename);
+
+            return $filename;
+        }
     }
 
     public function saveLandingHomeImage()
@@ -887,5 +895,22 @@ class ImageUploader implements ImageUploaderContract
     
         return $filename;
     }
+    public function savePopularCityImage()
+    {
+        $this->validateFile();
+
+        $config = $this->config('cities.upload.images');
+
+        $image = $this->file;
+        $file_format = $image->getClientOriginalExtension();
+        $filename = $this->hashGenerator->extension($file_format)->make();
+        // $filePath = data_get($config, 'path');
+        // Storage::disk('public')->putFileAs($filePath, $image, $filename);
+        $filePath = file_path(data_get($config, 'path'),'');
+        $path = Storage::disk('local')->putFileAs($filePath, $image, $filename);
+
+        return $filename;
+    }
+
 
 }

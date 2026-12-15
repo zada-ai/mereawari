@@ -73,6 +73,9 @@ class ClearOtp extends Command
                 }         
         }
 
+        // Mobile OTP rows (issued codes and "verified" proofs) are short lived: purge anything older than an hour.
+        \App\Models\MobileOtp::where('updated_at', '<', $currentTime->copy()->subHour())->delete();
+
         $peak_zones = PeakZone::whereRaw('UNIX_TIMESTAMP(end_time) < ?', [$currentTime->timestamp])->get();
 
         foreach ($peak_zones as $peakZone) {

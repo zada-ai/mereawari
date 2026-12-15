@@ -32,7 +32,6 @@ export default {
             const bounds = new google.maps.LatLngBounds();
                 // Adjust map center and zoom to fit the polygon
             zone.forEach((polygon) => {
-                console.log(polygon);
 
             const polygonCoordinates = polygon.map(point => ({
                 lat: point.lat,

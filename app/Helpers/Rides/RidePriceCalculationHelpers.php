@@ -46,10 +46,6 @@ trait RidePriceCalculationHelpers
         $is_round = (integer)get_settings('can_round_the_bill_values');
         
         $is_surge_applied = false;
-        $eta_rates_locked = false;
-        $zone_surge_price = null;
-        $peak_zone = null;
-        $surge_percent = 0;
         
         /**
          * Distance price calculation starts here
@@ -65,7 +61,6 @@ trait RidePriceCalculationHelpers
             $price_per_distance = $eta_detail->price_per_distance;
             $price_per_time = $eta_detail->price_per_time;
             $is_surge_applied = $request_detail->is_surge_applied;
-            $eta_rates_locked = true;
 
             goto endCalculation;
         }
@@ -142,9 +137,7 @@ trait RidePriceCalculationHelpers
         }
 
         // Peak Zone surge
-        $peak_lat = $pick_lat ?: request()->pick_lat;
-        $peak_lng = $pick_lng ?: request()->pick_lng;
-        $peak_zone = find_peak_zone($peak_lat, $peak_lng, $current_time);
+        $peak_zone = find_peak_zone(request()->pick_lat,request()->pick_lng, $current_time);
 
         if($peak_zone){
             
@@ -380,7 +373,7 @@ if($isSharedRide){
 
         }else{
             
-            $cancellation_fee = RequestCancellationFee::where('user_id',auth()->user()->id)->where('is_paid',0)->sum('cancellation_fee');
+            $cancellation_fee = RequestCancellationFee::where('user_id',auth()->id() ?? $user_id)->where('is_paid',0)->sum('cancellation_fee');
 
             $cancellation_fee = round($cancellation_fee,2);
 
@@ -441,10 +434,14 @@ if($isSharedRide){
         if($driver && $driver->owner_id != NULL){
 
             $admin_commission_type_for_driver = $zone_type->admin_commission_type_for_owner ?? 0;
-            $service_fee_for_driver = $zone_type->admin_commission_from_driver ?? 0;
+            $service_fee_for_driver = $zone_type->admin_commission_for_owner ?? 0;
         }else {
             $admin_commission_type_for_driver = $zone_type->admin_commission_type_from_driver ?? 0;
             $service_fee_for_driver = $zone_type->admin_commission_from_driver ?? 0;
+        }
+
+        if ($override = $driver?->commissionGroupOverride()) {
+            [$admin_commission_type_for_driver, $service_fee_for_driver] = $override;
         }
 
         if($admin_commission_type_for_driver==1){
@@ -517,32 +514,32 @@ if($isSharedRide){
 
         }
         $franchise_commission_amount = 0;
-        // if( get_settings('franchise-addons') == 1){
-        //     if($request_detail){            
-        //         $franchise = Franchise::where('id',$request_detail->franchise_owner_id)->where('approve', 1)->first();
-        //         Log::info([
-        //             'franchise' => $franchise,
-        //             'zone_type' => $zone_type,
-        //         ]);
-        //         if ($franchise  && $zone_type) {
-        //             $franchise_zone_type = ZoneType::where('zone_id',$franchise->zone_id)->where('active', true)->where('type_id',$zone_type->type_id)->where('drop_zone',null)->first();
-        //               Log::info([
-        //             'franchise_zone_type' => $franchise_zone_type,
-        //             ]);
-        //             if ($franchise_zone_type) {
-        //                 if ($franchise_zone_type->franchise_commision_type == 1) {
-        //                 // percentage
-        //                    $franchise_commission_amount = $total_amount * ($franchise_zone_type->franchise_commision / 100);
-        //                 } else {
+        if( get_settings('franchise-addons') == 1){
+            if($request_detail){            
+                $franchise = Franchise::where('id',$request_detail->franchise_owner_id)->where('approve', 1)->first();
+                Log::info([
+                    'franchise' => $franchise,
+                    'zone_type' => $zone_type,
+                ]);
+                if ($franchise  && $zone_type) {
+                    $franchise_zone_type = ZoneType::where('zone_id',$franchise->zone_id)->where('active', true)->where('type_id',$zone_type->type_id)->where('drop_zone',null)->first();
+                      Log::info([
+                    'franchise_zone_type' => $franchise_zone_type,
+                    ]);
+                    if ($franchise_zone_type) {
+                        if ($franchise_zone_type->franchise_commision_type == 1) {
+                        // percentage
+                           $franchise_commission_amount = $total_amount * ($franchise_zone_type->franchise_commision / 100);
+                        } else {
 
-        //                   // fixed amount
-        //                    $franchise_commission_amount = $franchise_zone_type->franchise_commision;
-        //                 }
-        //             }
-        //         } 
-        //     }
+                          // fixed amount
+                           $franchise_commission_amount = $franchise_zone_type->franchise_commision;
+                        }
+                    }
+                } 
+            }
 
-        // }
+        }
 
 
         if($request_detail){
@@ -584,24 +581,9 @@ if($isSharedRide){
             }
 
             $this->persistRidePricingAudit($request_detail, 'final', $result, [
-                'surge_percent' => $surge_percent,
-                'surge' => $zone_surge_price ? [
-                    'id' => $zone_surge_price->id,
-                    'day' => $zone_surge_price->day,
-                    'start_time' => $zone_surge_price->start_time,
-                    'end_time' => $zone_surge_price->end_time,
-                    'value' => $zone_surge_price->value,
-                ] : null,
-                'peak' => $peak_zone ? [
-                    'id' => $peak_zone->id ?? null,
-                    'name' => $peak_zone->name ?? null,
-                    'distance_price_percentage' => $peak_zone->distance_price_percentage ?? null,
-                ] : null,
-                'eta_rates_locked' => $eta_rates_locked,
                 'waiting_time' => $waiting_time,
-                'waiting_charge_per_min' => $type_prices->waiting_charge ?? 0,
-                'surge_skip_reason' => $zone_surge_price ? null : 'No matching surge window for day/time',
-                'peak_skip_reason' => $peak_zone ? null : 'Pickup not in an active peak zone',
+                'airport_surge_fee' => $airport_surge_fee,
+                'is_surge_applied' => $is_surge_applied ?? false,
             ]);
 
         return $result;
@@ -611,7 +593,7 @@ if($isSharedRide){
 
 
         // return calculated params for eta
-        $eta_result = (object)[
+        return (object)[
                 'distance' => $total_distance,
                 'base_distance' => $base_distance,
                 'base_price' => $base_price,
@@ -635,42 +617,12 @@ if($isSharedRide){
                 'wait_duration' =>$wait_duration,
                 'duration' => $duration,
                 'is_surge_applied' => $is_surge_applied,
-                'airport_surge_fee'=>$airport_surge_fee,
-                '_audit_context' => [
-                    'surge_percent' => $surge_percent,
-                    'surge' => $zone_surge_price ? [
-                        'id' => $zone_surge_price->id,
-                        'day' => $zone_surge_price->day,
-                        'start_time' => $zone_surge_price->start_time,
-                        'end_time' => $zone_surge_price->end_time,
-                        'value' => $zone_surge_price->value,
-                    ] : null,
-                    'peak' => $peak_zone ? [
-                        'id' => $peak_zone->id ?? null,
-                        'name' => $peak_zone->name ?? null,
-                        'distance_price_percentage' => $peak_zone->distance_price_percentage ?? null,
-                    ] : null,
-                    'eta_rates_locked' => false,
-                    'waiting_charge_per_min' => $type_prices->waiting_charge ?? 0,
-                    'surge_skip_reason' => $zone_surge_price ? null : 'No matching surge window for day/time',
-                    'peak_skip_reason' => $peak_zone ? null : 'Pickup not in an active peak zone',
-                ],
+                'airport_surge_fee'=>$airport_surge_fee
             ];
 
-        return $eta_result;
 
 
 
-
-    }
-
-    protected function persistRidePricingAudit($request_detail, string $phase, $result, array $context = []): void
-    {
-        if (!$request_detail) {
-            return;
-        }
-
-        RidePricingAuditWriter::write($request_detail, $phase, $result, $context);
     }
 
     protected function calculateRentalRideFares($zone_type_price, $distance, $duration, $waiting_time, $coupon_detail,$request_detail,$airport_surge_fee){
@@ -695,7 +647,6 @@ if($isSharedRide){
         $current_time = $current_time->toTimeString();
 
         $zone_surge_price = $request_detail->zoneType->zoneSurge()->where('day',$day)->whereTime('start_time','<=',$current_time)->whereTime('end_time','>=',$current_time)->first();
-        $surge_percent = 0;
 
         if($zone_surge_price){
 
@@ -769,6 +720,10 @@ if($isSharedRide){
         }else {
             $admin_commission_type_for_driver = $zone_type_price->admin_commission_type_from_driver ?? 0;
             $service_fee_for_driver = $zone_type_price->admin_commission_from_driver ?? 0;
+        }
+
+        if ($override = $driver?->commissionGroupOverride()) {
+            [$admin_commission_type_for_driver, $service_fee_for_driver] = $override;
         }
         
         if($admin_commision_type==1){
@@ -881,7 +836,7 @@ if($isSharedRide){
         }
 
         //  $driver_commision -= $admin_commision_with_tax;
-        $result = [
+        return $result = [
         'base_price'=>$base_price,
         'base_distance'=>$zone_type_price->free_distance,
         'price_per_distance'=>$price_per_distance ?? 0,
@@ -902,22 +857,24 @@ if($isSharedRide){
         'total_time'=>$duration,
         'airport_surge_fee'=>$airport_surge_fee,        
         'agent_commision' => $commission_amount,
-        'franchise_owner_commision'=>$franchise_commission_amount,
-        'is_surge_applied' => (bool) ($request_detail->is_surge_applied ?? false),
+        'franchise_owner_commision'=>$franchise_commission_amount
         ];
 
         $this->persistRidePricingAudit($request_detail, 'final', $result, [
-            'surge_percent' => $surge_percent ?? 0,
-            'surge' => isset($zone_surge_price) && $zone_surge_price ? [
-                'id' => $zone_surge_price->id,
-                'day' => $zone_surge_price->day,
-                'value' => $zone_surge_price->value,
-            ] : null,
             'waiting_time' => $waiting_time,
-            'waiting_charge_per_min' => $zone_type_price->waiting_charge ?? 0,
+            'airport_surge_fee' => $airport_surge_fee,
         ]);
 
         return $result;
+    }
+
+    protected function persistRidePricingAudit($request_detail, string $phase, $result, array $context = []): void
+    {
+        if (!$request_detail) {
+            return;
+        }
+
+        RidePricingAuditWriter::write($request_detail, $phase, $result, $context);
     }
 
     protected function calculateRidePreference($ridePreferences,$zoneType,$request_detail = null) {
@@ -968,10 +925,17 @@ if($isSharedRide){
                 $fixed_charges += $package_price->admin_commission_from_owner;
             }
         }else {
-            if($package_price->admin_commission_type_from_driver == 1){
-                $percentage_charges += $package_price->admin_commission_from_driver;
+            $driver_commission_type = $package_price->admin_commission_type_from_driver;
+            $driver_commission_value = $package_price->admin_commission_from_driver;
+
+            if ($override = $driver?->commissionGroupOverride()) {
+                [$driver_commission_type, $driver_commission_value] = $override;
+            }
+
+            if($driver_commission_type == 1){
+                $percentage_charges += $driver_commission_value;
             }else{
-                $fixed_charges += $package_price->admin_commission_from_driver;
+                $fixed_charges += $driver_commission_value;
             }
         }
         

@@ -140,7 +140,6 @@ export default {
           formData.append(`push_body[${langCode}]`, form.push_body[langCode]);
         });
 
-        console.log("formdata", form.data());
         
         if (props.notification && props.notification.id) {
           response = await axios.post(`/notification-channel/update-push-template/${props.notification.id}`, formData, {

@@ -1,0 +1,4 @@
+<script>
+import Page from '../../../../../../modules/Ecommerce/resources/js/Pages/store/branch-documents/document-upload.vue';
+export default Page;
+</script>

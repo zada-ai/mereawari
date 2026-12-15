@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Api\V1\Driver\OnlineOfflineController;
 use Kreait\Firebase\Contract\Database;
 use App\Services\Auth\SocialIdentityService;
+use App\Services\Auth\OtpVerificationService;
 
 class LoginController extends BaseLoginController
 {
@@ -41,7 +42,6 @@ class LoginController extends BaseLoginController
     public function loginUser(GenericAppLoginRequest $request)
     {
 
-        \Log::info("LOGIN-DEBUG user/login", ["mobile" => (string) $request->input("mobile"), "country" => $request->input("country"), "country_code" => $request->input("country_code"), "keys" => array_keys($request->except(["password", "otp"]))]); // LOGIN-DEBUG
         return $this->loginUserAccountApp($request, Role::USER);
     }
 
@@ -173,7 +173,14 @@ class LoginController extends BaseLoginController
                 'name' => $profile['name'] ?? null,
             ]);
 
+            // The mobile is client supplied: only trust it (to link/create an account) once its owner
+            // proved it server-side. Burned below after a successful login.
+            $otpService = app(OtpVerificationService::class);
+            $mobileVerified = $request->filled('mobile')
+                && $otpService->verifyMobileForRequest($request, (string) $request->input('mobile'), false);
+
             $user = $social->findOrCreateUserForRole($profile, Role::USER, [
+                'mobile_verified' => $mobileVerified,
                 'mobile' => $request->input('mobile'),
                 'country' => $request->input('country'),
                 'name' => $profile['name'] ?? $request->input('name'),
@@ -204,6 +211,9 @@ class LoginController extends BaseLoginController
             if ($e->getMessage() === 'mobile_required') {
                 return $this->respondBadRequest('Mobile number is required to complete signup');
             }
+            if ($e->getMessage() === 'mobile_not_verified') {
+                return $this->respondBadRequest('Mobile number must be verified with an OTP before signup');
+            }
             if ($e->getMessage() === 'social_identifier_already_linked') {
                 return $this->respondBadRequest('Mail or mobile number already with another account');
             }
@@ -218,6 +228,10 @@ class LoginController extends BaseLoginController
 
         if (!$user->isActive()) {
             $this->throwAccountDisabledException('oauth_token');
+        }
+
+        if (!empty($mobileVerified) && !$request->filled('firebase_id_token')) {
+            app(OtpVerificationService::class)->consumeVerifiedMobile((string) $request->input('mobile'));
         }
 
         // Issue Sanctum token for the app.
@@ -244,16 +258,8 @@ class LoginController extends BaseLoginController
             $profile['name'] = $displayName;
         }
 
-        if (empty($profile['email']) && $this->requestHasAny($request, ['email'])) {
-            $profile['email'] = (string) $this->requestValue($request, ['email']);
-        }
-
-        if (empty($profile['provider_id'])) {
-            $userIdentifier = (string) $this->requestValue($request, ['user_identifier', 'userIdentifier'], '');
-            if ($userIdentifier !== '') {
-                $profile['provider_id'] = $userIdentifier;
-            }
-        }
+        // Identity (subject / e-mail) comes ONLY from the verified Apple token. The client-supplied
+        // email / user_identifier are unauthenticated and must never select or link an account.
 
         return $profile;
     }
@@ -405,39 +411,24 @@ class LoginController extends BaseLoginController
  */
 public function mobileOtp(Request $request)
 {
+    $request->validate([
+        'mobile' => 'required|string|max:18',
+        'country_code' => 'sometimes|nullable|string|max:8',
+    ]);
+
     $mobile = $request->mobile;
-    $otp = rand(100000, 999999);
-
-    if(env('APP_FOR')=='demo'){
-
-        $otp = '123456';
-    }
-
     $country_code = $request->country_code;
 
-// Log::info("Sms Api Calls");
+    // Cryptographically random, stored with a fresh timestamp and reset to "unverified".
+    $otp = app(OtpVerificationService::class)->issueMobile((string) $mobile);
 
-    // Check if an OTP already exists for the given mobile number
-    $existingOtp = MobileOtp::where('mobile', $mobile)->first();
-
-    if ($existingOtp) {
-        // Update the existing record with the new OTP
-        $existingOtp->otp = $otp;
-        $existingOtp->updated_at = now();
-        $existingOtp->save();
-    } else {
-        // Create a new record if no existing record is found
-        MobileOtp::create(['mobile' => $mobile, 'otp' => $otp]);
-    }
-
-    if(env('APP_FOR')=='demo'){
-
+    if (OtpVerificationService::testModeEnabled()) {
+        // Test OTP: code 123456 was issued above; no SMS is sent.
         return $this->respondSuccess();
     }
 
-    $zoneId = class_exists(\App\ZoneWise\ZoneContext::class) ? \App\ZoneWise\ZoneContext::get()->settingsZone() : null;
     $active_sms_gateway = get_active_sms_settings();
-    \Log::info("[OTP Trigger] Mobile: {$country_code}{$mobile} | Zone: " . ($zoneId ?: 'NULL') . " | Active Gateway: " . ($active_sms_gateway ?: 'NONE'));
+// Log::info("Active sms gatway".$active_sms_gateway);
 
     if (method_exists($this, $method = $active_sms_gateway)) {
          return $user = $this->{$method}($mobile, $otp, $country_code);
@@ -643,24 +634,6 @@ public function mobileOtp(Request $request)
 
     }
 
-//pingzaar  PINGZAAR: OTP by SIM SMS and/or WhatsApp
-    public function enable_pingzaar($mobile, $otp, $country_code)
-    {
-        $message = \App\Models\MobileOtp::composeOtpMessage((string) $otp);
-        [$ok, $err] = \App\Services\PingZaar\PingZaarOtp::send((string) $country_code, (string) $mobile, $message);
-        return $ok ? $this->respondSuccess() : $this->respondFailed('OTP could not be sent. Please try again.');
-    }
-
-//h3techs
-    public function enable_h3($mobile, $otp, $country_code)
-    {
-        $fullMobile = \App\Models\MobileOtp::formatFullMobile($country_code, $mobile);
-        $message    = \App\Models\MobileOtp::composeOtpMessage($otp);
-        $response   = send_h3_sms($fullMobile, $message);
-        Log::info("H3Techs SMS sent to $fullMobile", ['response' => $response]);
-        return $this->respondSuccess();
-    }
-
 //smsala
     public function enable_sms_ala($mobile,$otp,$country_code)
     {
@@ -802,114 +775,6 @@ public function enable_infobip($mobile, $otp, $country_code)
     return $this->respondSuccess();
 }
 
-public function enable_msgowl($mobile, $otp, $country_code)
-{
-    try {
-
-        $apiUrl = trim((string) get_sms_settings('msgowl_api_url'));
-        $apiKey = trim((string) get_sms_settings('msgowl_api_key'));
-        $sender = trim((string) get_sms_settings('msgowl_sender_id'));
-
-        \Log::info('Msgowl Config', [
-            'api_url' => $apiUrl,
-            'api_key_length' => strlen($apiKey),
-            'sender_id' => $sender,
-        ]);
-
-        if (empty($apiUrl) || empty($apiKey)) {
-            \Log::error('Msgowl Config Missing', [
-                'api_url' => $apiUrl,
-                'api_key_length' => strlen($apiKey),
-            ]);
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Msgowl configuration is incomplete.',
-            ], 400);
-        }
-
-        // $fullMobile = $country_code . $mobile;
-        $mobile = preg_replace('/\D/', '', trim($mobile));
-$country_code = preg_replace('/\D/', '', trim($country_code));
-
-if (str_starts_with($mobile, $country_code)) {
-    $fullMobile = $mobile;
-} else {
-    $fullMobile = $country_code . $mobile;
-}
-\Log::info('Final Recipient', [
-    'recipient' => $fullMobile,
-]);
-\Log::info([
-    'country_code' => $country_code,
-    'mobile' => $mobile,
-    'fullMobile' => $fullMobile,
-]);
-        $message = "Dear User, your OTP is {$otp}.";
-
-        $payload = [
-            'recipients' => $fullMobile,
-            'sender_id'  => $sender,
-            'body'       => $message,
-        ];
-
-        \Log::info('Msgowl Request', [
-            'url' => $apiUrl,
-            'headers' => [
-                'Authorization' => 'AccessKey ********',
-                'Accept' => 'application/json',
-            ],
-            'payload' => $payload,
-        ]);
-
-        $response = Http::withHeaders([
-            'Authorization' => 'AccessKey ' . $apiKey,
-            'Accept'        => 'application/json',
-            'Content-Type'  => 'application/json',
-        ])->post($apiUrl, $payload);
-
-        \Log::info('Msgowl Response', [
-            'status' => $response->status(),
-            'body' => $response->body(),
-            'json' => $response->json(),
-        ]);
-
-        if (!$response->successful()) {
-
-            \Log::error('Msgowl SMS Failed', [
-                'status' => $response->status(),
-                'body' => $response->body(),
-                'payload' => $payload,
-            ]);
-
-            return response()->json([
-                'success' => false,
-                'message' => 'SMS sending failed',
-                'error' => $response->body(),
-            ], 400);
-        }
-
-        \Log::info('Msgowl SMS Success', [
-            'response' => $response->json(),
-        ]);
-
-        return $this->respondSuccess();
-
-    } catch (\Exception $e) {
-
-        \Log::error('Msgowl Exception', [
-            'message' => $e->getMessage(),
-            'line' => $e->getLine(),
-            'file' => $e->getFile(),
-        ]);
-
-        return response()->json([
-            'success' => false,
-            'message' => $e->getMessage(),
-        ], 500);
-    }
-}
-
 // termii
 // public function enable_termii($mobile, $otp, $country_code)
 // {
@@ -1010,43 +875,42 @@ if (str_starts_with($mobile, $country_code)) {
  */
    public function validateSmsOtp(ValidateMobileOTPRequest $request)
    {
-        $otp = $request->otp;
-        $mobile = $request->mobile;
-
-
-        //  Log::info($otp);
-        // Log::info($mobile);
-
-        $verify_otp = MobileOtp::where('mobile' ,$mobile)->where('otp', $otp)->first();
-
-           
-            // Log::info($verify_otp);
-
-        if (env('APP_FOR') == 'demo' && $otp == '123456'){
-            $row = MobileOtp::query()->firstOrNew(['mobile' => $mobile]);
-            $row->otp = $otp;
-            $row->verified = true;
-            $row->save();
-
-            return $this->respondSuccess(['otp' => $otp]);
-        }
-        if (!$verify_otp)
-        {
-            return response()->json([
-                'success' => false,
-                'message' => 'The otp provided is invalid.',
-            ], 422);
+        // Expiring (10 min), attempt-limited (5 guesses per issued OTP) comparison.
+        if (!app(OtpVerificationService::class)->confirmMobile((string) $request->mobile, (string) $request->otp)) {
+            $this->throwCustomValidationException(['message' => custom_api_trans('invalid_otp_provided')]);
         }
 
-        $verify_otp ->update(['verified' => true]);
-
-        return $this->respondSuccess(['otp' => $verify_otp]);
-
+        // The OTP is never echoed back: the client already knows what it typed.
+        return $this->respondSuccess();
    }
 
- 
+    /**
+     * Verify a Firebase phone-auth ID token on the server and mark the mobile as verified.
+     * @group User-Login
+     * @bodyParam mobile string required mobile number that Firebase verified
+     * @bodyParam firebase_id_token string required ID token returned by Firebase after OTP confirmation
+     * @bodyParam country_code string optional dial code, e.g. +91
+     */
+    public function verifyFirebaseOtp(Request $request)
+    {
+        $request->validate([
+            'mobile' => 'required|string|max:18',
+            'firebase_id_token' => 'required|string',
+            'country_code' => 'sometimes|nullable|string|max:8',
+        ]);
 
+        $otpService = app(OtpVerificationService::class);
 
+        if (!$otpService->verifyFirebasePhoneToken(
+            (string) $request->firebase_id_token,
+            (string) $request->mobile,
+            (string) $request->input('country_code', '')
+        )) {
+            $this->throwCustomValidationException(['message' => custom_api_trans('invalid_otp_provided')]);
+        }
 
+        $otpService->markMobileVerified((string) $request->mobile);
 
+        return $this->respondSuccess();
+    }
 }

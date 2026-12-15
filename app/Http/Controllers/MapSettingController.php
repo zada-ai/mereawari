@@ -51,7 +51,7 @@ class MapSettingController extends Controller
     public function mapShowUpdate(Request $request)
     {
         $request->validate([
-            'map_show' => 'required|in:classic_layout,morden_layout',
+            'map_show' => 'required|in:morden_layout',
         ]);
 
         ThirdPartySetting::updateOrCreate(
@@ -123,19 +123,43 @@ class MapSettingController extends Controller
    
     public function update(Request $request) 
     {
+        $request->validate([
+            'map_type' => 'required|in:google_map,open_street_map,mapbox',
+            'google_map_key' => 'nullable|string',
+            'google_map_key_for_distance_matrix' => 'nullable|string',
+            'mapbox_public_key' => 'nullable|string',
+            'mapbox_secret_key' => 'nullable|string',
+            'map_provider_v2_enabled' => 'nullable|boolean',
+        ]);
 
         $settings = $request->only([
             'map_type',
-            // 'enable_vase_map',
             'google_map_key_for_distance_matrix',
-            // 'google_sheet_id',
-            'google_map_key',]);
+            'google_map_key',
+            'mapbox_public_key',
+            'mapbox_secret_key',
+        ]);
+
+        if ($request->has('map_provider_v2_enabled')) {
+            $settings['map_provider_v2_enabled'] = $request->boolean('map_provider_v2_enabled') ? '1' : '0';
+        }
         
         foreach ($settings as $key => $setting) 
         {
-            ThirdPartySetting::where('name' , $key )->update(['value' => $setting,'module'=>'map']);
+            ThirdPartySetting::updateOrCreate(
+                ['module' => 'map', 'name' => $key],
+                ['value' => $setting]
+            );
         }
-  
+
+        \App\Services\Maps\MapProviderFactory::clearCache();
+        foreach ([
+            \App\Services\Maps\MapProviderFactory::GOOGLE,
+            \App\Services\Maps\MapProviderFactory::OSM,
+            \App\Services\Maps\MapProviderFactory::MAPBOX,
+        ] as $provider) {
+            \Illuminate\Support\Facades\Cache::forget('map_provider_client_config_v1_'.$provider);
+        }
     
         return response()->json(['message' => 'Map  Details updated successfully'], 201);
     }    
@@ -157,15 +181,19 @@ class MapSettingController extends Controller
                 // dd($requestData);
         $map_type = get_map_settings('map_type');
 
-        if($map_type=="open_street_map")
+        if($map_type=="open_street_map" || $map_type=="mapbox")
         {
         return Inertia::render('pages/map/openheatmap',[
         'default_lat'=>get_settings('default_latitude'),'default_lng'=>get_settings('default_longitude'),
-        'requestData'=>$requestData, 'map_key'=>$map_key]);
+        'requestData'=>$requestData, 'map_key'=>$map_key,
+        'map_config' => app(\App\Services\Maps\MapConfigRepository::class)->clientConfig()->toArray(),
+        ]);
         }else{
             return Inertia::render('pages/map/heatmap',[
                 'default_lat'=>get_settings('default_latitude'),'default_lng'=>get_settings('default_longitude'),
-                'requestData'=>$requestData, 'map_key'=>$map_key]);    
+                'requestData'=>$requestData, 'map_key'=>$map_key,
+                'map_config' => app(\App\Services\Maps\MapConfigRepository::class)->clientConfig()->toArray(),
+                ]);    
         }
     }
 
@@ -194,7 +222,7 @@ class MapSettingController extends Controller
 
           $map_type = get_map_settings('map_type');
        
-          if($map_type=="open_street_map")
+          if($map_type=="open_street_map" || $map_type=="mapbox")
           {
             return Inertia::render('pages/map/godseye-open',[
                 'firebaseSettings'=>$firebaseSettings,
@@ -203,8 +231,8 @@ class MapSettingController extends Controller
                 'default_lng'=>get_settings('default_longitude'),
                 'service_location'=>$service_location,
                 'vehicle_type'=>$vehicle_type,
-                // Places autocomplete (same Google Places API used on Google map Gods Eye).
                 'map_key'=>$map_key,
+                'map_config' => app(\App\Services\Maps\MapConfigRepository::class)->clientConfig()->toArray(),
             ]);
           }else{
             

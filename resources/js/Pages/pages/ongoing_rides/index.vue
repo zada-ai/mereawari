@@ -166,7 +166,6 @@ export default {
                 modalShow.value = false;
                 Swal.fire(t('success'), t('trip_cancelled_successfully'), 'success');
             } catch (error) {
-                console.log(error);
                 Swal.fire(t('error'), t('failed_to_cancel_trip'), 'error');
             }
         };

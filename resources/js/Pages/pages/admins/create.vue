@@ -236,7 +236,7 @@ export default {
                   </div>
                   <div class="col-sm-6">
                     <div class="mb-3">
-                      <label for="service_location_id" class="form-label">{{$t("service_location")}}
+                      <label for="service_location_id" class="form-label">{{$t("select_area")}}
                         <span class="text-danger">*</span>
                       </label>
                       <select id="service_location_id" class="form-select" v-model="form.service_location_id">

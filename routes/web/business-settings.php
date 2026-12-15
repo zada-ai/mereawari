@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ModuleSettingsController;
 use App\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,14 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         Route::get('/', [SettingController::class, 'generalSettings'])->name('settings.generalSettings');
         Route::post('/update', [SettingController::class, 'updateGeneralSettings'])->name('settings.updateGeneralSettings');
         Route::post('/update-status', [SettingController::class, 'updateStatus'])->name('settings.updateStatus');
+    });
+
+    // module switcher settings (enable/disable Taxi & Delivery, Food Delivery, ...)
+    // Left ungated by any *_addon middleware on purpose: an admin must always be
+    // able to reach this page to re-enable a module they turned off.
+    Route::group(['prefix' => 'module-settings', 'middleware' => 'permission:general-settings-view'], function () {
+        Route::get('/', [ModuleSettingsController::class, 'index'])->name('settings.moduleSettings');
+        Route::post('/update', [ModuleSettingsController::class, 'update'])->name('settings.updateModuleSettings');
     });
 
     Route::post('/users/import', [SettingController::class, 'import'])->name('users.import');

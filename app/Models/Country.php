@@ -96,10 +96,4 @@ class Country extends Model
         $route = dirname(dirname(__FILE__)) . '/Helpers/Countries/countries.json';
         return json_decode(file_get_contents($route), true);
     }
-
-    public function scopeWithActiveServiceLocations($query)
-    {
-        $countryIds = \App\Models\Admin\ServiceLocation::active()->companyKey()->distinct()->pluck('country');
-        return $query->whereIn('id', $countryIds)->orderBy('name');
-    }
 }
