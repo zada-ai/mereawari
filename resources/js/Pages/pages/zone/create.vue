@@ -512,6 +512,21 @@ export default {
             } catch (e) {}
             loadingCities.value = true;
 
+            // 1. Try reliable server-cached endpoint first (avoids browser Overpass 429/504 rate limits).
+            try {
+                const srvRes = await axios.get(`/zones/cities/${encodeURIComponent(isoCode)}`);
+                const srvList = srvRes?.data?.cities || [];
+                if (Array.isArray(srvList) && srvList.length) {
+                    cityCache[isoCode] = srvList;
+                    try { localStorage.setItem(storageKey, JSON.stringify({ ts: Date.now(), list: srvList })); } catch (e) {}
+                    cities.value = srvList;
+                    loadingCities.value = false;
+                    return;
+                }
+            } catch (e) {
+                console.warn('Backend /zones/cities failed, falling back to Overpass', e);
+            }
+
             // POST body form so long queries don't hit URL-length limits.
             // Cities only (skip towns) to keep the payload small for big countries like IN, US, BR.
             // `out;` (default body) is required — `out tags;` omits lat/lon on nodes, which we need.

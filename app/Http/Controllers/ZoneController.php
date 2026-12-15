@@ -221,6 +221,129 @@ class ZoneController extends Controller
         return response()->json(['countries' => $countries]);
     }
 
+    // Reliable cached city list per ISO2 country code (avoids browser Overpass 429/504 failures).
+    public function cities($isoCode)
+    {
+        $iso = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) $isoCode));
+        if (strlen($iso) !== 2) {
+            return response()->json(['cities' => []]);
+        }
+
+        $cities = \Illuminate\Support\Facades\Cache::remember("zone_cities_v2_{$iso}", now()->addDays(30), function () use ($iso) {
+            $query = '[out:json][timeout:25];area["ISO3166-1"="' . $iso . '"]->.a;(node["place"="city"](area.a););out;';
+            $endpoints = [
+                'https://overpass-api.de/api/interpreter',
+                'https://overpass.kumi.systems/api/interpreter',
+                'https://overpass.osm.ch/api/interpreter',
+            ];
+            foreach ($endpoints as $url) {
+                try {
+                    $resp = \Illuminate\Support\Facades\Http::timeout(15)
+                        ->withHeaders(['Accept' => 'application/json', 'User-Agent' => 'MereswariAdmin/1.0'])
+                        ->asForm()
+                        ->post($url, ['data' => $query]);
+                    if ($resp->ok() && is_array($resp->json('elements'))) {
+                        $seen = [];
+                        $list = [];
+                        foreach ($resp->json('elements') as $e) {
+                            $name = $e['tags']['name:en'] ?? $e['tags']['name'] ?? null;
+                            if (!$name || !isset($e['lat'], $e['lon'])) continue;
+                            if (preg_match('/\b(district|tehsil|division|county|province|state|governorate|region|prefecture)\b/i', $name)) continue;
+                            $key = mb_strtolower($name);
+                            if (isset($seen[$key])) continue;
+                            $seen[$key] = true;
+                            $list[] = [
+                                'name' => $name,
+                                'lat' => (float) $e['lat'],
+                                'lng' => (float) $e['lon'],
+                                'population' => (int) ($e['tags']['population'] ?? 0),
+                            ];
+                        }
+                        if (!empty($list)) {
+                            usort($list, fn ($a, $b) => ($b['population'] <=> $a['population']) ?: strcasecmp($a['name'], $b['name']));
+                            return $list;
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    continue;
+                }
+            }
+
+            // Fallback: countriesnow API using country name from DB
+            $countryName = \App\Models\Country::where('code', $iso)->value('name');
+            if ($countryName) {
+                try {
+                    $resp = \Illuminate\Support\Facades\Http::timeout(10)
+                        ->post('https://countriesnow.space/api/v0.1/countries/cities', ['country' => $countryName]);
+                    if ($resp->ok() && is_array($resp->json('data')) && count($resp->json('data')) > 0) {
+                        return collect($resp->json('data'))
+                            ->unique()
+                            ->sort()
+                            ->values()
+                            ->map(fn ($name) => ['name' => $name, 'lat' => null, 'lng' => null, 'population' => 0])
+                            ->all();
+                    }
+                } catch (\Throwable $e) {
+                }
+            }
+
+            // Static fallback for core operating countries if external APIs are blocked
+            $fallbacks = [
+                'PK' => [
+                    ['name' => 'Karachi', 'lat' => 24.8607, 'lng' => 67.0011],
+                    ['name' => 'Lahore', 'lat' => 31.5204, 'lng' => 74.3587],
+                    ['name' => 'Islamabad', 'lat' => 33.6844, 'lng' => 73.0479],
+                    ['name' => 'Rawalpindi', 'lat' => 33.5651, 'lng' => 73.0169],
+                    ['name' => 'Faisalabad', 'lat' => 31.4504, 'lng' => 73.1350],
+                    ['name' => 'Multan', 'lat' => 30.1575, 'lng' => 71.5249],
+                    ['name' => 'Peshawar', 'lat' => 34.0151, 'lng' => 71.5249],
+                    ['name' => 'Quetta', 'lat' => 30.1798, 'lng' => 66.9750],
+                    ['name' => 'Gujranwala', 'lat' => 32.1877, 'lng' => 74.1945],
+                    ['name' => 'Sialkot', 'lat' => 32.4945, 'lng' => 74.5229],
+                    ['name' => 'Bahawalpur', 'lat' => 29.3956, 'lng' => 71.6836],
+                    ['name' => 'Rahim Yar Khan', 'lat' => 28.4212, 'lng' => 70.2989],
+                    ['name' => 'Sargodha', 'lat' => 32.0836, 'lng' => 72.6711],
+                    ['name' => 'Hyderabad', 'lat' => 25.3960, 'lng' => 68.3578],
+                    ['name' => 'Sukkur', 'lat' => 27.7052, 'lng' => 68.8574],
+                    ['name' => 'Abbottabad', 'lat' => 34.1688, 'lng' => 73.2215],
+                    ['name' => 'Mardan', 'lat' => 34.1986, 'lng' => 72.0404],
+                    ['name' => 'Sahiwal', 'lat' => 30.6682, 'lng' => 73.1114],
+                    ['name' => 'Gujrat', 'lat' => 32.5731, 'lng' => 74.0750],
+                    ['name' => 'Okara', 'lat' => 30.8138, 'lng' => 73.4534],
+                    ['name' => 'Kasur', 'lat' => 31.1179, 'lng' => 74.4408],
+                    ['name' => 'Sheikhupura', 'lat' => 31.7167, 'lng' => 73.9850],
+                    ['name' => 'Jhelum', 'lat' => 32.9425, 'lng' => 73.7257],
+                    ['name' => 'Larkana', 'lat' => 27.5590, 'lng' => 68.2120],
+                    ['name' => 'Mirpur Khas', 'lat' => 25.5276, 'lng' => 69.0159],
+                    ['name' => 'Dera Ghazi Khan', 'lat' => 30.0489, 'lng' => 70.6455],
+                    ['name' => 'Jhang', 'lat' => 31.2681, 'lng' => 72.3181],
+                    ['name' => 'Chiniot', 'lat' => 31.7200, 'lng' => 72.9789],
+                    ['name' => 'Wah Cantt', 'lat' => 33.7715, 'lng' => 72.7511],
+                    ['name' => 'Mianwali', 'lat' => 32.5839, 'lng' => 71.5370],
+                ],
+                'GB' => [
+                    ['name' => 'London', 'lat' => 51.5074, 'lng' => -0.1278],
+                    ['name' => 'Manchester', 'lat' => 53.4808, 'lng' => -2.2426],
+                    ['name' => 'Birmingham', 'lat' => 52.4862, 'lng' => -1.8904],
+                    ['name' => 'Leeds', 'lat' => 53.8008, 'lng' => -1.5491],
+                    ['name' => 'Glasgow', 'lat' => 55.8642, 'lng' => -4.2518],
+                    ['name' => 'Liverpool', 'lat' => 53.4084, 'lng' => -2.9916],
+                    ['name' => 'Bristol', 'lat' => 51.4545, 'lng' => -2.5879],
+                    ['name' => 'Edinburgh', 'lat' => 55.9533, 'lng' => -3.1883],
+                ],
+                'ZA' => [
+                    ['name' => 'Johannesburg', 'lat' => -26.2041, 'lng' => 28.0473],
+                    ['name' => 'Cape Town', 'lat' => -33.9249, 'lng' => 18.4241],
+                    ['name' => 'Durban', 'lat' => -29.8587, 'lng' => 31.0218],
+                    ['name' => 'Pretoria', 'lat' => -25.7479, 'lng' => 28.2293],
+                ],
+            ];
+            return $fallbacks[$iso] ?? [];
+        });
+
+        return response()->json(['cities' => $cities]);
+    }
+
     public function list()
     {
         $results = get_user_locations(auth()->user());
