@@ -84,9 +84,13 @@ class SetPriceController extends Controller
             $zone_id = request()->zone;
             $transportType = request()->transportType;
             $zone = Zone::whereId($zone_id)->first();
-            $ids = $zone->zoneType()->pluck('type_id')->toArray();
+            $ids = $zone ? $zone->zoneType()->pluck('type_id')->toArray() : [];
 
-            $vehicleTypes = VehicleType::active()->whereNotIn('id', $ids)->where('is_taxi', $transportType)->get();
+            $vehicleTypes = VehicleType::active()
+                ->whereNotIn('id', $ids)
+                ->when($transportType && $transportType !== 'both', fn ($q) => $q->whereIn('is_taxi', [$transportType, 'both']))
+                ->when($transportType === 'both', fn ($q) => $q->where('is_taxi', 'both'))
+                ->get();
         }else{
             $vehicleTypes = VehicleType::where('id', $currentVehicleTypeId)->get();
         }

@@ -58,7 +58,7 @@ class PriceFilter implements FilterContract {
         $builder->whereHas('zone',function($zoneQuery) {
             $zoneQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
         });
-        if($value !== "all"){
+        if($value !== "all" && $value !== null && $value !== ''){
             $builder->whereHas('zone',function($zoneQuery) use($value) {
                 $zoneQuery->where('service_location_id',$value);
             });
