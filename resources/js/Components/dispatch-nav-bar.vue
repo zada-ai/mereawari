@@ -419,6 +419,8 @@ div.nav li.dropdown:hover > ul.dropdown-menu
 {
   font-weight: 600;
   color: var(--side_menu);
+  background-color: color-mix(in srgb, var(--side_menu) 12%, transparent);
+  border-radius: 8px;
 }
 .text-truncate {
   white-space: nowrap;

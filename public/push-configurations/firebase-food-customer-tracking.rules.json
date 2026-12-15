@@ -1,0 +1,33 @@
+{
+  "rules": {
+    "requests": {
+      "$requestId": {
+        ".read": "(auth != null && auth.token.staff === true) || (auth != null && ((auth.token.rider_id != null && data.child('user_id').val() === auth.token.rider_id) || (auth.token.driver_id != null && data.child('driver_id').val() === auth.token.driver_id)))",
+        "user_id": {
+          ".validate": false
+        },
+        "driver_id": {
+          ".validate": false
+        }
+      }
+    },
+    "drivers": {
+      ".read": "auth != null && (auth.token.rider_id != null || auth.token.driver_id != null || auth.token.owner_id != null || auth.token.staff === true)"
+    },
+    "food-store-notifications": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "food-store-orders": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "food-store-stats": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    }
+  }
+}

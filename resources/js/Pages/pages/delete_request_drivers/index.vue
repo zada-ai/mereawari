@@ -190,7 +190,6 @@ export default {
                 fetchDatas(); // Fetch new data
             }; 
             watch(selectedLocation, (value)=> {                
-                console.log("value",value);
                 filter.service_location_id = value;
                 fetchDatas();
             });

@@ -54,7 +54,6 @@ export default {
       }
        try {
         let response;
-        console.log("props.languagesList=="+form.data());
         if (props.languagesList && props.languagesList.id) {
           response = await axios.post(`/languages/update/${props.languagesList.id}`, form.data());
         } else {  

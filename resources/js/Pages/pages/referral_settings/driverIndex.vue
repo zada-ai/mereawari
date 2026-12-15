@@ -39,7 +39,6 @@ export default {
     driver_referral_condition_driver_earning_amount: Object,
   },
   setup(props) {
-    console.log("enable_driver_referral_earnings",props.enable_driver_referral_earnings);
     const { t } = useI18n();
     const form = useForm({      
       enable_driver_referral_earnings: props.enable_driver_referral_earnings ?? false,
@@ -74,7 +73,6 @@ export default {
 
       try {
         const response = await axios.post(`/driver-referral-settings/update`, form.data());
-        console.log("response",response);
 
         if (response.status === 200) {
           successMessage.value = t('referral_settings_updated_successfully');

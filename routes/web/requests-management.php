@@ -4,7 +4,7 @@ use App\Http\Controllers\TripRequestController;
 use App\Http\Controllers\DeliveryRequestController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'taxi_delivery_addon'])->group(function () {
 
     //  trip ride  request
     Route::group(['prefix' => 'rides-request'], function () {
@@ -12,10 +12,14 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         Route::middleware('remove_empty_query')->get('/list', [TripRequestController::class, 'list'])->name('triprequest.list');
         Route::post('/driver/{driver}', [TripRequestController::class, 'driverFind'])->name('triprequest.driverFind');
         Route::get('/view/{requestmodel}', [TripRequestController::class, 'viewDetails'])->name('triprequest.viewDetails');
-        Route::get('/dossier/{requestmodel}', [TripRequestController::class, 'dossier'])->name('triprequest.dossier');
-        Route::get('/report/{requestmodel}', [TripRequestController::class, 'downloadRideReport'])->name('triprequest.report');
-        Route::get('/export-pricing/{requestmodel}', [TripRequestController::class, 'exportPricing'])->name('triprequest.exportPricing');
-        Route::get('/export-logs/{requestmodel}', [TripRequestController::class, 'exportLogs'])->name('triprequest.exportLogs');
+        Route::middleware(['permission:trip-request-view'])->get('/dossier/{requestmodel}', [TripRequestController::class, 'dossier'])->name('triprequest.dossier');
+        Route::middleware(['permission:trip-request-view'])->get('/report/{requestmodel}', [TripRequestController::class, 'downloadRideReport'])->name('triprequest.report');
+        Route::middleware(['permission:trip-request-view'])->get('/export-pricing/{requestmodel}', [TripRequestController::class, 'exportPricing'])->name('triprequest.exportPricing');
+        Route::middleware(['permission:trip-request-view'])->get('/export-logs/{requestmodel}', [TripRequestController::class, 'exportLogs'])->name('triprequest.exportLogs');
+        // Legacy dossier export aliases
+        Route::middleware(['permission:trip-request-view'])->get('/dossier/{requestmodel}/pricing.json', [TripRequestController::class, 'exportPricing'])->name('triprequest.dossier.pricingJson');
+        Route::middleware(['permission:trip-request-view'])->get('/dossier/{requestmodel}/logs.csv', [TripRequestController::class, 'exportLogs'])->name('triprequest.dossier.logsCsv');
+        Route::middleware(['permission:trip-request-view'])->get('/dossier/{requestmodel}/report.pdf', [TripRequestController::class, 'downloadRideReport'])->name('triprequest.dossier.reportPdf');
         Route::get('/cancel/{requestmodel}', [TripRequestController::class, 'cancelRide'])->name('triprequest.cancel');
         Route::get('/detail/{request}', [TripRequestController::class, 'sosDetail'])->name('triprequest.sosDetail');
         Route::get('/download-invoice/{requestmodel}', [TripRequestController::class, 'downloadInvoice']);
@@ -50,10 +54,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
     // Dispatch monitor (searching rides debugger)
     Route::group(['prefix' => 'dispatch-monitor', 'middleware' => 'permission:dispatch-monitor-view'], function () {
         Route::get('/', [\App\Http\Controllers\DispatchMonitorController::class, 'index'])->name('dispatchMonitor.index');
-        // Use /rides (not /searching) so it cannot collide with /{request} binding.
+        // Use /rides and /users (not /searching) so they cannot collide with /{request} binding.
         Route::get('/rides', [\App\Http\Controllers\DispatchMonitorController::class, 'searching'])->name('dispatchMonitor.searching');
+        Route::get('/users', [\App\Http\Controllers\DispatchMonitorController::class, 'users'])->name('dispatchMonitor.users');
         Route::get('/searching', [\App\Http\Controllers\DispatchMonitorController::class, 'searching']); // legacy alias
-        Route::get('/users', [\App\Http\Controllers\DispatchMonitorController::class, 'searchUsers'])->name('dispatchMonitor.users');
         Route::get('/{request}', [\App\Http\Controllers\DispatchMonitorController::class, 'show'])->name('dispatchMonitor.show');
         Route::post('/{request}/re-search', [\App\Http\Controllers\DispatchMonitorController::class, 'reSearch'])->name('dispatchMonitor.reSearch');
     });

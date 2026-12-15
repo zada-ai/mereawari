@@ -40,7 +40,9 @@ class XenditController extends PaymentGatewayController
     public function createInvoice(Request $request)
     {        
 
-        $api_key =  get_payment_settings('xendi_pay_test_api_key');
+        $api_key = get_payment_settings('xendi_pay_environment') === 'test'
+            ? get_payment_settings('xendi_pay_test_api_key')
+            : get_payment_settings('xendit_pay_live_api_key');
 
 
         $payment = $this->getPaymentDetail($request->transaction_id);
@@ -70,7 +72,7 @@ class XenditController extends PaymentGatewayController
         $mobile = $user->mobile;
 
             $params = [
-            'external_id' => 'xendit_' . now(),
+            'external_id' => 'xendit_' . $payment->id . '_' . time(),
             'payer_email' => $email,
             'description' => 'Xendit',
             'amount' => $payment->amount,
@@ -92,7 +94,7 @@ class XenditController extends PaymentGatewayController
                 ],
             ],
 
-            'success_redirect_url' => route('xendit.callback',['amount'=>$request->amount,'user_id'=>$request->user_id,'payment_for'=>$request->payment_for,'request_id'=>$request->request_id]),
+            'success_redirect_url' => route('xendit.callback',['amount'=>$request->amount,'user_id'=>$request->user_id,'payment_for'=>$request->payment_for,'request_id'=>$request->request_id,'transaction_id'=>$payment->id]),
             'failure_redirect_url' => route('failure'),
 
         ];
@@ -128,9 +130,8 @@ class XenditController extends PaymentGatewayController
             return redirect()->route('failure');
         }
 
-        $user->apn_token = $response->id;
-
-        $user->save();
+        // Bind the invoice to THIS payment (it used to be parked in the user's push-token column).
+        $payment->forceFill(['gateway' => 'xendit', 'gateway_order_id' => $response->id])->save();
 
         
         return redirect()->to($response->invoice_url);
@@ -161,51 +162,14 @@ class XenditController extends PaymentGatewayController
             return view('failure',['failure']);
         }
 
-        $user_id = $payment->user_id;
-
-        $user = User::find($user_id);
-
-        $api_key =  get_payment_settings('xendi_pay_test_api_key');
-
-        $curl = curl_init();
-        $headers = [];
-        $headers[] = 'Content-Type: application/json';
-        curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($curl, CURLOPT_USERPWD, $api_key.":");
-        curl_setopt($curl, CURLOPT_URL, 'https://api.xendit.co/v2/invoices/'.$user->apn_token);
-        curl_setopt($curl, CURLOPT_POST, false);
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-        curl_close($curl);
-
-        $response = json_decode(curl_exec($curl));
-
-        if(isset($response->error_code)){
-            
-            return redirect()->route('failure');   
+        if (!$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\XenditVerifier::class, $request->all())) {
+            return redirect()->route('failure');
         }
 
+        $request_id = $payment->request_id;
+        $request_detail = RequestModel::where('id', $request_id)->first();
+        $web_booking_value = $request_detail->web_booking ?? 0;
 
-        $user->apn_token = null;
-
-        $user->save();
-
-        if ($response->status == 'PAID') {
-
-            $this->payNow($transaction_id,$this->database);
-
-            $request_id = $payment->request_id;
-            $request_detail = RequestModel::where('id', $request_id)->first();
-
-            
-            $web_booking_value = $request_detail->web_booking ?? 0;
-
-            return view('success',['success'],compact('web_booking_value','request_id'));
-        }
-
-       
-
-
-         return redirect()->route('failure');   
-
+        return view('success',['success'],compact('web_booking_value','request_id'));
     }
 }

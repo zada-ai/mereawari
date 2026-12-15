@@ -7,6 +7,7 @@ use App\Http\Controllers\ApiController;
 use App\Transformers\CountryTransformer;
 use App\Transformers\CountryNewTransformer;
 use App\Models\Admin\Onboarding;
+
 use App\Transformers\OnboardingTransformer;
 
 /**
@@ -30,7 +31,7 @@ class CountryController extends ApiController
      *          "dial_code": "+93",
      *          "name": "Afghanistan",
      *          "code": "AF",
-     *          "flag": "http://localhost/new_vue_tagxi/public/image/country/flags/AF.png",
+     *          "flag": "http://localhost/rebytes/public/image/country/flags/AF.png",
      *          "dial_min_length": 7,
      *          "dial_max_length": 14,
      *          "active": true,
@@ -61,7 +62,7 @@ class CountryController extends ApiController
      *                    "id": 3,
      *                    "screen": "user",
      *                    "title": "Intuitive",
-     *                    "onboarding_image": "http://localhost/new_vue_tagxi/public/storage/uploads/onboarding/onboard2.jpg",
+     *                    "onboarding_image": "http://localhost/rebytes/public/storage/uploads/onboarding/onboard2.jpg",
      *                    "description": "Seamless journeys,\nJust a tap away,\nExplore hassle-free,\nEvery step of the way.",
      *                    "active": 1
      *                },
@@ -96,7 +97,7 @@ class CountryController extends ApiController
      *                    "id": 6,
      *                    "screen": "driver",
      *                    "title": "Clarity",
-     *                    "onboarding_image": "http://localhost/new_vue_tagxi/public/storage/uploads/onboarding/onboard4.jpg",
+     *                    "onboarding_image": "http://localhost/rebytes/public/storage/uploads/onboarding/onboard4.jpg",
      *                    "description": "Fair pricing, crystal clear,\nYour trust, our promise sincere.\nWith us, youll find no hidden fee,\nTransparency is our guarantee.",
      *                    "active": 1
      *                },
@@ -131,7 +132,7 @@ class CountryController extends ApiController
      *                    "id": 12,
      *                    "screen": "owner",
      *                    "title": "Support",
-     *                    "onboarding_image": "http://localhost/new_vue_tagxi/public/storage/uploads/onboarding/onboard3.jpg",
+     *                    "onboarding_image": "http://localhost/rebytes/public/storage/uploads/onboarding/onboard3.jpg",
      *                    "description": "Embark on your journey with confidence, knowing that our commitment to your satisfaction is unwavering",
      *                    "active": 1
      *                },
@@ -150,11 +151,5 @@ class CountryController extends ApiController
         ];
 
         return $this->respondOk($response);
-    }
-
-    public function withServiceLocations()
-    {
-        $countries = Country::withActiveServiceLocations()->get(['id', 'name', 'code']);
-        return $this->respondOk($countries);
     }
 }

@@ -51,7 +51,7 @@ class PromoCodeController extends BaseController
 
     // Inject redeemed promo code into request
         if ($user) {
-            $redeemedPromo = cache()->get('active_promo_user_'.$user->id);
+            $redeemedPromo = Cache::store('file')->get('active_promo_user_'.$user->id);
             if ($redeemedPromo) {
                 request()->merge([
                     'coupon_code' => $redeemedPromo
@@ -74,7 +74,10 @@ class PromoCodeController extends BaseController
         $user = auth()->user();
 
         // Store applied promo (1 min or configurable)
-        cache()->put(
+        // The array cache driver is scoped to the current request. Keep the
+        // selected promo in the file store so it remains available to the
+        // subsequent promo-list and ETA requests regardless of CACHE_DRIVER.
+        Cache::store('file')->put(
             'active_promo_user_'.$user->id,
             $request->promo_code,
             now()->addMinute()
@@ -88,7 +91,7 @@ class PromoCodeController extends BaseController
         $user = auth()->user();
 
         if ($user) {
-            cache()->forget('active_promo_user_'.$user->id);
+            Cache::store('file')->forget('active_promo_user_'.$user->id);
         }
 
         return $this->respondSuccess([], 'promo_cleared');

@@ -85,7 +85,6 @@ export default {
         let response = await axios.get('/promo-code/userList?search='+userSearch.value);
         users.value = response.data.results;
       }catch (errors){
-        console.log('Errors'+errors);
       }
     }
     

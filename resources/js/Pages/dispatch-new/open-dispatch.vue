@@ -188,7 +188,6 @@ export default {
                         "00"; // Always set seconds to 00
 
 
-  console.log("Formatted Time:", formattedTime);
   return formattedTime;
     }
 
@@ -211,7 +210,6 @@ export default {
         },
       }).then((result) => {
         if (result.dismiss === Swal.DismissReason.timer) {
-          console.log('I was closed by the timer');
         }
       });
     };
@@ -303,8 +301,6 @@ export default {
       pickupMarker.value.on('dragend', (event) => {
         const newLatLng = event.target.getLatLng();
         const { lat, lng } = newLatLng;
-        console.log("New pick position:", lat, lng);
-        console.log(reverseGeocode(lat, lng));
       });
 
     };
@@ -325,8 +321,6 @@ export default {
       dropMarker.value.on('dragend', (event) => {
         const newLatLng = event.target.getLatLng();
         const { lat, lng } = newLatLng;
-        console.log("New Drop position:", lat, lng);
-        console.log(reverseGeocode(lat, lng));
       });
 
     };
@@ -347,8 +341,6 @@ export default {
       stopMarkers.value[index].on('dragend', (event) => {
         const newLatLng = event.target.getLatLng();
         const { lat, lng } = newLatLng;
-        console.log(`New stop ${index} position:`, lat, lng);
-        console.log(reverseGeocode(lat, lng));
       });
 
     };
@@ -823,7 +815,6 @@ if(stopovers.length > 0) {
           payload.return_time = form.return_time;
         }
       }
-        console.log("form.is_later",form.is_later);
         if (form.is_later == 1) {
             payload.is_later = 1;
 
@@ -867,7 +858,6 @@ if(stopovers.length > 0) {
           }
       );
                 
-      console.log("response", response);
                 
       // ADD THIS: If promo apply is successful, fetch the ETA again!
       if (response.data && response.data.success) {
@@ -879,7 +869,7 @@ if(stopovers.length > 0) {
                 }
                 
             } catch(error) {
-                console.error(error);
+                console.error(errors);
             }
         };
 
@@ -936,7 +926,6 @@ if(stopovers.length > 0) {
     const removeStopover = (index) => {
       // Remove marker from map
       if (stopMarkers[index]) {
-        console.log("removing", stopMarkers[index]);
         stopMarkers[index].setMap(null);
       }
 
@@ -1396,7 +1385,6 @@ try {
           /* Read more about handling dismissals below */
           result.dismiss === Swal.DismissReason.timer
         ) {
-          console.log("I was closed by the timer"); // eslint-disable-line
         }
       enableBooking.value = true;
       });
@@ -1517,9 +1505,7 @@ const  getMinReturnTime = () =>{
  const fetchPromoList = async (page = 1) => {
             try {
                 const response = await axios.get(`/dispatch/promocode-list`);
-                console.log("Promo API:", response.data);
                 results.value = response.data.data;
-                console.log("results.value",results.value);
                 modalFilter.value = false;
             } catch (error) {
                 console.error(t('error_fetching_promo'), error);

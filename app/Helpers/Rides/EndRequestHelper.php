@@ -45,7 +45,7 @@ trait EndRequestHelper
 
         
 
-        return $distance_and_duration = ['distance'=>$distance_in_unit,'duration'=>round($duration, 2)];
+        return $distance_and_duration = ['distance'=>$distance_in_unit,'duration'=>round($duration)];
 
     
     }

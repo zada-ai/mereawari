@@ -63,10 +63,8 @@ class EmailTemplateController extends Controller
             'footer.*.footer_linkedinlink' => 'required',
         ]);
 
-        $created_params = $request->all();   
-        dd($created_params);
+        $created_params = $request->all();
 
-    
         // Handle single image uploads
         if ($uploadedFile = $request->file('banner_img')) {
             $created_params['banner_img'] = $this->imageUploader->file($uploadedFile)

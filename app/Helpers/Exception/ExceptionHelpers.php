@@ -51,7 +51,7 @@ trait ExceptionHelpers
      * @throws CustomValidationException
      * @throws Exception
      */
-    protected function throwAccountPasswordWrongException($field = "password")
+    protected function throwAccountPasswordWrongException($field = null)
     {
        $this->throwCustomException('Incorrect password.', $field);
     }

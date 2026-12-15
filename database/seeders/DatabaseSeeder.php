@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Database\Seeders\LandingSiteSeeder;
 use DB;
 
 
@@ -34,17 +33,13 @@ class DatabaseSeeder extends Seeder
         $this->call(AppModulesSeeder::class);
         $this->call(ReferralConditionSeeder::class);
 
-        if (env('APP_FOR') == 'demo') {
-            $this->call(LandingHomeSeeder::class);
-        } else {
-            $this->call(LandingSiteSeeder::class);
-        }
-
          if (env('APP_FOR') == 'demo') {
             $this->call(SingleLandingHomeSeeder::class);
         } else {
             $this->call(SingleLandingSiteSeeder::class);
         }
+
+        $this->call(LandingPagesSeeder::class);
 
         
 

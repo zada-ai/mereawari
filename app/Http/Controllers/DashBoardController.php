@@ -7,9 +7,6 @@ use App\Models\Request\RequestBill;
 use App\Models\Admin\Driver;
 use App\Models\User;
 use Carbon\Carbon;
-use App\Models\Country;
-use App\Models\Admin\Owner;
-use App\Models\Admin\VehicleType;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Facades\Session;
 use App\Http\Controllers\Web\BaseController;
@@ -92,7 +89,7 @@ class DashBoardController extends BaseController
         // Assuming $today is defined or set to today's date
         $today = now()->toDateString();
         // Fetch the data
-        $tripQuery = Request::selectRaw('
+        $tripQuery = Request::taxiAndDelivery()->selectRaw('
             IFNULL(SUM(CASE WHEN is_completed=1 THEN 1 ELSE 0 END), 0) AS completed,
             IFNULL(SUM(CASE WHEN is_completed=0 AND is_cancelled=0 THEN 1 ELSE 0 END), 0) AS scheduled,
             IFNULL(SUM(CASE WHEN is_cancelled=1 THEN 1 ELSE 0 END), 0) AS cancelled
@@ -117,7 +114,7 @@ class DashBoardController extends BaseController
         $driverCommissionQuery = "IFNULL(SUM(request_bills.driver_commision),0)";
         $totalEarningsQuery = "$cardEarningsQuery + $cashEarningsQuery + $walletEarningsQuery";
 
-        $earningQuery = Request::leftJoin('request_bills','requests.id','request_bills.request_id')
+        $earningQuery = Request::taxiAndDelivery()->leftJoin('request_bills','requests.id','request_bills.request_id')
                             ->selectRaw("
                             {$cardEarningsQuery} AS card,
                             {$cashEarningsQuery} AS cash,
@@ -196,7 +193,7 @@ class DashBoardController extends BaseController
     
             // Sum up the earnings for the current month
             $totalEarnings = RequestBill::whereHas('requestDetail', function ($query) use ($from, $to, $service_location_id) {
-                $query->companyKey()->whereBetween('trip_start_time', [$from, $to])->whereIsCompleted(true);
+                $query->companyKey()->taxiAndDelivery()->whereBetween('trip_start_time', [$from, $to])->whereIsCompleted(true);
                  if($service_location_id && $service_location_id !== 'all'){
                         $query->where('service_location_id',$service_location_id);
                     }
@@ -243,7 +240,7 @@ class DashBoardController extends BaseController
             // Add the short name of the month to the months array
             $months[] = $startDate->shortEnglishMonth;
     
-            $cancelQuery = Request::companyKey()->whereIsCancelled(true);
+            $cancelQuery = Request::companyKey()->taxiAndDelivery()->whereIsCancelled(true);
 
             $cancelQuery = $cancelQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
             if($service_location_id && $service_location_id !== 'all'){
@@ -254,7 +251,7 @@ class DashBoardController extends BaseController
                 ->where('cancel_method', "0")
                 ->count();
 
-            $cancelQuery = Request::companyKey()->whereIsCancelled(true);
+            $cancelQuery = Request::companyKey()->taxiAndDelivery()->whereIsCancelled(true);
 
             $cancelQuery = $cancelQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
 
@@ -266,7 +263,7 @@ class DashBoardController extends BaseController
                 ->where('cancel_method', '1')
                 ->count();
 
-            $cancelQuery = Request::companyKey()->whereIsCancelled(true);
+            $cancelQuery = Request::companyKey()->taxiAndDelivery()->whereIsCancelled(true);
         
             $cancelQuery = $cancelQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
             if($service_location_id && $service_location_id !== 'all'){
@@ -289,7 +286,7 @@ class DashBoardController extends BaseController
             'd' => $d,
         ];
 
-        $tripQuery = Request::companyKey()->where('created_at','>',Carbon::now()->startOfYear());
+        $tripQuery = Request::companyKey()->taxiAndDelivery()->where('created_at','>',Carbon::now()->startOfYear());
 
         $tripQuery = $tripQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
         if($service_location_id && $service_location_id !== 'all'){
@@ -383,7 +380,7 @@ class DashBoardController extends BaseController
         $driverCommissionQuery = "IFNULL(SUM(request_bills.driver_commision),0)";
         $totalEarningsQuery = "$cardEarningsQuery + $cashEarningsQuery + $walletEarningsQuery";
 
-        $earningQuery = Request::leftJoin('request_bills','requests.id','request_bills.request_id')
+        $earningQuery = Request::taxiAndDelivery()->leftJoin('request_bills','requests.id','request_bills.request_id')
                             ->selectRaw("
                             {$cardEarningsQuery} AS card,
                             {$cashEarningsQuery} AS cash,
@@ -423,7 +420,7 @@ class DashBoardController extends BaseController
     
             // Sum up the earnings for the current month
             $totalEarnings = RequestBill::whereHas('requestDetail', function ($query) use ($from, $to, $service_location_id) {
-                $query->companyKey()->whereBetween('trip_start_time', [$from, $to])->whereIsCompleted(true);
+                $query->companyKey()->taxiAndDelivery()->whereBetween('trip_start_time', [$from, $to])->whereIsCompleted(true);
                  if($service_location_id && $service_location_id !== 'all'){
                         $query->where('service_location_id',$service_location_id);
                     }
@@ -483,7 +480,7 @@ class DashBoardController extends BaseController
         $driverCommissionQuery = "IFNULL(SUM(request_bills.driver_commision),0)";
         $totalEarningsQuery = "$cardEarningsQuery + $cashEarningsQuery + $walletEarningsQuery";
 
-        $earningQuery = Request::leftJoin('request_bills','requests.id','request_bills.request_id')
+        $earningQuery = Request::taxiAndDelivery()->leftJoin('request_bills','requests.id','request_bills.request_id')
                             ->selectRaw("
                             {$cardEarningsQuery} AS card,
                             {$cashEarningsQuery} AS cash,
@@ -523,7 +520,7 @@ class DashBoardController extends BaseController
     
             // Sum up the earnings for the current month
             $totalEarnings = RequestBill::whereHas('requestDetail', function ($query) use ($from, $to, $service_location_id) {
-                $query->companyKey()->whereBetween('trip_start_time', [$from, $to])->whereIsCompleted(true);
+                $query->companyKey()->taxiAndDelivery()->whereBetween('trip_start_time', [$from, $to])->whereIsCompleted(true);
                  if($service_location_id && $service_location_id !== 'all'){
                         $query->where('service_location_id',$service_location_id);
                     }
@@ -571,31 +568,236 @@ class DashBoardController extends BaseController
         return response()->json($earningsData);
     }
 
-    public function drivercreate(HttpRequest $request)
+    protected function adminTimezone(): string
     {
-        $ownerId = $request->query('ref');
+        return auth()->user()->timezone ?: config('app.timezone');
+    }
 
-        if (!Owner::where('id', $ownerId)->exists()) {
-            return  "Something Went Wrong";
+    protected function applyLocationScope($query, $service_location_id, string $column = 'service_location_id')
+    {
+        $query->whereIn($column, get_user_location_ids(auth()->user()));
+
+        if ($service_location_id && $service_location_id !== 'all') {
+            $query->where($column, $service_location_id);
         }
-        $owner = Owner::where('id', $ownerId)->first();
 
-        $serviceLocations = ServiceLocation::active()->get();
-        $vehicleTypes = VehicleType::where('active', true)->get();
-        $driver = null;
+        return $query;
+    }
 
-        $countries = Country::active()->get();
-        $default_country = Country::active()->where('code', get_settings('default_country_code_for_mobile_app'))->first();
+    protected function todayBoundsUtc(): array
+    {
+        $tz = $this->adminTimezone();
+        $start = Carbon::now($tz)->startOfDay()->utc();
+        $end = Carbon::now($tz)->endOfDay()->utc();
 
-        return view('driver_create', [
-            'serviceLocations' => $serviceLocations,
-            'vehicleTypes' => $vehicleTypes,
-            'driver' => $driver,
-            'owner' => $owner,
-            'countries' => $countries,
-            'default_dial_code' => $default_country->dial_code ?? '',
-            'default_flag' => $default_country->flag ?? '',
-            'default_country_id' => $default_country->id ?? null,
+        return [$start, $end];
+    }
+
+    protected function formatDashboardTime($time): ?string
+    {
+        if (! $time) {
+            return null;
+        }
+
+        return get_converted_time($time, $this->adminTimezone());
+    }
+
+    protected function deriveTripStatus($request): string
+    {
+        if ($request->is_cancelled) {
+            return 'cancelled';
+        }
+        if ($request->is_completed) {
+            return 'completed';
+        }
+        if ($request->is_trip_start) {
+            return 'started';
+        }
+        if ($request->is_driver_arrived) {
+            return 'arrived';
+        }
+        if ($request->accepted_at || $request->driver_id) {
+            return 'accepted';
+        }
+        if ($request->is_later) {
+            return 'scheduled';
+        }
+
+        return 'requested';
+    }
+
+    public function driverStatus(HttpRequest $request)
+    {
+        $service_location_id = $request->service_location_id;
+
+        $query = Driver::query()
+            ->whereNull('owner_id')
+            ->whereHas('user', function ($q) {
+                $q->companyKey();
+            });
+
+        $this->applyLocationScope($query, $service_location_id);
+
+        $counts = $query->selectRaw('
+            COUNT(*) AS total,
+            IFNULL(SUM(CASE WHEN active = 1 THEN 1 ELSE 0 END), 0) AS online,
+            IFNULL(SUM(CASE WHEN active = 0 THEN 1 ELSE 0 END), 0) AS offline,
+            IFNULL(SUM(CASE WHEN active = 1 AND available = 0 THEN 1 ELSE 0 END), 0) AS busy,
+            IFNULL(SUM(CASE WHEN active = 1 AND available = 1 THEN 1 ELSE 0 END), 0) AS available,
+            IFNULL(SUM(CASE WHEN approve = 1 THEN 1 ELSE 0 END), 0) AS approved,
+            IFNULL(SUM(CASE WHEN approve = 0 THEN 1 ELSE 0 END), 0) AS pending_approval
+        ')->first();
+
+        return response()->json([
+            'total' => (int) $counts->total,
+            'online' => (int) $counts->online,
+            'offline' => (int) $counts->offline,
+            'busy' => (int) $counts->busy,
+            'available' => (int) $counts->available,
+            'approved' => (int) $counts->approved,
+            'pending_approval' => (int) $counts->pending_approval,
         ]);
+    }
+
+    public function tripStatusCounts(HttpRequest $request)
+    {
+        $service_location_id = $request->service_location_id;
+        [$startUtc, $endUtc] = $this->todayBoundsUtc();
+
+        $query = Request::companyKey()
+            ->taxiAndDelivery()
+            ->whereBetween('created_at', [$startUtc, $endUtc]);
+
+        $this->applyLocationScope($query, $service_location_id);
+
+        $counts = $query->selectRaw('
+            COUNT(*) AS requested,
+            IFNULL(SUM(CASE WHEN accepted_at IS NOT NULL OR driver_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS accepted,
+            IFNULL(SUM(CASE WHEN is_driver_arrived = 1 THEN 1 ELSE 0 END), 0) AS arrived,
+            IFNULL(SUM(CASE WHEN is_trip_start = 1 THEN 1 ELSE 0 END), 0) AS started,
+            IFNULL(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END), 0) AS completed,
+            IFNULL(SUM(CASE WHEN is_cancelled = 1 THEN 1 ELSE 0 END), 0) AS cancelled,
+            IFNULL(SUM(CASE WHEN is_later = 1 THEN 1 ELSE 0 END), 0) AS scheduled
+        ')->first();
+
+        return response()->json([
+            'requested' => (int) $counts->requested,
+            'accepted' => (int) $counts->accepted,
+            'arrived' => (int) $counts->arrived,
+            'started' => (int) $counts->started,
+            'completed' => (int) $counts->completed,
+            'cancelled' => (int) $counts->cancelled,
+            'scheduled' => (int) $counts->scheduled,
+        ]);
+    }
+
+    public function recentTrips(HttpRequest $request)
+    {
+        $service_location_id = $request->service_location_id;
+
+        $query = Request::companyKey()
+            ->taxiAndDelivery()
+            ->with([
+                'userDetail',
+                'driverDetail',
+                'requestPlace',
+                'requestBill',
+                'zoneType.vehicleType',
+            ])
+            ->latest('created_at')
+            ->limit(15);
+
+        $this->applyLocationScope($query, $service_location_id);
+
+        $trips = $query->get()->map(function ($trip) {
+            return [
+                'id' => $trip->id,
+                'request_number' => $trip->request_number,
+                'customer_name' => $trip->userDetail?->name,
+                'driver_name' => $trip->driverDetail?->name,
+                'transport_type' => $trip->transport_type,
+                'ride_type' => $trip->vehicle_type_name,
+                'pickup' => $trip->requestPlace?->pick_address,
+                'drop' => $trip->requestPlace?->drop_address,
+                'status' => $this->deriveTripStatus($trip),
+                'fare' => $trip->requestBill?->total_amount,
+                'currency_symbol' => $trip->requested_currency_symbol,
+                'requested_at' => $this->formatDashboardTime($trip->created_at),
+                'requested_at_iso' => optional($trip->created_at)?->toIso8601String(),
+                'accepted_at' => $this->formatDashboardTime($trip->accepted_at),
+                'arrived_at' => $this->formatDashboardTime($trip->arrived_at),
+                'started_at' => $this->formatDashboardTime($trip->trip_start_time),
+                'completed_at' => $this->formatDashboardTime($trip->completed_at),
+                'cancelled_at' => $this->formatDashboardTime($trip->cancelled_at),
+            ];
+        });
+
+        return response()->json(['trips' => $trips]);
+    }
+
+    public function recentActivity(HttpRequest $request)
+    {
+        $service_location_id = $request->service_location_id;
+
+        $query = Request::companyKey()
+            ->taxiAndDelivery()
+            ->select([
+                'id',
+                'request_number',
+                'created_at',
+                'accepted_at',
+                'arrived_at',
+                'trip_start_time',
+                'completed_at',
+                'cancelled_at',
+                'is_cancelled',
+                'is_completed',
+                'is_trip_start',
+                'is_driver_arrived',
+            ])
+            ->latest('updated_at')
+            ->limit(40);
+
+        $this->applyLocationScope($query, $service_location_id);
+
+        $events = [];
+
+        foreach ($query->get() as $trip) {
+            $label = $trip->request_number ?: ('#'.$trip->id);
+            $candidates = [
+                ['event' => 'requested', 'at' => $trip->created_at],
+                ['event' => 'accepted', 'at' => $trip->accepted_at],
+                ['event' => 'arrived', 'at' => $trip->arrived_at],
+                ['event' => 'started', 'at' => $trip->is_trip_start ? $trip->trip_start_time : null],
+                ['event' => 'completed', 'at' => $trip->is_completed ? $trip->completed_at : null],
+                ['event' => 'cancelled', 'at' => $trip->is_cancelled ? $trip->cancelled_at : null],
+            ];
+
+            foreach ($candidates as $candidate) {
+                if (! $candidate['at']) {
+                    continue;
+                }
+
+                $at = Carbon::parse($candidate['at']);
+                $events[] = [
+                    'request_id' => $trip->id,
+                    'request_number' => $label,
+                    'event' => $candidate['event'],
+                    'message' => 'Trip '.$label.' '.$candidate['event'],
+                    'at' => $this->formatDashboardTime($at),
+                    'at_iso' => $at->toIso8601String(),
+                    'sort_ts' => $at->timestamp,
+                ];
+            }
+        }
+
+        usort($events, fn ($a, $b) => $b['sort_ts'] <=> $a['sort_ts']);
+        $events = array_slice($events, 0, 20);
+
+        foreach ($events as &$event) {
+            unset($event['sort_ts']);
+        }
+
+        return response()->json(['activities' => array_values($events)]);
     }
 }

@@ -98,6 +98,30 @@
   }
 }
 
+// SaaS dashboard rhythm (visual only)
+.card-animate {
+  transition: box-shadow 200ms ease, transform 200ms ease,
+    border-color 200ms ease !important;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.card-height-100 {
+  .card-header .card-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+.page-content {
+  .row > [class*="col-"] > .card-animate,
+  .row > [class*="col-"] > .card {
+    margin-bottom: 1rem;
+  }
+}
+
 @media (min-width: 1400px) and (max-width: 1599.98px) {
   .project-wrapper {
     > .col-xxl-8,

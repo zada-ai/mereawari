@@ -41,7 +41,7 @@ class DriverProfileTransformer extends Transformer
      * @var array
      */
     protected array $availableIncludes = [
-        'onTripRequest', 'metaRequest', 'metaRequests', 'level', 'subscription',
+        'onTripRequest', 'metaRequest', 'metaRequests', 'activeTripRequests', 'level', 'subscription',
     ];
 
     /**
@@ -142,6 +142,10 @@ class DriverProfileTransformer extends Transformer
             'stadia_api_key' => get_map_settings('stadia_api_key'),
         ];
 
+        $params['map_config'] = app(\App\Services\Maps\MapConfigRepository::class)
+            ->clientConfig()
+            ->toArray();
+
         $params['vehicle_types'] = [];
         $params['sub_vehicle_type'] = [];
         $params['enable_sub_vehicle_feature'] = '0';
@@ -188,8 +192,13 @@ class DriverProfileTransformer extends Transformer
                 }
 
             }
-            $params['vehicle_type_icon_for'] = $user->driverVehicleTypeDetail()->where('signed_vehicle', true)->first()->vehicleType->icon_types_for;
-
+            $signedVehicleType = $user->driverVehicleTypeDetail()->where('signed_vehicle', true)->first();
+            if ($signedVehicleType) {
+                $params['vehicle_type_icon_for'] = $signedVehicleType->vehicleType->icon_types_for;
+                if (! $params['vehicle_type_id']) {
+                    $params['vehicle_type_id'] = $signedVehicleType->vehicle_type;
+                }
+            }
 
             if (!$user->owner_id) {
 
@@ -356,6 +365,13 @@ class DriverProfileTransformer extends Transformer
         $updated_current_date = $current_date->setTimezone($timezone);
 
         $params['total_earnings'] = round($total_earnings, 2);
+
+        // Courier / marketplace delivery earnings for today, kept apart from `total_earnings` so older
+        // app builds show exactly what they always did; the current app adds the two together.
+        $courierToday = app(\Modules\Courier\Services\CourierDriverEarningsReport::class)
+            ->period($user->id, Carbon::now()->startOfDay(), Carbon::now()->endOfDay());
+        $params['courier_earnings'] = $courierToday['amount'];
+        $params['courier_jobs'] = $courierToday['jobs'];
         $zone = find_zone($user->user->current_lat, $user->user->current_lng);
         $distance_unit = "";
         if ($zone) {
@@ -577,11 +593,13 @@ class DriverProfileTransformer extends Transformer
 
 
         $params['enable_vase_map'] = get_settings(Settings::ENABLE_VASE_MAP);
+        $params['enable_in_app_navigation'] = get_settings(Settings::ENABLE_IN_APP_NAVIGATION) ?? '1';
+        $params['enable_google_map_navigation'] = get_settings(Settings::ENABLE_GOOGLE_MAP_NAVIGATION) ?? '1';
 
         if ($user->user->is_deleted_at != null) {
             $params['is_deleted_at'] = "Your Account Delete operation is Processing";
         }
-        $params['map_type'] = $user->user->map_type ?? get_map_settings('map_type');
+        $params['map_type'] = \App\Services\Maps\MapProviderFactory::activeKey();
 
         $app_for = config('app.app_for');
 
@@ -611,6 +629,18 @@ class DriverProfileTransformer extends Transformer
         $params['enable_preferences'] = true;
         $params['preferences'] = $user->preference()->pluck('preference_id');
 
+        if (class_exists(\Modules\FoodDelivery\Services\FoodDriverProfileEnrichment::class)) {
+            $params = array_merge($params, app(\Modules\FoodDelivery\Services\FoodDriverProfileEnrichment::class)->forDriver($user));
+        }
+
+        if (class_exists(\Modules\Grocery\Services\GroceryDriverProfileEnrichment::class)) {
+            $params = array_merge($params, app(\Modules\Grocery\Services\GroceryDriverProfileEnrichment::class)->forDriver($user));
+        }
+
+        if (class_exists(\Modules\Pharmacy\Services\PharmacyDriverProfileEnrichment::class)) {
+            $params = array_merge($params, app(\Modules\Pharmacy\Services\PharmacyDriverProfileEnrichment::class)->forDriver($user));
+        }
+
         return $params;
     }
 
@@ -623,23 +653,39 @@ class DriverProfileTransformer extends Transformer
     public function includeOnTripRequest(Driver $user)
     {
         $request = null;
+        $completedSince = now()->subHour()->toDateTimeString();
+
         if (request()->has('current_ride') && request()->current_ride) {
-
-            $request = $user->requestDetail()->where('is_cancelled', false)->where('id', request()->current_ride)->first();
-
+            $request = $user->requestDetail()
+                ->where('is_cancelled', false)
+                ->where('id', request()->current_ride)
+                ->where(function ($query) use ($completedSince) {
+                    // Incomplete: always allowed when focused.
+                    // Completed: only within 1 hour of completion (invoice window).
+                    $query->where('is_completed', false)
+                        ->orWhere(function ($invoice) use ($completedSince) {
+                            $invoice->where('is_completed', true)
+                                ->where(function ($completedAt) use ($completedSince) {
+                                    $completedAt->where('completed_at', '>', $completedSince)
+                                        ->orWhere(function ($fallback) use ($completedSince) {
+                                            $fallback->whereNull('completed_at')
+                                                ->where('updated_at', '>', $completedSince);
+                                        });
+                                });
+                        });
+                })
+                ->first();
         }
         else {
 
             // Open trips: no age cutoff (stuck started rides must still open OnRide).
-            // Completed + unrated (within 4h): invoice / payment / rating UI.
-            // Prefer completed-unrated invoice BEFORE any waiting/open trip so ending
-            // ride #1 with a queued ride #2 still shows invoice for #1 first.
-            // Among open trips: furthest-along first, then earliest accepted — so accepting
-            // a waiting/second ride does not steal the screen from the active trip.
-            $request = $user->requestDetail()->where(function ($query) {
+            // Completed + unrated: show for 1 hour from completed_at for invoice,
+            // then drop from onTripRequest / ongoing list.
+            // Prefer open trips over completed invoice rides; newest first within each group.
+            $request = $user->requestDetail()->where(function ($query) use ($completedSince) {
                 $query->where('is_cancelled', false)
                     ->where('driver_rated', false)
-                    ->where(function ($lifecycle) {
+                    ->where(function ($lifecycle) use ($completedSince) {
                         $lifecycle
                             ->where(function ($open) {
                                 $open->where('is_completed', false)
@@ -648,23 +694,36 @@ class DriverProfileTransformer extends Transformer
                                             ->orWhere(function ($deliveryQuery) {
                                                 $deliveryQuery->where('transport_type', 'delivery')
                                                     ->where('is_driver_arrived', true);
+                                            })
+                                            ->orWhere(function ($foodQuery) {
+                                                $foodQuery->where('transport_type', 'food')
+                                                    ->where('is_driver_arrived', true);
+                                            })
+                                            ->orWhere(function ($foodAssignedQuery) {
+                                                $foodAssignedQuery->where('transport_type', 'food')
+                                                    ->whereNotNull('accepted_at');
                                             });
                                     });
                             })
-                            ->orWhere(function ($invoice) {
-                                $hoursAgo = now()->subHours(4)->toDateTimeString();
+                            ->orWhere(function ($invoice) use ($completedSince) {
                                 $invoice->where('is_completed', true)
-                                    ->where('updated_at', '>', $hoursAgo);
+                                    ->where(function ($completedAt) use ($completedSince) {
+                                        $completedAt->where('completed_at', '>', $completedSince)
+                                            ->orWhere(function ($fallback) use ($completedSince) {
+                                                $fallback->whereNull('completed_at')
+                                                    ->where('updated_at', '>', $completedSince);
+                                            });
+                                    });
                             });
                     });
             })
-                ->orderByRaw('is_completed DESC')
-                ->orderByRaw('CASE WHEN is_completed = 0 THEN is_trip_start ELSE 0 END DESC')
-                ->orderByRaw('CASE WHEN is_completed = 0 THEN is_driver_arrived ELSE 0 END DESC')
-                ->orderByRaw('CASE WHEN is_completed = 0 THEN is_driver_started ELSE 0 END DESC')
-                ->orderByRaw('CASE WHEN is_completed = 0 THEN COALESCE(accepted_at, created_at) ELSE NULL END ASC')
-                ->orderBy('updated_at', 'DESC')
-                ->first();
+            ->orderByRaw('is_completed DESC')
+            ->orderByRaw('CASE WHEN is_completed = 0 THEN is_trip_start ELSE 0 END DESC')
+            ->orderByRaw('CASE WHEN is_completed = 0 THEN is_driver_arrived ELSE 0 END DESC')
+            ->orderByRaw('CASE WHEN is_completed = 0 THEN is_driver_started ELSE 0 END DESC')
+            ->orderByRaw('CASE WHEN is_completed = 0 THEN COALESCE(accepted_at, created_at) ELSE NULL END ASC')
+            ->orderBy('updated_at', 'DESC')
+            ->first();
         }
 
         return $request
@@ -729,6 +788,28 @@ class DriverProfileTransformer extends Transformer
         $requests = $metas->map(function ($meta) {
             return $meta->request;
         })->filter()->values();
+
+        return $requests->isNotEmpty()
+            ? $this->collection($requests, new TripRequestTransformer)
+            : $this->null();
+    }
+
+    /**
+     * Include all active (non-completed) trips assigned to the driver.
+     * Used by the driver app Current Orders queue for multi-order food delivery.
+     *
+     * @param Driver $user
+     * @return \League\Fractal\Resource\Collection|\League\Fractal\Resource\NullResource
+     */
+    public function includeActiveTripRequests(Driver $user)
+    {
+        $requests = $user->requestDetail()
+            ->where('is_cancelled', false)
+            ->where('is_completed', false)
+            ->where('driver_rated', false)
+            ->whereNotNull('accepted_at')
+            ->orderBy('created_at', 'ASC')
+            ->get();
 
         return $requests->isNotEmpty()
             ? $this->collection($requests, new TripRequestTransformer)

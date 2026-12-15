@@ -6,6 +6,7 @@ use App\Base\Filters\Master\CommonMasterFilter;
 use App\Base\Libraries\QueryFilter\QueryFilterContract;
 use App\Http\Controllers\Web\BaseController;
 use Illuminate\Http\Request;
+use App\Models\Admin\LandingPage;
 use App\Models\Admin\LandingQuickLink;
 use App\Models\Admin\LandingHeader;
 use Illuminate\Support\Facades\Validator;
@@ -45,8 +46,7 @@ class LandingQuickLinkController extends BaseController
         $selectedLocale = $request->input('locale', session('selectedLocale', $defaultLocale));
     
         // Step 3: Try to fetch localized privacy content
-        $content = LandingQuickLink::where('locale', $selectedLocale)->value('privacy')
-            ?? LandingQuickLink::where('locale', 'en')->value('privacy');
+        $content = LandingPage::contentFor('privacy', $selectedLocale)?->body;
     
         // Step 4: If no content found, return error
         if (!$content) {
@@ -74,8 +74,7 @@ public function showTermsPage(Request $request)
         $selectedLocale = $request->input('locale', session('selectedLocale', $defaultLocale));
     
         // Step 3: Try to fetch localized terms content
-        $content = LandingQuickLink::where('locale', $selectedLocale)->value('terms')
-            ?? LandingQuickLink::where('locale', 'en')->value('terms');
+        $content = LandingPage::contentFor('terms', $selectedLocale)?->body;
     
         // Step 4: If no content found, return error
         if (!$content) {

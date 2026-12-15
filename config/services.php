@@ -36,7 +36,7 @@ return [
     'secret' => env('REACPTCHA_SECRET_KEY'),
     'enable_recapcha' => env('ENABLE_RECAPTCHA'),
     ],
-
+  
    'stripe' => [
         'model' => App\Models\User::class,
         'key' => env('STRIPE_KEY'),
@@ -74,17 +74,6 @@ return [
         'private_key' => str_replace(['\\r\\n', '\\n', '\\r'], ["\n", "\n", "\n"], (string) env('APPLE_PRIVATE_KEY')),
         // Apple web auth posts back to the social callback route.
         'redirect' => env('APP_URL').'/social/apple/callback',
-    ],
-
-    'ocrspace' => [
-        'key'     => env('OCR_SPACE_API_KEY'),
-        'engine'  => env('OCR_SPACE_ENGINE', 3),
-        'timeout' => env('OCR_SPACE_TIMEOUT', 120),
-    ],
-
-    'facepp' => [
-        'key' => env('FACEPP_API_KEY'),
-        'secret' => env('FACEPP_API_SECRET'),
     ],
 
 ];

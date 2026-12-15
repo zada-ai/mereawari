@@ -10,41 +10,24 @@ use Illuminate\Http\Request;
 class OwnerManagementController extends Controller
 {
     public function ownerNeededDocumentIndex() {
-        $serviceLocations = get_user_locations(auth()->user());
-        return Inertia::render('pages/owner_needed_documents/index', [
-            'serviceLocations' => $serviceLocations,
-        ]);
+        return Inertia::render('pages/owner_needed_documents/index');
     }
 
-    public function ownerNeededDocumentList(Request $request)
-    {
-        $query = OwnerNeededDocument::query()->with('serviceLocation');
-
-        if ($request->filled('service_location_id') && $request->service_location_id !== 'all') {
-            $query = $query->where('service_location_id', $request->service_location_id);
-        }
-
-        $results = $query->paginate();
-
-        foreach ($results->items() as $item) {
-            $item->country = $item->serviceLocation?->name ?? 'N/A';
-        }
-
+    public function ownerNeededDocumentList(QueryFilterContract $queryFilter,) {
+        $query = OwnerNeededDocument::query();
+        $results = $queryFilter->builder($query)->paginate();
         return response()->json([
             'results' => $results->items(),
             'paginator' => $results,
         ]);
     }
 
-    public function ownerNeededDocumentCreate()
+    public function ownerNeededDocumentCreate() 
     {
-        $serviceLocations = get_user_locations(auth()->user());
-        return Inertia::render('pages/owner_needed_documents/create', [
-            'serviceLocations' => $serviceLocations,
-        ]);
+        return Inertia::render('pages/owner_needed_documents/create');
     }
 
-    public function ownerNeededDocumentStore(Request $request)
+    public function ownerNeededDocumentStore(Request $request) 
     {
         if(env('APP_FOR') == 'demo') {
             return response()->json([
@@ -56,7 +39,6 @@ class OwnerManagementController extends Controller
             'name' => 'required',
             'has_identify_number' => 'required',
             'has_expiry_date' => 'required',
-            'service_location_id' => 'required',
         ]);
         if($request->has_identify_number){
             $validated['identify_number_locale_key'] = $request->identify_number_locale_key;
@@ -70,6 +52,8 @@ class OwnerManagementController extends Controller
         $validated['is_editable'] = $request->is_editable;
         $validated['is_required'] = $request->is_required;
 
+
+
         $document = OwnerNeededDocument::create($validated);
         return response()->json([
             'successMessage' => 'Document created successfully.',
@@ -77,15 +61,11 @@ class OwnerManagementController extends Controller
         ],201);
 
     }
-    public function ownerNeededDocumentEdit(OwnerNeededDocument $document,Request $request)
+    public function ownerNeededDocumentEdit(OwnerNeededDocument $document,Request $request) 
     {
-        $serviceLocations = get_user_locations(auth()->user());
-        return Inertia::render('pages/owner_needed_documents/create', [
-            'document' => $document,
-            'serviceLocations' => $serviceLocations,
-        ]);
+        return Inertia::render('pages/owner_needed_documents/create',['document'=>$document]);
     }
-    public function ownerNeededDocumentUpdate(OwnerNeededDocument $document,Request $request)
+    public function ownerNeededDocumentUpdate(OwnerNeededDocument $document,Request $request) 
     {
         if(env('APP_FOR') == 'demo') {
             return response()->json([
@@ -97,7 +77,6 @@ class OwnerManagementController extends Controller
             'name' => 'required',
             'has_identify_number' => 'required',
             'has_expiry_date' => 'required',
-            'service_location_id' => 'required',
         ]);
         $validated['image_type'] = $request->image_type;
         $validated['document_name_front'] = $request->document_name_front;

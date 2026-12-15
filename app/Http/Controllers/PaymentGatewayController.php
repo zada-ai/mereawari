@@ -54,6 +54,8 @@ class PaymentGatewayController extends Controller
             'flutter_wave_environment' => $settings['flutter_wave_environment'] ?? '',
             'flutter_wave_test_secret_key' => $settings['flutter_wave_test_secret_key'] ?? '',
             'flutter_wave_production_secret_key' => $settings['flutter_wave_production_secret_key'] ?? '',
+            'flutter_wave_test_server_secret_key' => $settings['flutter_wave_test_server_secret_key'] ?? '',
+            'flutter_wave_production_server_secret_key' => $settings['flutter_wave_production_server_secret_key'] ?? '',
 
             'enable_razorpay' => filter_var($settings['enable_razorpay'] ?? false, FILTER_VALIDATE_BOOLEAN),
             'razor_pay_environment' => $settings['razor_pay_environment'] ?? '',
@@ -66,6 +68,8 @@ class PaymentGatewayController extends Controller
             'khalti_pay_environment' => $settings['khalti_pay_environment'] ?? '',
             'khalti_pay_test_api_key' => $settings['khalti_pay_test_api_key'] ?? '',
             'khalti_pay_live_api_key' => $settings['khalti_pay_live_api_key'] ?? '',
+            'khalti_pay_test_server_secret_key' => $settings['khalti_pay_test_server_secret_key'] ?? '',
+            'khalti_pay_live_server_secret_key' => $settings['khalti_pay_live_server_secret_key'] ?? '',
 
             // 'enable_easypaisa' => filter_var($settings['enable_easypaisa'] ?? false, FILTER_VALIDATE_BOOLEAN),
             // 'easypay_environment' => $settings['easypay_environment'] ?? '',
@@ -91,6 +95,10 @@ class PaymentGatewayController extends Controller
             'openpix_test_api_key' => $settings['openpix_test_api_key'] ?? '',
             'openpix_live_api_key' => $settings['openpix_live_api_key'] ?? '',
             'openpix_webhook_url' => route('mercadopago.pix.webhook'),
+            'mercadopago_webhook_url' => route('mercadopago.webhook'),
+            'stripe_webhook_url' => url('api/v1/payment/stripe/listen-webhooks'),
+            'sslcommerz_ipn_url' => route('sslcommerz.ipn'),
+            'pawapay_webhook_url' => route('pawapay.webhook'),
 
             'enable_myfatoora' => filter_var($settings['enable_myfatoora'] ?? false, FILTER_VALIDATE_BOOLEAN),
             'myfatoora_environment' => $settings['myfatoora_environment'] ?? '',
@@ -140,22 +148,6 @@ class PaymentGatewayController extends Controller
             'pawapay_correspondent' => $settings['pawapay_correspondent'] ?? '',
             'pawapay_webhook_secret' => $settings['pawapay_webhook_secret'] ?? '',
 
-            'enable_jazzcash' => filter_var($settings['enable_jazzcash'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'jazzcash_name' => $settings['jazzcash_name'] ?? '',
-            'jazzcash_acc_no' => $settings['jazzcash_acc_no'] ?? '',
-
-            'enable_easypaisa' => filter_var($settings['enable_easypaisa'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'easypaisa_name' => $settings['easypaisa_name'] ?? '',
-            'easypaisa_acc_no' => $settings['easypaisa_acc_no'] ?? '',
-
-            'enable_manual_bank_transfer' => filter_var($settings['enable_manual_bank_transfer'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'manual_bank_transfer_name' => $settings['manual_bank_transfer_name'] ?? '',
-            'manual_bank_transfer_acc_no' => $settings['manual_bank_transfer_acc_no'] ?? '',
-
-            'enable_other_bank' => filter_var($settings['enable_other_bank'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'other_bank_name' => $settings['other_bank_name'] ?? '',
-            'other_bank_acc_no' => $settings['other_bank_acc_no'] ?? '',
-
         ];
 
         return Inertia::render('pages/payment_gateway/index', [
@@ -167,95 +159,100 @@ class PaymentGatewayController extends Controller
 
     public function update(Request $request)
     {
+        // dd($request->all());
         $settings = $request->validate([
-            'enable_paystack' => "sometimes",
-            'paystack_environment' => "sometimes",
+            'enable_paystack' => "required",
+            'paystack_environment' => "required",
             'paystack_test_secret_key' => "sometimes",
             'paystack_production_secret_key' => "sometimes",
             'paystack_test_publish_key' => "sometimes",
             'paystack_production_publish_key' => "sometimes",
 
-            'enable_cashfree' => "sometimes",
-            'cash_free_environment' => "sometimes",
+            'enable_cashfree' => "required",
+            'cash_free_environment' => "required",
             'cash_free_secret_key' => "sometimes",
             'cash_free_production_secret_key' => "sometimes",
             'cash_free_app_id' => "sometimes",
             'cash_free_production_app_id' => "sometimes",
 
-            'enable_mercadopago' => "sometimes",
-            'mercadopago_environment' => "sometimes",
+            'enable_mercadopago' => "required",
+            'mercadopago_environment' => "required",
             'mercadopago_test_public_key' => "sometimes",
             'mercadopago_live_public_key' => "sometimes",
             'mercadopago_test_access_token' => "sometimes",
             'mercadopago_live_access_token' => "sometimes",
 
-            'enable_stripe' => "sometimes",
-            'enable_stripe_authorization' => "sometimes",
-            'stripe_environment' => "sometimes",
+            'enable_stripe' => "required",
+            'enable_stripe_authorization' => "required",
+            'stripe_environment' => "required",
             'stripe_test_secret_key' => "sometimes",
             'stripe_live_secret_key' => "sometimes",
             'stripe_test_publishable_key' => "sometimes",
             'stripe_live_publishable_key' => "sometimes",
 
-            'enable_flutterwave' => "sometimes",
-            'flutter_wave_environment' => "sometimes",
+            'enable_flutterwave' => "required",
+            'flutter_wave_environment' => "required",
             'flutter_wave_test_secret_key' => "sometimes",
             'flutter_wave_production_secret_key' => "sometimes",
+            'flutter_wave_test_server_secret_key' => "sometimes",
+            'flutter_wave_production_server_secret_key' => "sometimes",
 
-            'enable_razorpay' => "sometimes",
-            'razor_pay_environment' => "sometimes",
+            'enable_razorpay' => "required",
+            'razor_pay_environment' => "required",
             'razor_pay_test_api_key' => "sometimes",
             'razor_pay_live_api_key' => "sometimes",
             'razor_pay_secrect_key' => "sometimes",
             'razor_pay_test_secrect_key' => "sometimes",
 
-            'enable_khalti' => "sometimes",
-            'khalti_pay_environment' => "sometimes",
+            'enable_khalti' => "required",
+            'khalti_pay_environment' => "required",
             'khalti_pay_test_api_key' => "sometimes",
             'khalti_pay_live_api_key' => "sometimes",
+            'khalti_pay_test_server_secret_key' => "sometimes",
+            'khalti_pay_live_server_secret_key' => "sometimes",
 
-            'enable_xendit' => "sometimes",
+            'enable_xendit' => "required",
             'xendi_pay_environment' => "sometimes",
             'xendi_pay_test_api_key' => "sometimes",
             // 'xendi_pay_test_secrect_key' => "sometimes",
             'xendit_pay_live_api_key' => "sometimes",
             // 'xendit_pay_secrect_key' => "sometimes",
 
-            // 'easypay_environment' => "sometimes",
+            // 'easypay_environment' => "required",
             // 'easypaisa_store_id' => "sometimes",
             // 'easypaisa_hash_key' => "sometimes",
 
-            'enable_flexpaie' => "sometimes",
-            'flexpaie_environment' => "sometimes",
+            'enable_flexpaie' => "required",
+            'flexpaie_environment' => "required",
             'flexpaie_test_bearer_token' => "sometimes",
             'flexpaie_production_bearer_token' => "sometimes",
 
 
-            'enable_openpix' => "sometimes",
-            'openpix_environment' => "sometimes",
+            'enable_openpix' => "required",
+            'openpix_environment' => "required",
             'openpix_test_api_key' => "sometimes",
             'openpix_live_api_key' => "sometimes",
 
-            'enable_myfatoora' => "sometimes",
-            'myfatoora_environment' => "sometimes",
+            'enable_myfatoora' => "required",
+            'myfatoora_environment' => "required",
             'myfatoora_test_token' => "sometimes",
             'myfatoora_live_token' => "sometimes",
 
-            'enable_paymongo' => "sometimes",
-            'paymongo_environment' => "sometimes",
+            'enable_paymongo' => "required",
+            'paymongo_environment' => "required",
             'paymongo_test_secret_key' => "sometimes",
             'paymongo_live_secret_key' => "sometimes",
 
-            // 'enable_airtel' => "sometimes",
-            // 'airtel_environment' => "sometimes",
+            // 'enable_airtel' => "required",
+            // 'airtel_environment' => "required",
             // 'airtel_test_client_id' => "sometimes",
             // 'airtel_test_client_secret_key' => "sometimes",
             // 'airtel_live_client_id' => "sometimes",
             // 'airtel_live_client_secret_key' => "sometimes",
 
 
-            'enable_paypal' => "sometimes",
-            'paypal_environment' => "sometimes",
+            'enable_paypal' => "required",
+            'paypal_environment' => "required",
             'paypal_sandbox_client_id' => "sometimes",
             'paypal_sandbox_client_secret' => "sometimes",
             'paypal_sandbox_app_id' => "sometimes",
@@ -264,18 +261,18 @@ class PaymentGatewayController extends Controller
             'paypal_app_id' => "sometimes",
             'paypal_notify_url' => "sometimes",
 
-            'enable_fedapay' => "sometimes",
-            'fedapay_environment' => "sometimes",
+            'enable_fedapay' => "required",
+            'fedapay_environment' => "required",
             'fedapay_test_secret_key' => "sometimes",
             'fedapay_live_secret_key' => "sometimes",
 
-            'enable_sslcommerz' => "sometimes",
-            'sslcommerz_environment' => "sometimes",
+            'enable_sslcommerz' => "required",
+            'sslcommerz_environment' => "required",
             'sslcommerz_store_id' => "sometimes",
             'sslcommerz_store_password' => "sometimes",
 
-            'enable_pawapay' => "sometimes",
-            'pawapay_environment' => "sometimes",
+            'enable_pawapay' => "required",
+            'pawapay_environment' => "required",
             'pawapay_test_base_url' => [Rule::requiredIf(fn () => (string) $request->enable_pawapay === '1')],
             'pawapay_live_base_url' => [Rule::requiredIf(fn () => (string) $request->enable_pawapay === '1')],
             'pawapay_test_api_key' => [Rule::requiredIf(fn () => (string) $request->enable_pawapay === '1' && $request->pawapay_environment === 'test')],
@@ -283,25 +280,11 @@ class PaymentGatewayController extends Controller
             'pawapay_correspondent' => [Rule::requiredIf(fn () => (string) $request->enable_pawapay === '1')],
             'pawapay_webhook_secret' => "sometimes",
 
-            'enable_jazzcash' => "sometimes",
-            'jazzcash_name' => "sometimes",
-            'jazzcash_acc_no' => "sometimes",
-
-            'enable_easypaisa' => "sometimes",
-            'easypaisa_name' => "sometimes",
-            'easypaisa_acc_no' => "sometimes",
-
-            'enable_manual_bank_transfer' => "sometimes",
-            'manual_bank_transfer_name' => "sometimes",
-            'manual_bank_transfer_acc_no' => "sometimes",
-
-            'enable_other_bank' => "sometimes",
-            'other_bank_name' => "sometimes",
-            'other_bank_acc_no' => "sometimes",
-
         ]);
 
         // dd($settings);
+
+        ThirdPartySetting::where('module', 'payment')->delete(); // corrected delete command
 
         $paypal_settings = [
             'paypal_environment' => $request->paypal_environment,
@@ -314,16 +297,16 @@ class PaymentGatewayController extends Controller
             'paypal_notify_url' => $request->paypal_notify_url,
         ];
 
-        if (!\App\ZoneWise\ZoneContext::get()->editZone()) { // ZONEWISE: zone keys never go to .env
-            $this->updateEnvFile($paypal_settings);
-        }
+        $this->updateEnvFile($paypal_settings);
 
 
         foreach ($settings as $key => $setting) {
-            save_payment_gateway_setting($key, $setting);
+            // dd($setting);
+
+            ThirdPartySetting::create(['name' => $key, 'value' => $setting, 'module' => 'payment']);
         }
 
-        return response()->json(['message' => 'Payment gateway settings updated successfully'], 201);
+        return response()->json(['message' => 'Sms  Destails updated successfully'], 201);
 
     }
 
@@ -363,7 +346,6 @@ class PaymentGatewayController extends Controller
             file_put_contents($envPath, $envContent);
         }
     }
-
     public function validateMinimumWalletAmount($request)
     {
         $payment_for = is_array($request) ? ($request['payment_for'] ?? null) : ($request->payment_for ?? null);
@@ -380,7 +362,6 @@ class PaymentGatewayController extends Controller
     public function storePayment($request)
     {
         $this->validateMinimumWalletAmount($request);
-
         $payment = $this->validatePay($request);
         return $payment;
     }
@@ -394,9 +375,140 @@ class PaymentGatewayController extends Controller
     }
 
 
-    public function payNow($transaction_id, $database)
+    /**
+     * Settle a payment that a provider verifier has confirmed.
+     */
+    public function payNowVerified($transaction_id, \App\Services\Payments\VerifiedPayment $verified, $database)
     {
-        $payment = $this->makePayment($transaction_id, $database);
-        return $payment;
+        return $this->settleVerifiedPayment($transaction_id, $verified, $database);
+    }
+
+    /**
+     * Ask the provider (server to server) whether this payment really happened and settle it only if so.
+     * Returns false - and credits nothing - when the provider does not confirm it.
+     *
+     * @param  \App\Models\Payment\PaymentRequest  $payment
+     * @param  class-string<\App\Services\Payments\Verifiers\BaseVerifier>  $verifier
+     */
+    protected function verifyAndSettle($payment, string $verifier, array $input = []): bool
+    {
+        try {
+            $verified = app($verifier)->verify($payment, $input);
+            $this->payNowVerified($payment->id, $verified, $this->database);
+
+            return true;
+        } catch (\App\Services\Payments\PaymentVerificationException $e) {
+            \Illuminate\Support\Facades\Log::warning('payment_not_settled', [
+                'payment' => $payment->id,
+                'verifier' => $verifier,
+                'reason' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+    }
+
+    /**
+     * @param  \App\Models\Payment\PaymentRequest|null  $payment
+     */
+    protected function foodPaymentSuccessRedirect($payment)
+    {
+        if ($payment
+            && $payment->payment_for === 'food'
+            && ! empty($payment->food_order_id)
+            && \Illuminate\Support\Facades\Route::has('food-delivery.user-web.orders.show')) {
+            return redirect()
+                ->route('food-delivery.user-web.orders.show', ['orderId' => $payment->food_order_id])
+                ->with('successMessage', 'Payment successful.');
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  \App\Models\Payment\PaymentRequest|null  $payment
+     */
+    protected function groceryPaymentSuccessRedirect($payment)
+    {
+        if ($payment
+            && $payment->payment_for === 'grocery'
+            && ! empty($payment->grocery_order_id)
+            && \Illuminate\Support\Facades\Route::has('grocery-delivery.user-web.orders.show')) {
+            return redirect()
+                ->route('grocery-delivery.user-web.orders.show', ['orderId' => $payment->grocery_order_id])
+                ->with('successMessage', 'Payment successful.');
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  \App\Models\Payment\PaymentRequest|null  $payment
+     */
+    protected function pharmacyPaymentSuccessRedirect($payment)
+    {
+        if ($payment
+            && $payment->payment_for === 'pharmacy'
+            && ! empty($payment->pharmacy_order_id)
+            && \Illuminate\Support\Facades\Route::has('pharmacy-delivery.user-web.orders.show')) {
+            return redirect()
+                ->route('pharmacy-delivery.user-web.orders.show', ['orderId' => $payment->pharmacy_order_id])
+                ->with('successMessage', 'Payment successful.');
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  \App\Models\Payment\PaymentRequest|null  $payment
+     */
+    protected function ecommercePaymentSuccessRedirect($payment)
+    {
+        if ($payment
+            && $payment->payment_for === 'ecommerce'
+            && ! empty($payment->ecommerce_order_id)
+            && \Illuminate\Support\Facades\Route::has('ecommerce.user-web.orders.placed')) {
+            return redirect()
+                ->route('ecommerce.user-web.orders.placed', ['orderId' => $payment->ecommerce_order_id])
+                ->with('successMessage', 'Payment successful.');
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  \App\Models\Payment\PaymentRequest  $payment
+     */
+    protected function paymentSuccessResponse($payment)
+    {
+        if ($redirect = $this->foodPaymentSuccessRedirect($payment)) {
+            return $redirect;
+        }
+
+        if ($redirect = $this->groceryPaymentSuccessRedirect($payment)) {
+            return $redirect;
+        }
+
+        if ($redirect = $this->pharmacyPaymentSuccessRedirect($payment)) {
+            return $redirect;
+        }
+
+        if ($redirect = $this->ecommercePaymentSuccessRedirect($payment)) {
+            return $redirect;
+        }
+
+        return $this->tripPaymentSuccessView($payment);
+    }
+
+    /**
+     * @param  \App\Models\Payment\PaymentRequest  $payment
+     */
+    protected function tripPaymentSuccessView($payment)
+    {
+        $request_id = $payment->request_id;
+        $request_detail = \App\Models\Request\Request::where('id', $request_id)->first();
+        $web_booking_value = $request_detail->web_booking ?? 0;
+
+        return view('success', ['success'], compact('web_booking_value', 'request_id'));
     }
 }

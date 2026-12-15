@@ -61,7 +61,6 @@ export default {
         const modalFilter = ref(false);
         const deleteItemId = ref(null);
         const { selectedLocation } = useSharedState();
-        console.log("peak_zone",props.peak_zone);
 
         const dismissMessage = () => {
             successMessage.value = "";

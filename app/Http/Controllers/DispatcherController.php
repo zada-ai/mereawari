@@ -555,11 +555,13 @@ class DispatcherController extends StripeController
             'isReassign' => request()->boolean('reassign'),
         ]);
     }
+    
     public function reassignView(RequestModel $request)
     {
         request()->merge(['reassign' => true]);
         return $this->assignView($request);
     }
+
     public function assignDriver(RequestModel $requestmodel,Request $request) {
         $assigned = $requestmodel->is_cancelled || $requestmodel->is_completed || $requestmodel->driver_id || $requestmodel->requestMeta()->exists();
         if($assigned) {
@@ -636,16 +638,6 @@ class DispatcherController extends StripeController
         $push_data = ['title' => $title,'message' => $body,'push_type'=>'meta-request'];
                     dispatch(new SendPushNotification($notifable_driver,$title,$body,$push_data));
                 }
-        Log::channel('activity')->info('Ride driver assigned', [
-            'request_id' => $requestmodel->id,
-            'request_number' => $requestmodel->request_number,
-            'driver_id' => $driver->id,
-            'action' => 'assign',
-            'portal' => 'dispatcher',
-            'performed_by_user_id' => auth()->id(),
-            'performed_by_name' => auth()->user()?->name,
-            'performed_at' => now()->toDateTimeString(),
-        ]);
         return response()->json(['status'=>true,'message'=>'Assigned Successfully']);
     }
     public function unassignDriver(RequestModel $requestmodel)

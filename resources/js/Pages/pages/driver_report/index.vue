@@ -68,7 +68,6 @@ const handleTransportTypeChange = async () => {
     const response = await axios.get(`/report/getVehicleTypes`, {
       params: { transport_type: form.select_transport_type }
     });
-    console.log("Vehicle Types Response:", response.data); // Log the response data
     vehicleTypes.value = response.data; // Populate with the new data
   } catch (error) {
     console.error(t('error_fetching_vehicle_types'), error);
@@ -90,7 +89,6 @@ const handleSubmit = async () => {
   }
   loading.value = true;
   try {
-    console.log("Form Data:", form.data()); // Log form data
     const response = await axios.post('/report/driver-report-download', form.data(), {
       responseType: 'blob',
     });

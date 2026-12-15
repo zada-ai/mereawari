@@ -36,6 +36,14 @@ return [
                     'max_file_size_kb' => 5000,
                 ],
             ],
+            'documents' => [
+                'path' => 'uploads/user/documents/',
+                'image' => [
+                    'min_resolution' => 100,
+                    'store_resolution' => 1024,
+                    'max_file_size_kb' => 5000,
+                ],
+            ],
         ],
     ],
 
@@ -157,12 +165,6 @@ return [
             ],
         ],
     ],
-
-    /**
-    *|--------------------------------------------------------------------------
-    *| Cities Image specific configurations
-    *|--------------------------------------------------------------------------
-    */
 
     'cities' => [
         'upload' => [
@@ -366,7 +368,7 @@ return [
                 'path' => 'uploads/onboarding/',
                 'image' => [
                     'min_resolution' => 100,
-                    'store_resolution' => 1250,
+                    'store_resolution' => 750,
                     'max_file_size_kb' => 500,
             ],
         ],

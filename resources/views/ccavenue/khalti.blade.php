@@ -50,7 +50,7 @@
     <script>
         var config = {
             "publicKey": "{{ $publicKey }}",
-            "productIdentity": "taxi",
+            "productIdentity": "{{ $payment->id }}",
             "productName": "taxi",
             "productUrl": "{{ route('khalti.success') }}",
             "paymentPreference": [
@@ -64,7 +64,7 @@
                 onSuccess (payload) {
                     // hit merchant api for initiating verfication
                     console.log(payload);
-                    const redirectUrl = "{{ route('khalti.success') }}?transaction_id={{ $payment->id }}";
+                    const redirectUrl = "{{ route('khalti.success') }}?transaction_id={{ $payment->id }}&token=" + encodeURIComponent(payload.token);
 
                     window.location.href = redirectUrl;
                 },

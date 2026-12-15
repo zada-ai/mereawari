@@ -112,7 +112,6 @@ export default {
             status: null,
         });
         const results = ref(props.supportTicket);
-        console.log("results",props.supportTicket);
         const reply = ref(props.reply_message);
         const paginator = ref({}); // Spread the results to make them reactive
         const modalShow = ref(false);

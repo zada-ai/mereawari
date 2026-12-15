@@ -49,6 +49,26 @@ Schedule::command('clear:otp')
 Schedule::command('cancel:request')
     ->everyMinute();
 
+Schedule::command('food-delivery:cancel-unpaid-orders')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::command('food-delivery:cancel-unaccepted-orders')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::command('food-delivery:process-store-payouts')
+    ->dailyAt('02:00')
+    ->withoutOverlapping();
+
+Schedule::command('food-delivery:remind-cod-settlements')
+    ->hourly()
+    ->withoutOverlapping();
+
+Schedule::command('ondemand-shuttle:cancel-unmatched')
+    ->everyMinute()
+    ->withoutOverlapping();
+
 Schedule::command('promotion:deactivate-expired')
     ->everyMinute();
 
@@ -64,4 +84,14 @@ Schedule::command('demo:approve-user-documents')
     ->everyFiveMinutes()
     ->withoutOverlapping();
 
-Schedule::call(fn () => \App\Services\PingZaar\PingZaarFallback::run())->name('pingzaar-fallback')->everyMinute()->withoutOverlapping(); // PZ-FALLBACK
+/*
+|--------------------------------------------------------------------------
+| install:mark-installed
+|--------------------------------------------------------------------------
+| The installer routes are only served until the installation is recorded locally (storage/installed).
+| Existing installations run this once after updating (the migration below also does it automatically).
+*/
+Artisan::command('install:mark-installed', function () {
+    \App\Support\InstallState::markInstalled();
+    $this->info('Installation recorded: ' . \App\Support\InstallState::markerPath());
+})->purpose('Record that the application is already installed (disables the web installer)');

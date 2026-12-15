@@ -31,11 +31,6 @@ class SmsGatewayController  extends Controller
         $settings['enable_infobip'] = filter_var($settings['enable_infobip'] ?? false, FILTER_VALIDATE_BOOLEAN);
         $settings['enable_termii'] = filter_var($settings['enable_termii'] ?? false, FILTER_VALIDATE_BOOLEAN);
         $settings['enable_firebase_otp_control'] = filter_var($settings['enable_firebase_otp_control'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        $settings['enable_msgowl'] = filter_var($settings['enable_msgowl'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        $settings['enable_h3'] = filter_var($settings['enable_h3'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        $settings['enable_gezya'] = filter_var($settings['enable_gezya'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        $settings['enable_whatsapp_mushwari'] = filter_var($settings['enable_whatsapp_mushwari'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        $settings['enable_pingzaar'] = filter_var($settings['enable_pingzaar'] ?? false, FILTER_VALIDATE_BOOLEAN); // PINGZAAR
     
         return Inertia::render('pages/sms_gateway/index', [
             'app_for'=>env('APP_FOR'),
@@ -55,11 +50,6 @@ class SmsGatewayController  extends Controller
             'enable_infobip','infobip_base_url','infobip_api_key','infobip_sender_id',
             'enable_termii','termii_base_url','termii_api_key','termii_sender_id','termii_channel','termii_type',
             'enable_firebase_otp_control',
-            'enable_msgowl','msgowl_api_url','msgowl_api_key','msgowl_sender_id',
-            'enable_h3','h3_email','h3_key','h3_mask',
-            'enable_gezya','gezya_sms_apikey',
-            'enable_whatsapp_mushwari','whatsapp_unique_id','whatsapp_api_key',
-            'enable_pingzaar','pingzaar_channel','pingzaar_sms_token','pingzaar_sims','pingzaar_wa_secret','pingzaar_wa_account', // PINGZAAR
         ]);
 
 
@@ -78,7 +68,6 @@ class SmsGatewayController  extends Controller
        $callFbOtp = filter_var($request->enable_firebase_otp_control, FILTER_VALIDATE_BOOLEAN);
 
 
-        if (!\App\ZoneWise\ZoneContext::get()->editZone()) // ZONEWISE: firebase flag stays global
         $this->database->getReference() ->update([
             'call_FB_OTP' => $callFbOtp
         ]);

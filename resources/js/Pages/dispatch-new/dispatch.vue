@@ -118,7 +118,6 @@ export default {
                     /* Read more about handling dismissals below */
                     result.dismiss === Swal.DismissReason.timer
                 ) {
-                    console.log("I was closed by the timer"); // eslint-disable-line
                 }
             });
         },
@@ -143,7 +142,6 @@ export default {
                 ":" +
                 "00"; // Always set seconds to 00
 
-            console.log("Formatted Time:", formattedTime);
             return formattedTime;
             // return now;
         },
@@ -168,7 +166,6 @@ export default {
                 } else {
                     options = this.transport_type_rental;
                     this.form.transport_type = options[0];
-                    console.log("rental",options);
                 }
 
                 // Handling 'outstation' ride type
@@ -180,14 +177,12 @@ export default {
                 } else {
                     options = this.transport_type_outstation;
                      this.form.transport_type = options[0];
-                    console.log("outstation",options);
 
                 }
             }
             // Automatically select the only available option if there's just one
             if (options.length === 1) {
                 this.form.transport_type = options[0]; // Automatically select the single option
-                console.log("transport_type",this.form.transport_type);
             }
 
             return options;
@@ -913,7 +908,6 @@ export default {
             }
             
             
-            console.log("form.is_later",form.is_later);
             if (form.is_later == 1) {
                 payload.is_later = 1;
 
@@ -961,7 +955,6 @@ export default {
                     }
                 );
                 
-                console.log("response", response);
                 
                 // ADD THIS: If promo apply is successful, fetch the ETA again!
                 if (response.data && response.data.success) {
@@ -973,7 +966,7 @@ export default {
                 }
                 
             } catch(error) {
-                console.error(error);
+                console.error(errors);
             }
         };
 
@@ -1456,7 +1449,6 @@ export default {
                         },
                     }).then((result) => {
                         if ( result.dismiss === Swal.DismissReason.timer ) {
-                            console.log("I was closed by the timer");
                         }
                         enableBooking.value = true;
                     });
@@ -1560,7 +1552,6 @@ export default {
             try {
                 const response = await axios.get(`/dispatch/promocode-list`);
                 results.value = response.data.data;
-                console.log("results.value",results.value);
                 modalFilter.value = false;
             } catch (error) {
                 console.error(t('error_fetching_admin'), error);

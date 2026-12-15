@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
 use App\Models\Setting;
+use App\Support\FoodDeliveryAuthRedirect;
 use Illuminate\Http\Request;
 
 class Authenticate extends Middleware
@@ -20,14 +21,16 @@ class Authenticate extends Middleware
         // Guests trying to access customer web booking should see customer login
         // (never return 'login' or 'login/' to avoid redirect loop with /login -> /create-booking)
         $path = $request->path();
+        if (FoodDeliveryAuthRedirect::isFoodDeliveryRequest($request)) {
+            return ltrim(FoodDeliveryAuthRedirect::guestLoginPath(), '/');
+        }
+
         if ($path === 'create-booking') {
             $user_login = Setting::where('name', 'user_login')->pluck('value')->first();
             $segment = (is_string($user_login) && trim($user_login) !== '') ? trim($user_login) : 'user';
             return 'login/' . $segment;
         }
 
-        $admin_url = Setting::where('name', 'admin_login')->pluck('value')->first();
-        $admin_segment = (is_string($admin_url) && trim($admin_url) !== '') ? trim($admin_url) : 'admin';
-        return 'login/' . $admin_segment;
+        return FoodDeliveryAuthRedirect::adminLoginPath();
     }
 }

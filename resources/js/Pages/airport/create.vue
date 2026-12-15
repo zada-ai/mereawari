@@ -383,7 +383,7 @@ export default {
 
             // Load Google Maps API script dynamically
             const script = document.createElement('script');
-            script.src = `https://maps.googleapis.com/maps/api/js?key=${googleMapKey}&libraries=places,drawing&v=3.64`;
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${googleMapKey}&libraries=places,drawing`;
             script.onload = () => {
                 initializeMap();
                 fetchServiceLocations();

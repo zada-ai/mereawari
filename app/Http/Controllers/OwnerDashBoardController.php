@@ -14,13 +14,11 @@ use App\Models\Admin\Owner;
 use App\Models\Admin\ServiceLocation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request as HttpRequest;
-use App\Models\Admin\FranchiseEarning;
 
 class OwnerDashBoardController extends BaseController
 {
     public function index() 
     {
-        // need to do the zpne
         
         if(auth()->user()->hasRole('owner'))
         {
@@ -39,10 +37,8 @@ class OwnerDashBoardController extends BaseController
             'firebase_app_id' => get_firebase_settings('firebase_app_id'),
         ];
 
-        $driver_ids = Driver::where(function ($q) {
-                $q->whereNotNull('owner_id')->orWhereNotNull('driver_owner_id');
-            })->pluck('id');
-
+        $driver_ids = Driver::whereNotNull('owner_id')->pluck('id');     
+       
         return Inertia::render('pages/owner-dashboard/index', [
             'driverIds' => $driver_ids,
             'firebaseSettings'=>$firebaseSettings,
@@ -123,9 +119,9 @@ class OwnerDashBoardController extends BaseController
 
         $service_location_id = $request->service_location_id;
         $today = date('Y-m-d');
-        // card Datas
-        $driver_ids = Driver::whereNotNull('owner_id')->pluck('id');
-
+        // card Datas 
+        $driver_ids = Driver::whereNotNull('owner_id')->pluck('id');     
+       
         //Today Earnings && today trips
         $cardEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=0,request_bills.total_amount,0)),0)";
         $cashEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=1,request_bills.total_amount,0)),0)";
@@ -337,91 +333,6 @@ class OwnerDashBoardController extends BaseController
 
         $total_drivers = $total_drivers->where('owner_id', $owner->id)->first();
 
-        $total_franchise_drivers = Driver::selectRaw('
-            IFNULL(SUM(CASE WHEN approve=1 THEN 1 ELSE 0 END),0) AS approved,
-            IFNULL((SUM(CASE WHEN approve=1 THEN 1 ELSE 0 END) / count(*)),0) * 100 AS approve_percentage,
-            IFNULL((SUM(CASE WHEN approve=0 THEN 1 ELSE 0 END) / count(*)),0) * 100 AS decline_percentage,
-            IFNULL(SUM(CASE WHEN approve=0 THEN 1 ELSE 0 END),0) AS declined,
-            count(*) AS total
-        ')
-        ->whereHas('user', function ($query) {
-            $query->companyKey();
-        });
-        $total_franchise_drivers = $owner ? $total_franchise_drivers->where('driver_owner_id', $owner->id)->first() : null;
-
-        $franchiseTodayEarnings = FranchiseEarning::where('franchise_id', $owner->id)
-            ->whereDate('created_at', Carbon::today())
-            ->sum('amount');
-
-        $assignedDrivers = Driver::where('driver_owner_id', $owner->id)
-            ->orWhere('owner_id', $owner->id)
-            ->count();
-        $remainingDrivers = $owner ? max(0, $owner->no_of_vehicle - $assignedDrivers) : 0;
-
-        $franchiseEarnings = ['total' => Owner::sum('owner_wallet')];
-
-        $franchiserReferralData = null;
-        $isFranchiser = $owner && ($owner->owner_type == '1' || $owner->owner_type == 'franchiser');
-
-        if ($isFranchiser && empty($owner->referal_code)) {
-            $owner->referal_code = 'FR-' . strtoupper(substr(md5($owner->id . time()), 0, 8));
-            $owner->save();
-        }
-
-        if ($isFranchiser) {
-            $franchiseDrivers = Driver::where('driver_owner_id', $owner->id)->with(['user', 'driverDetail'])->get();
-            $totalFranchiseDrivers = $franchiseDrivers->count();
-            $completedRides = Request::whereIn('driver_id', $franchiseDrivers->pluck('id'))
-                ->where('is_completed', 1)->count();
-            $totalEarningsF = DB::table('request_bills')
-                ->join('requests', 'request_bills.request_id', '=', 'requests.id')
-                ->whereIn('requests.driver_id', $franchiseDrivers->pluck('id'))
-                ->where('requests.is_completed', 1)
-                ->sum('request_bills.driver_commision');
-            $referralSettings = \App\Models\Admin\Setting::where('category', 'franchiser_referral')->pluck('value', 'name');
-            $isEligible = false;
-            $rewardAmount = 0;
-            $progressPercentage = 0;
-            $requiredTarget = 0;
-            $currentProgress = 0;
-            $conditionType = '';
-            $rewardPerDriver = 0;
-            $eligibleDriversCount = 0;
-            $requiredRidesPerDriver = 0;
-            if (isset($referralSettings['enable_franchiser_referral_earnings']) && $referralSettings['enable_franchiser_referral_earnings'] == '1') {
-                $rewardPerDriver = $referralSettings['referral_commission_amount_for_franchiser'] ?? 0;
-                $requiredRidesPerDriver = $referralSettings['franchiser_referral_condition_driver_ride_count'] ?? 0;
-                foreach ($franchiseDrivers as $fd) {
-                    $driverRides = Request::where('driver_id', $fd->id)->where('is_completed', 1)->count();
-                    if ($driverRides >= $requiredRidesPerDriver) $eligibleDriversCount++;
-                }
-                $rewardAmount = $eligibleDriversCount * $rewardPerDriver;
-                $isEligible = $eligibleDriversCount > 0;
-                $requiredTarget = $requiredRidesPerDriver;
-                $currentProgress = $completedRides;
-                $progressPercentage = $totalFranchiseDrivers > 0 ? min(100, ($eligibleDriversCount / $totalFranchiseDrivers) * 100) : 0;
-                $conditionType = 'ride_count';
-            }
-            $driversList = $franchiseDrivers->map(function($fd) use ($requiredRidesPerDriver) {
-                $dRides = Request::where('driver_id', $fd->id)->where('is_completed', 1)->count();
-                $dEarning = DB::table('request_bills')->join('requests', 'request_bills.request_id', '=', 'requests.id')
-                    ->where('requests.driver_id', $fd->id)->where('requests.is_completed', 1)->sum('request_bills.driver_commision');
-                return ['id' => $fd->id, 'name' => $fd->user->name ?? 'N/A', 'mobile' => $fd->user->mobile ?? 'N/A',
-                    'completed_rides' => $dRides, 'total_earnings' => $dEarning,
-                    'is_eligible' => $dRides >= $requiredRidesPerDriver, 'required_rides' => $requiredRidesPerDriver];
-            });
-            $franchiserReferralData = [
-                'is_franchiser' => true, 'total_drivers' => $totalFranchiseDrivers,
-                'eligible_drivers_count' => $eligibleDriversCount, 'completed_rides' => $completedRides,
-                'total_earnings' => $totalEarningsF, 'is_eligible' => $isEligible,
-                'reward_amount' => $rewardAmount, 'reward_per_driver' => $rewardPerDriver,
-                'progress_percentage' => round($progressPercentage, 2), 'required_target' => $requiredTarget,
-                'current_progress' => round($currentProgress, 2), 'condition_type' => $conditionType,
-                'referral_type' => $referralSettings['franchiser_referral_type'] ?? '',
-                'referral_enabled' => isset($referralSettings['enable_franchiser_referral_earnings']) && $referralSettings['enable_franchiser_referral_earnings'] == '1',
-                'drivers' => $driversList,
-            ];
-        }
 
             // dd($owner);
             $firebaseSettings = [
@@ -592,145 +503,8 @@ class OwnerDashBoardController extends BaseController
                 'map_key'=>$map_key,
                 'default_lat'=>get_settings('default_latitude'),
                 'default_lng'=>get_settings('default_longitude'),
-                'owner' => $owner,
-                'total_franchise_drivers' => $total_franchise_drivers,
-                'franchiseTodayEarnings' => $franchiseTodayEarnings,
-                'remainingDrivers' => $remainingDrivers,
-                'franchiseEarnings' => $franchiseEarnings,
-                'franchiserReferralData' => $franchiserReferralData,
-                'auth' => ['user' => auth()->user()->load('owner')],
             ]);
         }
 
-    public function myFranchiserReferrals()
-    {
-        $owner = auth()->user()->owner;
-
-        // Check if user is a franchiser
-        $isFranchiser = $owner && ($owner->owner_type == '1' || $owner->owner_type == 'franchiser');
-
-        if (!$isFranchiser) {
-            abort(403, 'Access denied. Only franchisers can access this page.');
-        }
-
-        // Get currency settings
-        $currency_code = get_settings('currency_code');
-        $currency_symbol = get_settings('currency_symbol');
-
-        $drivers = Driver::where('driver_owner_id', $owner->id)->with(['user', 'driverDetail'])->get();
-        $totalDrivers = $drivers->count();
-
-        // Get completed rides for all drivers under this franchiser
-        $completedRides = Request::whereIn('driver_id', $drivers->pluck('id'))
-            ->where('is_completed', 1)
-            ->count();
-
-        // Check referral settings to determine reward eligibility
-        $referralSettings = \App\Models\Admin\Setting::where('category', 'franchiser_referral')->pluck('value', 'name');
-        $isEligible = false;
-        $rewardAmount = 0;
-        $progressPercentage = 0;
-        $requiredTarget = 0;
-        $currentProgress = 0;
-        $requiredTotalRides = 0;
-        $rewardPerDriver = 0;
-        $eligibleDriversCount = 0;
-        $requiredRidesPerDriver = 0;
-
-        if (isset($referralSettings['enable_franchiser_referral_earnings']) && $referralSettings['enable_franchiser_referral_earnings'] == '1') {
-            $rewardPerDriver = $referralSettings['referral_commission_amount_for_franchiser'] ?? 0;
-
-            // Count how many drivers have completed required rides
-            $requiredRidesPerDriver = $referralSettings['franchiser_referral_condition_driver_ride_count'] ?? 0;
-
-            foreach ($drivers as $driver) {
-                $driverRides = Request::where('driver_id', $driver->id)
-                    ->where('is_completed', 1)
-                    ->count();
-
-                if ($driverRides >= $requiredRidesPerDriver) {
-                    $eligibleDriversCount++;
-                }
-            }
-
-            // Reward = reward_per_driver x number of eligible drivers
-            $rewardAmount = $eligibleDriversCount * $rewardPerDriver;
-            $isEligible = $eligibleDriversCount > 0;
-
-            // Progress tracking
-            $requiredTarget = $requiredRidesPerDriver;
-            $requiredTotalRides = $requiredRidesPerDriver;
-            $currentProgress = $completedRides;
-            $progressPercentage = $totalDrivers > 0 ? min(100, ($eligibleDriversCount / $totalDrivers) * 100) : 0;
-        }
-
-        // Get driver details with individual eligibility
-        $driversList = $drivers->map(function($driver) use ($requiredRidesPerDriver) {
-            $completedRides = Request::where('driver_id', $driver->id)
-                ->where('is_completed', 1)
-                ->count();
-
-            $isDriverEligible = $completedRides >= $requiredRidesPerDriver;
-
-            return [
-                'id' => $driver->id,
-                'name' => $driver->user->name ?? 'N/A',
-                'mobile' => $driver->user->mobile ?? 'N/A',
-                'completed_rides' => $completedRides,
-                'is_eligible' => $isDriverEligible,
-                'required_rides' => $requiredRidesPerDriver,
-            ];
-        });
-
-        // Get earned referral rewards
-        $totalEarnedRewards = \App\Helpers\Referral\FranchiserReferralHelper::getTotalReferralEarnings($owner->id);
-        $approvedRewards = \App\Helpers\Referral\FranchiserReferralHelper::getApprovedReferralEarnings($owner->id);
-        $pendingRewards = \App\Helpers\Referral\FranchiserReferralHelper::getPendingReferralEarnings($owner->id);
-
-        // Get detailed earnings breakdown
-        $referralEarnings = FranchiseEarning::where('franchise_id', $owner->id)
-            ->where('type', 'referral_reward')
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function($earning) {
-                $driver = Driver::find($earning->driver_id);
-                return [
-                    'id' => $earning->id,
-                    'driver_name' => $driver && $driver->user ? $driver->user->name : 'N/A',
-                    'driver_mobile' => $driver && $driver->user ? $driver->user->mobile : 'N/A',
-                    'amount' => $earning->amount,
-                    'status' => $earning->status,
-                    'description' => $earning->description,
-                    'earned_at' => $earning->created_at->format('Y-m-d H:i:s'),
-                ];
-            });
-
-        $franchiserData = [
-            'name' => $owner->name ?? $owner->owner_name,
-            'mobile' => $owner->mobile,
-            'total_drivers' => $totalDrivers,
-            'completed_rides' => $completedRides,
-            'is_eligible' => $isEligible,
-            'reward_amount' => $rewardAmount,
-            'reward_per_driver' => $rewardPerDriver ?? 0,
-            'eligible_drivers_count' => $eligibleDriversCount ?? 0,
-            'progress_percentage' => round($progressPercentage, 2),
-            'required_rides_per_driver' => $requiredTotalRides,
-            'current_rides' => $completedRides,
-            'drivers' => $driversList,
-            'earned_rewards' => [
-                'total' => $totalEarnedRewards,
-                'approved' => $approvedRewards,
-                'pending' => $pendingRewards,
-            ],
-            'referral_earnings' => $referralEarnings,
-        ];
-
-        return Inertia::render('pages/owner/myFranchiserReferrals', [
-            'franchiserData' => $franchiserData,
-            'currency_code' => $currency_code,
-            'currency_symbol' => $currency_symbol,
-        ]);
-    }
 
 }

@@ -131,7 +131,6 @@ export default {
         // });
 
         watch(selectedLocation, (value)=> {                
-            console.log("value",value);
             filter.driver_service_location = value;
             fetchDatas();
             ownerFilter.owner_service_location = value;

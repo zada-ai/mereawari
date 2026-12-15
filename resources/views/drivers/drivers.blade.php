@@ -11,6 +11,7 @@
                 <th>Status</th>
                 <th>is_Subscribed</th>
                 <th>Subscription Details</th>
+                <th>Commission Group</th>
                 <th>signup Date</th>
 
             </tr>
@@ -64,11 +65,12 @@
                             -
                         @endif
                     </td>
+                    <td>{{ $driver->owner_id ? '-' : ($driver->commissionGroup->name ?? 'Default') }}</td>
                     <td>{{ $driver->getConvertedCreatedAtAttribute() }}</td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="11">
+                    <td colspan="12">
                         <h4 class="text-center" style="color:#333;font-size:25px;">No Data Found</h4>
                     </td>
                 </tr>

@@ -156,24 +156,23 @@ class ChatController extends BaseController
             'user_id' => auth()->user()->id
         ]);
 
-        $chats = $request_detail->requestChat()->orderBy('created_at', 'asc')->get();
-
-        // Always bump a Firebase signal so the peer app refreshes chat history.
-        // Clients listen on onChildChanged for these keys; a stale/equal count
-        // previously caused missed realtime updates.
+        // Realtime signal so peer clients refresh chat history immediately.
         $firebaseSignalKey = access()->hasRole(Role::USER)
             ? 'message_by_user'
             : 'message_by_driver';
         try {
-            $this->database->getReference('requests/' . $request_detail->id)->update([
+            $this->database->getReference('requests/'.$request_detail->id)->update([
                 $firebaseSignalKey => Database::SERVER_TIMESTAMP,
             ]);
         } catch (\Throwable $e) {
-            Log::warning('Failed to signal ride chat on Firebase', [
+            Log::warning('Ride chat Firebase signal failed', [
                 'request_id' => $request_detail->id,
                 'error' => $e->getMessage(),
             ]);
         }
+
+        $chats = $request_detail->requestChat()->orderBy('created_at', 'asc')->get();
+
 
         if (access()->hasRole(Role::USER)) {
             $from_type = 1;
@@ -218,8 +217,9 @@ class ChatController extends BaseController
             
             // send push notification 
             if ($notification && $notification->push_notification == 1) {
-                 // Use recipient language (not sender)
+                 // Recipient language (not sender)
                 $userLang = $notifable_driver->lang ?? 'en';
+                // dd($userLang);
 
                 // Fetch the translation based on user language or fall back to 'en'
                 $translation = \DB::table('notification_channels_translations')
@@ -355,32 +355,36 @@ class ChatController extends BaseController
             $conversation_id = $request->conversation_id;
             if (empty($conversation_id)) {
                 return response()->json([
-                    "success" => false,
-                    "message" => ["conversation_id is required"],
+                    'success' => false,
+                    'message' => ['conversation_id is required for existing chats'],
                 ]);
             }
         }
-        $sender_type = access()->hasRole(Role::DRIVER) ? 'driver' : 'user';
+
+        $senderType = access()->hasRole(Role::DRIVER) ? 'driver' : 'user';
 
         $messages = new Message();
         $messages->conversation_id = $conversation_id;
         $messages->sender_id = auth()->user()->id;
-        $messages->sender_type = $sender_type;
+        $messages->sender_type = $senderType;
         $messages->content = $request->content;
         $messages->unseen_count = true;
         $messages->save();  
         $data = [
-            'message' => $request->content, 
+            'message' => $request->content,
+            // Owner of the support conversation: the Realtime Database rules only let this account (and staff) read it.
+            'account_id' => (int) Conversation::where('id', $conversation_id)->value('user_id'), 
             'message_id' => $messages->id, 
             'conversation_id' => $conversation_id, 
-            'sender_type' => $sender_type, 
+            'sender_type' => $senderType, 
             'sender_id' => auth()->user()->id, 
             'created_at'=> Database::SERVER_TIMESTAMP
         ]; 
+
         try {
             $this->database->getReference('conversation/'.$conversation_id)->set($data);
         } catch (\Throwable $e) {
-            Log::warning('Failed to write admin chat to Firebase', [
+            Log::warning('Admin chat Firebase write failed', [
                 'conversation_id' => $conversation_id,
                 'error' => $e->getMessage(),
             ]);

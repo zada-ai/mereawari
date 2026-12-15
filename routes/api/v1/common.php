@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Common\DocumentDetailController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Api\V1\Common\CountryController;
@@ -13,12 +12,14 @@ use App\Http\Controllers\Api\V1\Common\SupportTicketController;
 use App\Http\Controllers\Api\V1\Common\PreferenceController;
 use App\Http\Controllers\Api\V1\Common\ReferralController;
 use App\Http\Controllers\Api\V1\Common\LandingQuickLinkController;
-use App\Http\Controllers\Api\V1\Common\PopularCityController;
 
 use App\Http\Controllers\Api\V1\VehicleType\VehicleTypeController;
 
 use App\Http\Controllers\Api\V1\Notification\ShowNotificationController;
 use App\Http\Controllers\Api\V1\PromotionTemplateController;
+use App\Http\Controllers\Api\V1\Map\MapConfigController;
+use App\Http\Controllers\Api\V1\Common\PopularCityController;
+
 
 
 /*
@@ -28,17 +29,28 @@ use App\Http\Controllers\Api\V1\PromotionTemplateController;
 */
 
 Route::get('countries', [CountryController::class, 'index']);
-Route::get('countries/with-service-locations', [CountryController::class, 'withServiceLocations']);
 Route::get('on-boarding', [CountryController::class, 'onBoarding']);
 Route::get('on-boarding-driver', [CountryController::class, 'onBoardingDriver']);
 Route::get('on-boarding-owner', [CountryController::class, 'onBoardingOwner']);
 
-Route::post('fetch-document-detail', [DocumentDetailController::class, 'fetchDocumentDetail']);
-
+/*
+|--------------------------------------------------------------------------
+| Map provider config + service proxies
+|--------------------------------------------------------------------------
+*/
+Route::prefix('map')->middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
+    Route::get('config', [MapConfigController::class, 'config']);
+    Route::get('autocomplete', [MapConfigController::class, 'autocomplete']);
+    Route::get('geocode', [MapConfigController::class, 'geocode']);
+    Route::get('reverse-geocode', [MapConfigController::class, 'reverseGeocode']);
+    Route::get('place-details', [MapConfigController::class, 'placeDetails']);
+    Route::post('directions', [MapConfigController::class, 'directions']);
+});
 
 Route::prefix('common')->group(function () {
 
     Route::get('modules', [CarMakeAndModelController::class, 'getAppModule']);
+    Route::get('map-icons', [\App\Http\Controllers\Api\V1\Common\MapIconController::class, 'index']);
     Route::get('test-api', [CarMakeAndModelController::class, 'testApi']);
     Route::get('ride_modules', [CarMakeAndModelController::class, 'mobileAppMenu']);
 
@@ -109,9 +121,10 @@ Route::prefix('notifications')
     ->group(function () {
 
         Route::get('get-notification', [ShowNotificationController::class, 'getNotifications']);
+        Route::get('unread-count', [ShowNotificationController::class, 'unreadCount']);
         Route::any('delete-notification/{notification}', [ShowNotificationController::class, 'deleteNotification']);
         Route::any('delete-all-notification', [ShowNotificationController::class, 'deleteAllNotification']);
     });
 
         // promotion
-        Route::get('/promotions/popup', [PromotionTemplateController::class, 'index']);
+        Route::get('/promotions/popup', [PromotionTemplateController::class, 'index']);  

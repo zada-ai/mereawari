@@ -81,7 +81,6 @@ computed: {
       if (this.form.ride_type === 'regular') {
         options = this.transport_type_regular;
         this.form.transport_type = options[0];
-         console.log("regular",options);
       }
 
       // Automatically select the only available option if there's just one
@@ -134,7 +133,6 @@ methods: {
           /* Read more about handling dismissals below */
           result.dismiss === Swal.DismissReason.timer
         ) {
-          console.log("I was closed by the timer"); // eslint-disable-line
         }
       });
     },
@@ -580,8 +578,6 @@ const maxStopovers = 5;
 
 const addStopover = () => {
 
-console.log("stopovers-length");
-console.log(stopovers.length);
 
 if (stopovers.length < maxStopovers) {
 
@@ -1019,7 +1015,6 @@ watch(
                     }
                 );
                 
-                console.log("response", response);
                 
                 // ADD THIS: If promo apply is successful, fetch the ETA again!
                 if (response.data && response.data.success) {
@@ -1318,7 +1313,6 @@ form.country=country.dial_code;
             const validateNumber = debounce(async () => {
            //  event.target.value = event.target.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');
              const response = await axios.get(`/dispatch/fetch-user-detail`, { params:{mobile:form.mobile} });
-            console.log(response.data.data);
 
                 if (response.data.data) {
                 if (form.pick_address) {
@@ -1363,7 +1357,6 @@ const results = ref([]); // Spread the results to make them reactive
       try {
           const response = await axios.get(`/user/promocode-list`);
           results.value = response.data.data;
-          console.log("results.value",results.value);
           modalFilter.value = false;
       } catch (error) {
           console.error(t('error_fetching_admin'), error);

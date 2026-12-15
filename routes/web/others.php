@@ -60,7 +60,7 @@ Route::middleware('auth:sanctum', config('jetstream.auth_session'),)->group(func
             Route::get('load-translation/{id}', [LanguagesController::class, 'loadTranslation']);
 
             Route::get('search-translation/{id}', [LanguagesController::class, 'searchTranslation'])
-            ->name('languages.search-translation');
+                ->name('languages.search-translation');
 
             Route::post('/store', [LanguagesController::class, 'store'])
                 ->name('languages.store');
@@ -115,7 +115,7 @@ Route::middleware('auth:sanctum', config('jetstream.auth_session'),)->group(func
             Route::middleware(['permission:delete-subscription'])->delete('/delete/{plan}', [SubscriptionController::class, 'delete']);
         });
 
-        Route::group(['prefix' => 'peak_zone', 'middleware' => 'permission:peak-zone-view'], function () {
+        Route::group(['prefix' => 'peak_zone', 'middleware' => ['taxi_delivery_addon', 'permission:peak-zone-view']], function () {
             // prefix('zone')->group(function () {
             Route::get('/', [PeakZoneController::class, 'index']);
             Route::get('/fetch', [PeakZoneController::class, 'getAllZone']);
@@ -127,7 +127,7 @@ Route::middleware('auth:sanctum', config('jetstream.auth_session'),)->group(func
 
         Route::controller(AirportController::class)->group(function () {
 
-            Route::group(['prefix' => 'airport', 'middleware' => 'permission:view-airport'], function () {
+            Route::group(['prefix' => 'airport', 'middleware' => ['taxi_delivery_addon', 'permission:view-airport']], function () {
                 Route::get('/', [AirportController::class, 'index']);
                 Route::get('/fetch',  [AirportController::class, 'getAllAirports']);
                 Route::get('/list',  [AirportController::class, 'list']);
@@ -143,7 +143,7 @@ Route::middleware('auth:sanctum', config('jetstream.auth_session'),)->group(func
         });
 
         Route::controller(MobileAppSettingController::class)->group(function () {
-            Route::group(['prefix' => 'app_modules'], function () {
+            Route::group(['prefix' => 'app_modules', 'middleware' => 'taxi_delivery_addon'], function () {
                 Route::middleware(['permission:app_modules_view'])->get('/', [MobileAppSettingController::class, 'index'])->name('app_module.index');
                 Route::get('/list', [MobileAppSettingController::class, 'fetch'])->name('app_module.fetch');
                 Route::get('/listVehicles', [MobileAppSettingController::class, 'fetchVehicleTypes'])->name('app_module.listVehicles');
@@ -161,7 +161,7 @@ Route::middleware('auth:sanctum', config('jetstream.auth_session'),)->group(func
 
 
 
-        Route::group(['prefix' => 'preferences'], function () {
+        Route::group(['prefix' => 'preferences', 'middleware' => 'taxi_delivery_addon'], function () {
             Route::middleware(['permission:preference_view'])->get('/', [PreferencesController::class, 'index'])->name('preferences.index');
             Route::middleware(['permission:preference_view'])->get('/list', [PreferencesController::class, 'list'])->name('preferences.list');
             Route::middleware(['permission:toggle_preference'])->post('/update-status/{preference}', [PreferencesController::class, 'updateStatus'])->name('preferences.toggle');

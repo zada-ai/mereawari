@@ -1,10 +1,10 @@
 <?php
 
 use App\Http\Controllers\BankInfoController;
+use App\Http\Controllers\DriverCommissionGroupController;
 use App\Http\Controllers\DriverDashboardController;
 use App\Http\Controllers\DriverManagementController;
 use App\Http\Controllers\DriverImportController;
-use App\Http\Controllers\MockLocationDetectionController;
 use App\Http\Controllers\Web\IncentiveController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,34 +16,41 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
     Route::middleware(['permission:drivers-management'])->get('/driver-dashboard/analytics', [DriverDashboardController::class, 'analytics'])->name('driver-dashboard.analytics');
     Route::middleware(['permission:drivers-management'])->get('/driver-dashboard/export', [DriverDashboardController::class, 'export'])->name('driver-dashboard.export');
 
-    // Mock location detections
-    Route::middleware(['permission:view-approval-pending-drivers'])->get('/mock-location-detections', [MockLocationDetectionController::class, 'index'])->name('mock-location-detections');
+    // driver commission groups (individual drivers only)
+    Route::group(['prefix' => 'commission-groups'], function () {
+        Route::middleware(['permission:view-approved-drivers'])->get('/', [DriverCommissionGroupController::class, 'index'])->name('commissiongroups.index');
+        Route::middleware(['permission:view-approved-drivers'])->get('/list', [DriverCommissionGroupController::class, 'list'])->name('commissiongroups.list');
+        Route::middleware(['permission:edit-driver'])->post('/', [DriverCommissionGroupController::class, 'store'])->name('commissiongroups.store');
+        Route::middleware(['permission:edit-driver'])->post('/bulk-assign', [DriverCommissionGroupController::class, 'bulkAssign'])->name('commissiongroups.bulkAssign');
+        Route::middleware(['permission:edit-driver'])->post('/update-status/{group}', [DriverCommissionGroupController::class, 'updateStatus'])->name('commissiongroups.toggle');
+        Route::middleware(['permission:edit-driver'])->post('/{group}', [DriverCommissionGroupController::class, 'update'])->name('commissiongroups.update');
+        Route::middleware(['permission:edit-driver'])->delete('/{group}', [DriverCommissionGroupController::class, 'destroy'])->name('commissiongroups.destroy');
+    });
 
     // approved drivers
     Route::group(['prefix' => 'approved-drivers'], function () {
         Route::middleware(['permission:view-approved-drivers'])->get('/', [DriverManagementController::class, 'approvedDriverIndex'])->name('approveddriver.Index');
         Route::middleware(['permission:add-driver'])->get('/create', [DriverManagementController::class, 'create'])->name('approveddriver.create');
         Route::post('/store', [DriverManagementController::class, 'store'])->name('approveddriver.store');
-        Route::get('/edit/{id}', [DriverManagementController::class, 'edit'])->name('approveddriver.edit');
+        Route::middleware(['permission:edit-driver'])->get('/edit/{id}', [DriverManagementController::class, 'edit'])->name('approveddriver.edit');
         Route::post('/update/{driver}', [DriverManagementController::class, 'update'])->name('approveddriver.update');
-        Route::get('/password/edit/{id}', [DriverManagementController::class, 'editPassword'])->name('drivers.password.edit');
+        Route::middleware(['permission:edit-driver'])->get('/password/edit/{id}', [DriverManagementController::class, 'editPassword'])->name('drivers.password.edit');
         Route::post('/password/update/{driver}', [DriverManagementController::class, 'updatePasswords'])->name('drivers.password.update');
         Route::post('/disapprove/{driver}', [DriverManagementController::class, 'disapprove'])->name('approveddriver.disapprove');
-        Route::get('/view-profile/{driver}', [DriverManagementController::class, 'viewProfile'])->name('approveddriver.viewProfile');
-        Route::get('/document-upolad', [DriverManagementController::class, 'uploadDocument'])->name('approveddriver.uploadDocument');
+        Route::middleware(['permission:view-driver-profile'])->get('/view-profile/{driver}', [DriverManagementController::class, 'viewProfile'])->name('approveddriver.viewProfile');
+        Route::middleware(['permission:driver-upload-documents'])->get('/document-upolad', [DriverManagementController::class, 'uploadDocument'])->name('approveddriver.uploadDocument');
         Route::get('/check-mobile/{mobile}', [DriverManagementController::class, 'checkMobileExists']);
         Route::get('/check-email/{email}', [DriverManagementController::class, 'checkEmailExists']);
         Route::get('/check-mobile/{mobile}/{id}', [DriverManagementController::class, 'checkMobileExists'])->name('approveddriver.checkMobileExists');
         Route::get('/check-email/{email}/{id}', [DriverManagementController::class, 'checkEmailExists'])->name('approveddriver.checkEmailExists');
         Route::middleware('remove_empty_query')->get('/list', [DriverManagementController::class, 'list'])->name('approveddriver.list');
-        Route::get('/zones-for-filter/{serviceLocationId}', [DriverManagementController::class, 'zonesForFilter'])->name('approveddriver.zonesForFilter');
         Route::post('update/decline/reason', [DriverManagementController::class, 'UpdateDriverDeclineReason'])->name('approveddriver.UpdateDriverDeclineReason');
 
-        Route::get('/document/{driver}', [DriverManagementController::class, 'approvedDriverViewDocument'])->name('approveddriver.ViewDocument');
-        Route::get('/document/list/{driver}', [DriverManagementController::class, 'driverDocumentList'])->name('approveddriver.driverDocumentList');
+        Route::middleware(['permission:driver-upload-documents'])->get('/document/{driver}', [DriverManagementController::class, 'approvedDriverViewDocument'])->name('approveddriver.ViewDocument');
+        Route::middleware(['permission:driver-upload-documents'])->get('/document/list/{driver}', [DriverManagementController::class, 'driverDocumentList'])->name('approveddriver.driverDocumentList');
         Route::middleware('remove_empty_query')->get('document/list/{driverId}', [DriverManagementController::class, 'documentList'])->name('approveddriver.listDocument');
 
-        Route::get('/document-upload/{document}/{driverId}', [DriverManagementController::class, 'documentUpload'])->name('approveddriver.documentUpload');
+        Route::middleware(['permission:driver-upload-documents'])->get('/document-upload/{document}/{driverId}', [DriverManagementController::class, 'documentUpload'])->name('approveddriver.documentUpload');
         Route::post('/document-upload/{document}/{driverId}', [DriverManagementController::class, 'documentUploadStore'])->name('approveddriver.documentUploadStore');
         Route::post('/document-toggle/{documentId}/{driverId}/{status}', [DriverManagementController::class, 'approveDriverDocument'])->name('approveddriver.approveDriverDocument');
 
@@ -59,7 +66,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         Route::patch('/restore/{id}', [DriverManagementController::class, 'restoreUser'])->name('approveddrivers.restore');
 
         Route::get('/documents/{driver}', [DriverManagementController::class, 'approveDocumentStatus'])->name('approveddriver.approveDocumentStatus');
-        Route::middleware('remove_empty_query')->get('/fracniseolist', [DriverManagementController::class, 'frachiselist'])->name('approveddriver.franchiseList');
     });
 
 
@@ -163,32 +169,4 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         Route::post('/update', [IncentiveController::class, 'update'])->name('incentives.update');
     });
      Route::get('/download-driver-report/{driver}', [DriverManagementController::class, 'DownloadDriverReport'])->name('driver.DownloadDriverReport');
-
-    // Franchise driver routes
-    Route::get('/franchiser-driver/create', [DriverManagementController::class, 'franchiseapprovedDriverIndex'])->name('driver-add');
-    Route::post('/storedriver', [DriverManagementController::class, 'storedriver'])->name('store-franchiser');
-    Route::get('/approved-franchise-driver', [DriverManagementController::class, 'franchiseapprovedDriverIndex'])->name('franchise.approveddriver.Index');
-    Route::get('/unapproved-franchise-driver', [DriverManagementController::class, 'pendingDriverIndex'])->name('unpendingdriver.indexIndex');
-
-    // Recharge request drivers
-    Route::group(['prefix' => 'recharge-request-drivers'], function () {
-        Route::get('/', [DriverManagementController::class, 'driverRechargeRequest'])->name('rechargerequest.index');
-        Route::get('list', [DriverManagementController::class, 'index']);
-        Route::post('update-status', [DriverManagementController::class, 'updateStatus']);
-    });
-
-    // Driver banner promotion
-    Route::group(['prefix' => 'driver-banner-promotion'], function () {
-        Route::get('/', [DriverManagementController::class, 'driverBannerPromotionView'])->name('bannerpromotion.index');
-        Route::get('list', [DriverManagementController::class, 'driverBannerPromotionList']);
-        Route::post('update-status', [DriverManagementController::class, 'bannerPromotionupdateStatus']);
-        Route::post('update-daily-status', [DriverManagementController::class, 'updateDailyBannerStatus']);
-        Route::post('edit-submission-date', [DriverManagementController::class, 'editBannerSubmissionDate']);
-    });
-
-    // Franchise wallet requests
-    Route::get('/franchise-wallet-requests', [DriverManagementController::class, 'myRequests']);
-    Route::get('/franchises-wallet-requests', [DriverManagementController::class, 'myRequests']);
-    Route::post('/wallet-requests', [DriverManagementController::class, 'storeWalletRequest']);
-    Route::post('/wallet-requests/{id}/update', [DriverManagementController::class, 'updateRequestStatus']);
 });

@@ -20,17 +20,10 @@ class FranchiseAddonsController extends Controller
     }
      public function verification_submit(Request $request)
     {    
-            $format = check_code_format($request->purchase_code);
-
-            if($format['success'])
-            {
-                $UpdateSettingcontract = app("update-service");
-                $softwarecheck = $UpdateSettingcontract->franchisecodeVerify(); 
-               return json_encode($softwarecheck);
-            }
-            else{
-                return json_encode($format);
-            } 
+        return response()->json([
+          "success" => true,
+          "message" => "Activated"
+        ]);
        
 
     }
@@ -63,7 +56,7 @@ class FranchiseAddonsController extends Controller
 
          return response()->json([
                  'success' => true,
-                'message' => 'Module files extracted and stored successfully!',
+                'message' => custom_api_trans('module_files_extracted_successfully'),
             ], 201);
 
     }

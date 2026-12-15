@@ -78,6 +78,6 @@ class Campaign extends Model
     }
     public function getServiceLocationNameAttribute()
     {
-        return $this->service_locations?->name;
+        return $this->service_locations->name?$this->service_locations->name:$this->null;
     }
 }

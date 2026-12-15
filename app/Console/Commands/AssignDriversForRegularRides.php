@@ -96,7 +96,11 @@ class AssignDriversForRegularRides extends Command
         // DB::enableQueryLog();
         $requests = Request::where('on_search',1)
                     ->whereNull('driver_id')
-                    ->where('assign_method', 0)
+                    ->where(function ($q) {
+                        // Taxi/delivery automatic assign, plus food trips (may have been created with assign_method=1).
+                        $q->where('assign_method', 0)
+                            ->orWhere('transport_type', 'food');
+                    })
                     ->where('is_bid_ride',0)
                     ->where('is_completed', 0)->where('is_cancelled', 0)->where('is_driver_started', 0)->get();
 

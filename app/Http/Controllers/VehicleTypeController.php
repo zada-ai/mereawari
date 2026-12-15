@@ -61,16 +61,11 @@ class VehicleTypeController extends BaseController
     {
         $settings = Setting::where('category', 'customization_settings')
         ->pluck('value', 'name')
-        ->toArray();
+        ->toArray(); 
 
-        $enabled_sub_vehicle_modules = $settings['enable_sub_vehicle_feature'] ?? '0';
-        $vehicleTypes = VehicleType::orderBy('name')->get(['id', 'name']);
+        $enabled_sub_vehicle_modules = $settings['enable_sub_vehicle_feature'];
 
-        return Inertia::render('pages/vehicle_type/create',[
-            'serviceLocation' => null,
-            'enabled_sub_vehicle_modules' => $enabled_sub_vehicle_modules,
-            'vehicleTypes' => $vehicleTypes,
-        ]);
+        return Inertia::render('pages/vehicle_type/create',['serviceLocation' => null,'enabled_sub_vehicle_modules' => $enabled_sub_vehicle_modules]);
     }
     public function store(Request $request)
     {
@@ -87,13 +82,18 @@ class VehicleTypeController extends BaseController
             'description' => 'required',
             'short_description' => 'required',
             'icon' => 'required',
+            'transport_type' => 'required|in:taxi,delivery,both',
         ]);
 
-        $created_params = $request->only(['name','description','short_description','icon_types_for', 'trip_dispatch_type','weekly_banner_promotion_amount','monthly_banner_promotion_amount']);
+        $created_params = $request->only(['name','description','short_description','icon_types_for', 'trip_dispatch_type']);
 
 
         if ($uploadedFile = $request->file('icon')) {
             $created_params['icon'] = $this->imageUploader->file($uploadedFile)
+                ->saveVehicleTypeImage();
+        }
+        if ($uploadedFile = $request->file('map_icon')) {
+            $created_params['map_icon'] = $this->imageUploader->file($uploadedFile)
                 ->saveVehicleTypeImage();
         }
         $created_params['active'] = true;
@@ -140,15 +140,12 @@ class VehicleTypeController extends BaseController
         ->pluck('value', 'name')
         ->toArray(); 
 
-        $enabled_sub_vehicle_modules = $settings['enable_sub_vehicle_feature'] ?? '0';
-        $vehicleTypes = VehicleType::where('id', '!=', $id)->orderBy('name')->get(['id', 'name']);
+        $enabled_sub_vehicle_modules = $settings['enable_sub_vehicle_feature'];  
         // dd($vehicleType->sub_vehicle);
         return Inertia::render(
             'pages/vehicle_type/create',
             ['vehicleType' => $vehicleType,
-            'enabled_sub_vehicle_modules' => $enabled_sub_vehicle_modules,
-            'vehicleTypes' => $vehicleTypes,
-            ]
+            'enabled_sub_vehicle_modules' => $enabled_sub_vehicle_modules]
         );
     }
     public function update(Request $request, VehicleType $vehicle_type)
@@ -162,13 +159,14 @@ class VehicleTypeController extends BaseController
 
          // Validate the incoming request
          $validated = $request->validate([
-            'name' => 'required|unique:vehicle_types,name,'. $vehicle_type->id, 
+            'name' => 'required|unique:vehicle_types,name,'. $vehicle_type->id,
             'icon_types_for' => 'required',
             'description' => 'required',
             'short_description' => 'required',
+            'transport_type' => 'required|in:taxi,delivery,both',
         ]);
 
-        $updated_params = $request->only(['name','description','short_description','transport_type','icon_types_for','trip_dispatch_type','weekly_banner_promotion_amount','monthly_banner_promotion_amount']);
+        $updated_params = $request->only(['name','description','short_description','transport_type','icon_types_for','trip_dispatch_type']);
         // $updated_params['name'] = $validated['languageFields']['en'];
 
         if($request->hasFile('icon')){
@@ -180,6 +178,16 @@ class VehicleTypeController extends BaseController
                         ->saveVehicleTypeImage();
                     }
             }
+        if ($uploadedFile = $request->file('map_icon')) {
+            if ($vehicle_type->getRawOriginal('map_icon')) {
+                Storage::delete('public/' . $vehicle_type->getRawOriginal('map_icon'));
+            }
+            $updated_params['map_icon'] = $this->imageUploader->file($uploadedFile)
+                ->saveVehicleTypeImage();
+        } elseif ($request->has('map_icon') && ! $request->filled('map_icon')) {
+            // The admin removed the image in the form.
+            $updated_params['map_icon'] = null;
+        }
         $updated_params['active'] = true;
 
         // Map the form inputs to the database columns

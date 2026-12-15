@@ -75,7 +75,6 @@ export default {
 
       try {
         const response = await axios.post(`/referral-settings/update`, form.data());
-        console.log("response",response);
 
         if (response.status === 200) {
           successMessage.value = t('referral_settings_updated_successfully');
@@ -118,7 +117,6 @@ export default {
 
     // Watch for changes in enable_user_referral_earnings
     watch(() => form.enable_user_referral_earnings, (newValue) => {
-      console.log("Updated enable_user_referral_earnings:", newValue);
     });
 
     return {

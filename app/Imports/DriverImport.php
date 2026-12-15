@@ -57,7 +57,7 @@ class DriverImport implements ToCollection, WithHeadingRow
             'Gender' => 'required',
             'Country' => 'required',
             'VehicleType' => 'required',
-            'TransportType' => 'required',
+            'TransportType' => 'required|in:taxi,delivery,both',
             'CustomMake' => 'required',
             'CustomModel' => 'required',
             'CarColor' => 'required',

@@ -14,6 +14,8 @@ export default {
             Autoplay, Navigation, Pagination,
             headers: this.$page.props.singlelandingHeader,
             locales: this.$page.props.locales,
+            legalLinks: this.$page.props.legalLinks || [],
+            contact: this.$page.props.footerContact || {},
             selectedLocale: this.$page.props.singlelandingHeader.locale,  
             // toggleValues:false,
         };
@@ -95,8 +97,8 @@ scrollToSection(sectionId) {
                         { element: '.aboutcompany', 
                             popover: { title: 'About', description: 'About Our Company', side: "left", align: 'start' } 
                         },
-                        { element: '.whyusTagxi', 
-                            popover: { title: 'Why Us?', description: 'Why Drive with Tagxi', side: "top", align: 'start' } 
+                        { element: '.whyusRebytes', 
+                            popover: { title: 'Why Us?', description: 'Why Drive with Rebytes', side: "top", align: 'start' } 
                         },
                         { element: '.servicelocation', 
                             popover: { title: 'Service Location', description: 'About Our Service Location', side: "left", align: 'end' }
@@ -159,6 +161,15 @@ window.addEventListener('scroll', function (ev) {
 },
 
 computed: {
+        /** "Track your parcel": a fixed label, so it is translated here instead of through the landing CMS. */
+        priceLabel() {
+            const labels = { en: 'Delivery price calculator', es: 'Calculadora de precios', ar: 'حاسبة أسعار التوصيل', fr: 'Calculateur de prix' };
+            return labels[String(this.selectedLocale || 'en').toLowerCase().slice(0, 2)] || labels.en;
+        },
+        trackLabel() {
+            const labels = { en: 'Track your parcel', es: 'Sigue tu paquete', ar: 'تتبّع طردك', fr: 'Suivez votre colis' };
+            return labels[String(this.selectedLocale || 'en').toLowerCase().slice(0, 2)] || labels.en;
+        },
     
     footerLogoUrl() {
        return this.headers?.footer_logo_url || '';
@@ -180,6 +191,11 @@ computed: {
                             <div class="mt-4 fs-13" style="color:var(--single_landing_footer_text_color);">
                                 <p>{{ stripHtmlTags(headers.footer_para) }}</p>
                             </div>
+                            <ul v-if="contact.address || contact.phone || contact.email" class="list-unstyled fs-13 mt-3 footer-contact" style="color:var(--single_landing_footer_text_color);">
+                                <li v-if="contact.address" class="d-flex mb-2"><i class="ri-map-pin-2-line me-2"></i><span>{{ contact.address }}</span></li>
+                                <li v-if="contact.phone" class="d-flex mb-2"><i class="ri-phone-line me-2"></i><a :href="`tel:${contact.phone.replace(/[^+\d]/g, '')}`" style="color:inherit;">{{ contact.phone }}</a></li>
+                                <li v-if="contact.email" class="d-flex mb-2"><i class="ri-mail-line me-2"></i><a :href="`mailto:${contact.email}`" style="color:inherit;">{{ contact.email }}</a></li>
+                            </ul>
                         </div>
                     </BCol>
 
@@ -189,17 +205,14 @@ computed: {
                                 <h5 class=" mb-0" style="color:var(--single_landing_footer_text_color);">{{ headers.quick_links }}</h5>
                                 <div class="text-muted mt-3">
                                     <ul class="list-unstyled ff-secondary footer-list">
-                                        <li>
-                                            <Link style="color:var(--single_landing_footer_text_color);" href="/compliance">{{ headers.compliance }}</Link>
+                                        <li v-for="link in legalLinks" :key="link.slug">
+                                            <Link style="color:var(--single_landing_footer_text_color);" :href="link.url">{{ link.title }}</Link>
                                         </li>
                                         <li>
-                                            <Link style="color:var(--single_landing_footer_text_color);" href="/privacy">{{ headers.privacy }}</Link>
+                                            <a style="color:var(--single_landing_footer_text_color);" href="/track">{{ trackLabel }}</a>
                                         </li>
                                         <li>
-                                            <Link style="color:var(--single_landing_footer_text_color);" href="/terms">{{ headers.terms }}</Link>
-                                        </li>
-                                        <li>
-                                            <Link style="color:var(--single_landing_footer_text_color);" href="/dmv">{{ headers.dmv }}</Link>
+                                            <a style="color:var(--single_landing_footer_text_color);" href="/price">{{ priceLabel }}</a>
                                         </li>
                                     </ul>
                                 </div>
@@ -297,7 +310,7 @@ computed: {
             <button @click="startTour" class="btn btn-primary" style="margin-top: -335px;">Start Tour</button>
         </div> -->
                     
-        <BButton variant="danger" @click="topFunction" class="btn-icon" id="back-to-top">
+        <BButton variant="danger" @click="topFunction" class="btn-icon" id="back-to-top" aria-label="Back to top">
             <i class="ri-arrow-up-line"></i>
         </BButton>
 </template>
@@ -378,5 +391,14 @@ direction: rtl;
     background-color: transparent;
     border: 1px solid #ffffff;
     transition: all 0.3s ease;
+}
+</style>
+
+<style scoped>
+/* The logo sits on a white chip so the brand mark reads on the dark footer. */
+.custom-footer img[alt="logo light"] {
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: #ffffff;
 }
 </style>

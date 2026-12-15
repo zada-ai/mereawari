@@ -68,14 +68,4 @@ Route::prefix('driver')
         // Loyalty & Rewards
         Route::get('loyalty/history', [DriverLevelController::class, 'listLevel']);
         Route::get('rewards/history', [DriverLevelController::class, 'listRewards']);
-
-        // Banner Promotion
-        Route::get('recharge_request_history', [DriverLevelController::class, 'index']);
-        Route::post('user_upload_banner', [DriverLevelController::class, 'uploadBanner']);
-        Route::get('user_banner_history', [DriverLevelController::class, 'bannerHistory']);
-        Route::get('current_banner', [DriverLevelController::class, 'getCurrentBanner']);
-
-        // Incentive Plans
-        Route::get('driver_plan', [DriverLevelController::class, 'getDriverPlans']);
-        Route::post('driver_plan', [DriverLevelController::class, 'selectDriverPlan']);
     });

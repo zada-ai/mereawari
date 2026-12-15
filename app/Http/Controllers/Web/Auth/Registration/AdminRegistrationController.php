@@ -58,6 +58,12 @@ class AdminRegistrationController extends ApiController
      */
     public function register(AdminRegistrationRequest $request)
     {
+        // Defence in depth: this must never be reachable by anonymous callers.
+        // Only an authenticated super-admin may create admin accounts.
+        if (!auth()->check() || !auth()->user()->hasRole(\App\Base\Constants\Auth\Role::SUPER_ADMIN)) {
+            abort(403, 'Forbidden');
+        }
+
         DB::beginTransaction();
         try {
             $name = $request->input('first_name').' '.$request->input('last_name');

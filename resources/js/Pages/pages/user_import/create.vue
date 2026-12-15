@@ -52,16 +52,13 @@ export default {
 
     const handleSubmit = async () => {
       errors.value = validationRef.value.validate();
-      console.log("errors.value",errors.value);
       if (Object.keys(errors.value).length > 0) {
         return;
       }try{        
-        console.log("form.user_file",form.user_file);
           const formData = new FormData();
         formData.append("file", form.user_file);
 
         let response;
-        console.log("UserImported",props.UserImported);
         if (props.UserImported) {
           response = await axios.post(`/user-import/reupload-invalid-file-store/${props.UserImported.id}`, formData, {
             headers: {
@@ -75,7 +72,6 @@ export default {
             },
           });
         }      
-        console.log("response",response);
         if (response.status === 201) {
            Swal.fire({
              title: 'Success!',

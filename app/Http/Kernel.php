@@ -70,7 +70,7 @@ class Kernel extends HttpKernel
         'remove_empty_query' => \App\Http\Middleware\RemoveEmptyQueryParams::class,
         'permission' => \App\Http\Middleware\RouteNeedsPermission::class,
         'redirect_dynamic_login' => \App\Http\Middleware\RedirectDynamicLoginUrl::class,   
-        'agent_addons' => \App\Http\Middleware\AgentAddonChecking::class,    
-        'franchise_addons' => \App\Http\Middleware\FranchiseAddonChecking::class, 
+        'agent_addons' => \App\Http\Middleware\AgentAddonChecking::class,
+        'franchise_addons' => \App\Http\Middleware\FranchiseAddonChecking::class,
     ];
 }

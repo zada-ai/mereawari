@@ -12,6 +12,7 @@ use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use App\Jobs\Notifications\Exception\SendExceptionToEmailNotification;
 use App\Models\Setting;
+use App\Support\FoodDeliveryAuthRedirect;
 use Log;
 use Illuminate\Support\Facades\Config;
 
@@ -71,7 +72,7 @@ class Handler extends ExceptionHandler
 
                 // dispatch(new SendExceptionToEmailNotification($emailTemplateModel, $debugSendMailEmail));
             } catch (Throwable $e2) {
-                dd($e2);
+                Log::error('Exception report failed: ' . $e2->getMessage());
             }
         }
 
@@ -91,6 +92,19 @@ class Handler extends ExceptionHandler
             return $this->getJsonResponse($exception);
         }
 
+        // A signed-in user who lacks access gets a way to sign in as someone else
+        // instead of a dead-end 403 page.
+        if ($request->isMethod('GET') && auth('web')->check()) {
+            $prepared = $this->prepareException($exception);
+
+            if ($prepared instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface
+                && $prepared->getStatusCode() === Response::HTTP_FORBIDDEN) {
+                return response()->view('errors.403-switch-account', [
+                    'user' => auth('web')->user(),
+                    'target' => '/' . ltrim($request->path(), '/'),
+                ], Response::HTTP_FORBIDDEN);
+            }
+        }
 
         return parent::render($request, $exception);
     }
@@ -103,6 +117,17 @@ class Handler extends ExceptionHandler
 
         if ($exception instanceof NotFoundHttpException || !($message = $exception->getMessage())) {
             $message = sprintf('%d %s', $statusCode, Response::$statusTexts[$statusCode]);
+        }
+
+        // ModelNotFoundException is converted to NotFoundHttpException with an empty
+        // message in some Laravel versions — surface a useful API error instead of "404 Not Found".
+        $previous = $exception->getPrevious();
+        if (
+            $exception instanceof NotFoundHttpException
+            && $previous instanceof \Illuminate\Database\Eloquent\ModelNotFoundException
+        ) {
+            $model = class_basename($previous->getModel() ?: 'Resource');
+            $message = "{$model} not found.";
         }
 
         if ($exception instanceof QueryException && !$this->runningInDebugMode()) {
@@ -149,11 +174,8 @@ class Handler extends ExceptionHandler
         if ($this->expectsJson($request)) {
             return response()->json(['error' => 'Unauthenticated.'], Response::HTTP_UNAUTHORIZED);
         }
-        $admin_url = Setting::where('name','admin_login')->pluck('value')->first();
 
-        $admin_url = "login/".$admin_url;
-
-        return redirect()->guest($admin_url);
+        return redirect()->guest(FoodDeliveryAuthRedirect::redirectGuest($request));
     }
 
     /**

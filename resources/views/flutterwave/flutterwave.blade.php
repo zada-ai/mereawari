@@ -73,7 +73,7 @@
                 },
                 callback: function (data) {
                     console.log("payment callback:", data);
-                    const redirectUrl = "{{ route('flutterwave.success') }}?transaction_id={{ $payment->id }}";
+                    const redirectUrl = "{{ route('flutterwave.success') }}?transaction_id={{ $payment->id }}&tx_ref=" + encodeURIComponent(data.tx_ref || "{{ $tx_ref }}");
                     window.location.href = redirectUrl;
 
 

@@ -293,6 +293,16 @@ class DeliveryCreateRequestController extends StripeController
             $request_detail = $this->request->create($request_params);
         }
 
+        \App\Services\Rides\RideEventRecorder::record(
+            $request_detail->id,
+            'requested',
+            'user',
+            (int) ($request_detail->user_id ?? 0) ?: null,
+            [
+                'transport_type' => $request_detail->transport_type,
+                'is_later' => (bool) $request_detail->is_later,
+            ]
+        );
 
         // To Store Request stops along with poc details
         if ($request->has('stops')) {
@@ -457,6 +467,7 @@ class DeliveryCreateRequestController extends StripeController
         $return_time = Carbon::parse($request->return_time, $timezone)->setTimezone('UTC')->toDateTimeString();
 
         $request_params['return_time'] = $return_time;
+         $request_params['is_round_trip'] = true;
 
         }
 
@@ -511,6 +522,17 @@ class DeliveryCreateRequestController extends StripeController
             }else{
                 $request_detail = $this->request->create($request_params);
             }
+
+            \App\Services\Rides\RideEventRecorder::record(
+                $request_detail->id,
+                'requested',
+                'user',
+                (int) ($request_detail->user_id ?? 0) ?: null,
+                [
+                    'transport_type' => $request_detail->transport_type,
+                    'is_later' => (bool) $request_detail->is_later,
+                ]
+            );
 
             
             // To Store Request stops along with poc details

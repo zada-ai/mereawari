@@ -88,12 +88,8 @@ class UserCancelRequestController extends StripeController
             $request_detail->id,
             'cancelled',
             'user',
-            $user->id,
-            [
-                'reason' => $request->reason,
-                'custom_reason' => $request->custom_reason,
-                'cancel_method' => $cancel_method,
-            ]
+            (int) ($request_detail->user_id ?? 0) ?: null,
+            ['cancel_method' => $cancel_method, 'reason' => $request->reason]
         );
 
         
@@ -255,7 +251,14 @@ class UserCancelRequestController extends StripeController
         $this->database->getReference('bid-meta/'.$request_detail->id)->remove();
 
          Artisan::call('assign_drivers:for_regular_rides');
-         
+
+        if (class_exists(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)) {
+            app(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)->notify(
+                $request_detail->fresh(['userDetail']),
+                'cancelled_by_user'
+            );
+        }
+
         return $this->respondSuccess();
     }
     /**

@@ -121,7 +121,6 @@ export default {
              'Content-Type': 'multipart/form-data',
             },
           });
-          console.log("response",response)
 
         } 
 

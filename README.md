@@ -47,9 +47,14 @@ Laravel application providing an **admin panel**, **mobile API**, and **customer
    ```
    Visit `APP_URL` (e.g. `http://localhost:8000`). If install wizard is enabled, go to `/`; otherwise use your configured login URLs (e.g. `/login/user` for customer, `/login/admin` for admin).
 
+## Optional modules
+
+- **Food Delivery** — `modules/FoodDelivery/` (see module install commands).
+- **WhatsApp Booking Agent** — `modules/WhatsApp/` (Phase 1 infrastructure + Phase 2 taxi booking). Docs: [docs/whatsapp/INSTALLATION.md](docs/whatsapp/INSTALLATION.md), [docs/whatsapp/PHASE2_TAXI.md](docs/whatsapp/PHASE2_TAXI.md). Install: `php artisan migrate && php artisan whatsapp:install`. Requires a queue worker for outbound replies.
+
 ## Queues and scheduler
 
-- **Queues:** Notifications, jobs, and heavy work should use a queue. Set `QUEUE_CONNECTION=database` (or `redis`) and run:
+- **Queues:** Notifications, jobs, WhatsApp outbound sends, and heavy work should use a queue. Set `QUEUE_CONNECTION=database` (or `redis`) and run:
   ```bash
   php artisan queue:work
   ```
@@ -63,6 +68,7 @@ Laravel application providing an **admin panel**, **mobile API**, and **customer
 ## Env and docs
 
 - **[.env.example](.env.example)** – All environment keys the app uses, with placeholder values and short comments (no secrets).
+- **[docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)** – OTP/Firebase/social-login verification rules, required env vars and app requirements.
 - **[docs/SCHEDULER_AND_CRON.md](docs/SCHEDULER_AND_CRON.md)** – Cron setup and list of scheduled commands.
 - **[docs/FRONTEND_CONVENTIONS.md](docs/FRONTEND_CONVENTIONS.md)** – Vue 3 / Inertia conventions (Composition API, state, i18n, accessibility).
 - **[IMPROVEMENTS_AND_FEATURES_PLAN.md](IMPROVEMENTS_AND_FEATURES_PLAN.md)** – Product/tech improvement plan and phased priorities.
@@ -85,7 +91,9 @@ This repo supports **User role** social login/signup for:
   - On success, callback redirects to the `redirect_uri` with `access_token=...` (only if `MOBILE_SOCIAL_REDIRECT_ALLOWLIST` allows it).
 
 Required env keys (see `.env.example`):
-`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`, and `MOBILE_SOCIAL_REDIRECT_ALLOWLIST` (optional, for deep links).
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ALLOWED_CLIENT_IDS` (your Android/iOS Google client IDs, comma separated), `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`, and `MOBILE_SOCIAL_REDIRECT_ALLOWLIST` (optional, for deep links).
+
+Tokens are verified server-side against these IDs; a token issued to another app is rejected. A new social account (or linking by mobile) also needs a verified mobile OTP. Details: [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md).
 
 ## License
 

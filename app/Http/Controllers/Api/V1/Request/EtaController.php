@@ -29,9 +29,12 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Request\RecentSearch;
 use App\Transformers\Requests\RecentSearchesTransformer;
 use MatanYadaev\EloquentSpatial\Objects\Point;
+use App\Rules\Coordinate;
+use App\Support\Geo\Haversine;
 use App\Models\Admin\Zone;
 use App\Jobs\Notifications\SendPushNotification;
 use App\Helpers\Rides\StoreEtaDetailForRideHelper;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @group User-trips-apis
@@ -68,7 +71,7 @@ class EtaController extends ApiController
         if (!request()->has('promo_code')) {
             $user = auth()->user();
             if ($user) {
-                $redeemedPromo = cache()->get('active_promo_user_'.$user->id);
+                $redeemedPromo = Cache::store('file')->get('active_promo_user_'.$user->id);
                 if ($redeemedPromo) {
                     request()->merge([
                         'promo_code' => $redeemedPromo
@@ -140,13 +143,7 @@ class EtaController extends ApiController
             $type->whereNull('drop_zone');
         }
         if($request->has('is_out_station')){
-            // $type = $type->where('support_outstation',true);
-            $type = $type->Where(function($subQuery) {
-                        $subQuery->where('support_outstation', true)
-                            ->whereHas('vehicleType', function($vehicleQuery) {
-                                $vehicleQuery->whereIn('trip_dispatch_type', ['bidding', 'both']);
-                            });
-            });
+            $type = $type->where('support_outstation',true);
         }else{
             if(request()->drop_lat){
                 if($request->has('shared_ride')){
@@ -318,17 +315,20 @@ class EtaController extends ApiController
             // Validate if the pickup or drop already exists
             $radius = 0.5; // 1 km radius for matching locations
 
-            // Haversine formula for the pickup location
-            $pickup_haversine = "(6371 * acos(cos(radians($request->pick_lat)) * cos(radians(pick_lat)) * cos(radians(pick_lng) - radians($request->pick_lng)) + sin(radians($request->pick_lat)) * sin(radians(pick_lat))))";
+            // Haversine distance with BOUND parameters: coordinates are never interpolated into the SQL.
+            $pickup_haversine = Haversine::sql('pick_lat', 'pick_lng');
+            $drop_haversine = Haversine::sql('drop_lat', 'drop_lng');
+            $pickup_bindings = Haversine::bindings($request->pick_lat, $request->pick_lng);
+            $drop_bindings = Haversine::bindings($request->drop_lat, $request->drop_lng);
 
-            // Haversine formula for the drop location
-            $drop_haversine = "(6371 * acos(cos(radians($request->drop_lat)) * cos(radians(drop_lat)) * cos(radians(drop_lng) - radians($request->drop_lng)) + sin(radians($request->drop_lat)) * sin(radians(drop_lat))))";
-
-            $exists = RecentSearch::selectRaw("{$pickup_haversine} AS pickup_distance, {$drop_haversine} AS drop_distance")
-            ->whereRaw("{$pickup_haversine} < ? AND {$drop_haversine} < ?", [
-            $radius, // Radius for pickup
-            $radius  // Radius for drop
-            ])->where('user_id',auth()->user()->id)->exists();
+            $exists = RecentSearch::selectRaw(
+                "{$pickup_haversine} AS pickup_distance, {$drop_haversine} AS drop_distance",
+                array_merge($pickup_bindings, $drop_bindings)
+            )
+            ->whereRaw("{$pickup_haversine} < ? AND {$drop_haversine} < ?", array_merge(
+                $pickup_bindings, [$radius], // Radius for pickup
+                $drop_bindings, [$radius]    // Radius for drop
+            ))->where('user_id',auth()->user()->id)->exists();
             
         
         if (!$exists) {
@@ -387,8 +387,8 @@ class EtaController extends ApiController
 
         $request->validate([
         'request_id' => 'required|exists:requests,id',
-        'drop_lat'=>'required',
-        'drop_lng'=>'required',
+        'drop_lat'=>['required', Coordinate::lat()],
+        'drop_lng'=>['required', Coordinate::lng()],
         'drop_address'=>'required'
         ]);
 
@@ -496,8 +496,8 @@ class EtaController extends ApiController
     public function listPackages(Request $request){
 
         $request->validate([
-            'pick_lat'  => 'required',
-            'pick_lng'  => 'required',
+            'pick_lat'  => ['required', Coordinate::lat()],
+            'pick_lng'  => ['required', Coordinate::lng()],
         ]);
 
         $app_for = config('app.app_for');
@@ -584,6 +584,12 @@ class EtaController extends ApiController
      * */
     public function getDirections()
     {
+        request()->validate([
+            'pick_lat' => ['required', Coordinate::lat()],
+            'pick_lng' => ['required', Coordinate::lng()],
+            'drop_lat' => ['required', Coordinate::lat()],
+            'drop_lng' => ['required', Coordinate::lng()],
+        ]);
 
         return get_directions(request()->pick_lat,request()->pick_lng,request()->drop_lat,request()->drop_lng);
 
@@ -652,6 +658,9 @@ class EtaController extends ApiController
             'ride_type'=> 'required',
         ]);
 
+        if (strtolower((string) $request->ride_type) === 'food') {
+            return $this->serviceVerifyFood($request);
+        }
 
         if(count($request->address) == 1) {
 
@@ -688,6 +697,36 @@ class EtaController extends ApiController
             
         }
     }
+
+    /**
+     * Food's own availability check: is any approved, active store's delivery radius
+     * covering the pickup point — independent of taxi's Zone/ZoneType coverage, since a
+     * food-only location can have zero taxi zones and still be perfectly serviceable.
+     */
+    private function serviceVerifyFood(Request $request)
+    {
+        if (
+            ! class_exists(\Modules\FoodDelivery\Services\StoreDiscoveryService::class)
+            || (int) get_settings('food-delivery-addon') !== 1
+        ) {
+            $this->throwCustomException('service not available with this location');
+        }
+
+        $pick_address = $request->address[0];
+
+        $available = app(\Modules\FoodDelivery\Services\StoreDiscoveryService::class)
+            ->hasDeliverableStoreNear(
+                (float) $pick_address['latitude'],
+                (float) $pick_address['longitude']
+            );
+
+        if (! $available) {
+            $this->throwCustomException('service not available with this location');
+        }
+
+        return $this->respondSuccess(null, 'Service Available');
+    }
+
     public function validateDropZone($zone,$request)
     {
         $drop_zone = find_zone($request->drop_lat,$request->drop_lng);

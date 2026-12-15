@@ -26,19 +26,12 @@ export default {
 
                 // Adjust map center and zoom to fit the polygon
                 const bounds = new google.maps.LatLngBounds();
-                // airport.coordinates.forEach((polygon) => {
+                airport.coordinates.forEach((polygon) => {
 
-                // const polygonCoordinates = polygon[0].map(point => ({
-                //     lat: point.coordinates[1], // Latitude
-                //     lng: point.coordinates[0], // Longitude
-                // }))
-
-                  airport.coordinates.coordinates.forEach((polygon) => {
-
-                const polygonCoordinates = polygon[0].map(([lng, lat]) => ({
-                    lat,
-                    lng,
-                }));
+                const polygonCoordinates = polygon[0].map(point => ({
+                    lat: point.coordinates[1], // Latitude
+                    lng: point.coordinates[0], // Longitude
+                }))
 
 
                 currentPolygon = new google.maps.Polygon({
@@ -83,7 +76,7 @@ export default {
 
 
             const script = document.createElement('script');
-            script.src = `https://maps.googleapis.com/maps/api/js?key=${googleMapKey}&libraries=places,drawing&v=3.64`;
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${googleMapKey}&libraries=places,drawing`;
             script.onload = () => {
                 initializeMap();
             };

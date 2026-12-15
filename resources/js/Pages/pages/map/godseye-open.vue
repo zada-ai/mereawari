@@ -1,4 +1,5 @@
 <script>
+import { mapIconUrl } from '@/utils/mapIcons';
 import { Head } from '@inertiajs/vue3';
 import Layout from "@/Layouts/main.vue";
 import PageHeader from "@/Components/page-header.vue";
@@ -35,6 +36,7 @@ export default {
         default_lat: String,
         default_lng: String,
         map_key: String,
+        map_config: Object,
     },
     setup(props) {
         const { t } = useI18n();
@@ -119,9 +121,12 @@ export default {
             if (!map || !row) return;
             const latLng = [row.lat, row.lng];
             const iconStem = row.type_icon || statusIconStem(row.vehicleTypeIcon, row.status);
-            const icon = L.icon({
-                iconUrl: `/image/map/${iconStem}.png`,
+            // divIcon so the vehicle can be turned to the driver's heading
+            const icon = L.divIcon({
+                className: '',
+                html: `<img src="${mapIconUrl(iconStem)}" style="width:30px;height:30px;transform:rotate(${Number(row.rotation) || 0}deg);" alt="">`,
                 iconSize: [30, 30],
+                iconAnchor: [15, 15],
             });
 
             if (leafletMarkers[row.id]) {
@@ -155,6 +160,7 @@ export default {
                     name: m.name,
                     mobile: m.mobile,
                     type_icon: m.type_icon,
+                    rotation: m.rotation,
                     vehicleTypeIcon: m.type_icon,
                     status: m.status,
                 });

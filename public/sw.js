@@ -2,7 +2,7 @@
  * Minimal service worker for PWA: offline fallback and caching of static assets.
  * Scope: same-origin. Register from your app (e.g. app.blade.php or app.js).
  */
-const CACHE_NAME = 'admin-panel-v1';
+const CACHE_NAME = 'admin-panel-v3';
 const OSM_TILE_CACHE = 'osm-tiles-v1';
 const OSM_TILE_HOSTS = new Set([
   'tile.openstreetmap.org',

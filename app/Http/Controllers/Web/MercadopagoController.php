@@ -13,6 +13,7 @@ use MercadoPago\MercadoPagoConfig;
 use MercadoPago\Client\Preference\PreferenceClient;
 use MercadoPago\Exceptions\MPApiException;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\PaymentGatewayController;
 
 
@@ -84,6 +85,7 @@ class MercadopagoController extends PaymentGatewayController
             ]);
 
 
+            $payment->forceFill(['gateway' => 'mercadopago', 'gateway_order_id' => $description])->save();
         } catch (MPApiException $e) {
             $error = $e->getApiResponse()->getContent();
             return $this->throwCustomException('Mercado Pago API Error: ' . $error['message']);
@@ -121,12 +123,33 @@ class MercadopagoController extends PaymentGatewayController
 
 public function mercadopagoWebhook(Request $request)
 {
-    \Log::info('Webhook Method:', [$request->method()]);
-    \Log::info('Webhook Headers:', $request->headers->all());
-    \Log::info('Raw Body:', [$request->getContent()]);
+    // The notification body is only a pointer: the payment is read back from Mercado Pago with the
+    // server's access token, so a forged notification can never credit anything.
+    $mpPaymentId = $request->input('data.id') ?? $request->input('id');
+    $type = $request->input('type') ?? $request->input('topic');
 
-    $data = json_decode($request->getContent(), true);
-    \Log::info('Parsed JSON:', $data);
+    if (!$mpPaymentId || !in_array($type, ['payment', null], true)) {
+        return response()->json(['success' => true]);
+    }
+
+    $token = get_payment_settings('mercadopago_environment') === 'test'
+        ? get_payment_settings('mercadopago_test_access_token')
+        : get_payment_settings('mercadopago_live_access_token');
+
+    $res = Http::withToken((string) $token)->timeout(15)
+        ->get('https://api.mercadopago.com/v1/payments/' . rawurlencode((string) $mpPaymentId));
+
+    $reference = (string) ($res->json('external_reference') ?? '');
+    $parts = explode('----', $reference);
+    $payment = isset($parts[1]) ? $this->getPaymentDetail($parts[1]) : null;
+
+    if (!$res->ok() || !$payment) {
+        return response()->json(['success' => true]);
+    }
+
+    if ($payment->status !== 'S') {
+        $this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\MercadoPagoVerifier::class, []);
+    }
 
     return response()->json(['success' => true]);
 }
@@ -137,8 +160,8 @@ public function mercadopagoWebhook(Request $request)
     public function mercadopagoCheckout(Request $request){
 
 
-        $exploded_reference = explode('----', $request->external_reference);
-        $transaction_id = $exploded_reference[1];
+        $exploded_reference = explode('----', (string) $request->external_reference);
+        $transaction_id = $exploded_reference[1] ?? null;
         $web_booking_value=0;
         $payment = $this->getPaymentDetail($transaction_id);
 
@@ -157,7 +180,9 @@ public function mercadopagoWebhook(Request $request)
         }elseif($payment->status == "F"){
             return view('failure',['failure']);
         }
-        $this->payNow($transaction_id,$this->database);
+        if (!$this->verifyAndSettle($payment, \App\Services\Payments\Verifiers\MercadoPagoVerifier::class, $request->all())) {
+            return view('failure',['failure']);
+        }
 
         $request_id = $payment->request_id;
         $request_detail = RequestModel::where('id', $request_id)->first();

@@ -31,7 +31,7 @@ class BannerImage extends Model {
      * @var array
      */
     protected $fillable = [
-         'banner_message','title','url','image', 'image_url', 'banner_link'
+         'banner_message','title','url','image', 'image_url'
     ];
     /**
      * The attributes that have files that should be auto deleted on updating or deleting.

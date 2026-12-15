@@ -75,7 +75,7 @@ class MobileBuild extends Model
 
     public function getFlavourNameAttribute()
     {
-        return $this->flavour?->flavour_name;
+        return $this->flavour->flavour_name;
     }
     public function getShortAdditionalCommentsAttribute()
     {

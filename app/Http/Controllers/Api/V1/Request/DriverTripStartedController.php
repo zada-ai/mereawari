@@ -12,6 +12,8 @@ use App\Models\Request\Request as RequestModel;
 use App\Jobs\Notifications\AndroidPushNotification;
 use App\Transformers\Requests\TripRequestTransformer;
 use App\Jobs\Notifications\SendPushNotification;
+use Modules\FoodDelivery\Enums\FoodOrderStatus;
+use Modules\FoodDelivery\Models\FoodOrder;
 use Log;
 
 
@@ -65,6 +67,22 @@ class DriverTripStartedController extends BaseController
 
         // Validate Trip request data
         $this->validateRequest($request_detail);
+
+        if ($request_detail->transport_type === 'food') {
+            $foodOrder = $request_detail->food_order_id
+                ? FoodOrder::query()->find($request_detail->food_order_id)
+                : null;
+
+            $allowedStatuses = [
+                FoodOrderStatus::ReadyForPickup,
+                FoodOrderStatus::DriverAssigned,
+            ];
+
+            if (! $foodOrder || ! in_array($foodOrder->status, $allowedStatuses, true)) {
+                $this->throwCustomException('order is not ready for pickup');
+            }
+        }
+
         // Update the Request detail with arrival state
         $update_params = ['is_trip_start'=>true,'trip_start_time'=>date('Y-m-d H:i:s')];
         if($request_detail->transport_type == 'delivery' && get_settings('show_delivery_ride_drop_otp_feature')=='1' && get_settings('show_delivery_ride_pick_otp_feature')=='1'){
@@ -132,6 +150,9 @@ class DriverTripStartedController extends BaseController
                 }
         }
         dispatch_notify:
+        if (class_exists(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)) {
+            app(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)->notify($request_detail->fresh(['driverDetail', 'userDetail']), 'trip_started');
+        }
         return $this->respondSuccess(null, 'driver_trip_started');
     }
     /**
@@ -197,6 +218,10 @@ class DriverTripStartedController extends BaseController
                     $body = strip_tags($translation->push_body ?? $notification->push_body);
                     dispatch(new SendPushNotification($user, $title, $body));
                 }
+
+        if (class_exists(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)) {
+            app(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)->notify($request_detail->fresh(['driverDetail', 'userDetail']), 'driver_started');
+        }
 
         return $this->respondSuccess(null, 'driver_started_to_pickup');
 

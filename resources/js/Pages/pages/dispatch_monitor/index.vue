@@ -2,16 +2,13 @@
 import { Head, Link } from "@inertiajs/vue3";
 import Layout from "@/Layouts/main.vue";
 import PageHeader from "@/Components/page-header.vue";
-import Multiselect from "@vueform/multiselect";
-import "@vueform/multiselect/themes/default.css";
-import { computed, onMounted, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onMounted, onBeforeUnmount, ref } from "vue";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { debounce } from "lodash";
 import { useI18n } from "vue-i18n";
 
 export default {
-  components: { Layout, PageHeader, Head, Link, Multiselect },
+  components: { Layout, PageHeader, Head, Link },
   props: {
     firebaseConfig: Object,
     acceptDuration: { type: Number, default: 30 },
@@ -39,8 +36,11 @@ export default {
     const reSearching = ref(false);
     const search = ref("");
     const transportType = ref("all");
-    const selectedUserId = ref(null);
+    const selectedUser = ref(null);
+    const userQuery = ref("");
     const userOptions = ref([]);
+    const loadingUsers = ref(false);
+    const userSearchDebounce = ref(null);
     const firebaseLiveMeta = ref(null);
     const nearbyDrivers = ref([]);
     const listPollTimer = ref(null);
@@ -203,67 +203,42 @@ export default {
       };
     };
 
-    const stopListPolling = () => {
+    const stopListPoll = () => {
       if (listPollTimer.value) {
         clearInterval(listPollTimer.value);
         listPollTimer.value = null;
       }
     };
 
-    const startListPolling = () => {
-      stopListPolling();
-      if (!selectedUserId.value) return;
+    const startListPoll = () => {
+      stopListPoll();
+      if (!selectedUser.value?.id) return;
       listPollTimer.value = setInterval(() => {
-        if (!pageReady.value || !selectedUserId.value) return;
+        if (!pageReady.value || !selectedUser.value?.id) return;
         fetchList(meta.value.current_page || 1);
       }, 4000);
     };
 
-    const fetchUsers = async (query) => {
-      if (!query || String(query).trim().length < 2) {
-        userOptions.value = [];
-        return;
-      }
-      try {
-        const res = await axios.get("/dispatch-monitor/users", {
-          params: { search: String(query).trim() },
-        });
-        userOptions.value = (res.data.results || []).map((u) => ({
-          value: u.id,
-          label: u.label || `${u.name || ""} (${u.mobile || ""})`,
-        }));
-      } catch (e) {
-        console.error(e);
-        userOptions.value = [];
-      }
-    };
-
-    const onUserSearch = debounce(fetchUsers, 300);
-
-    const resetListState = () => {
-      rides.value = [];
-      meta.value = {
-        current_page: 1,
-        last_page: 1,
-        total: 0,
-        per_page: 20,
-      };
-      clearDetailPanel();
-    };
-
     const fetchList = async (page = 1) => {
-      if (!selectedUserId.value) {
-        resetListState();
+      if (!selectedUser.value?.id) {
+        rides.value = [];
+        meta.value = {
+          current_page: 1,
+          last_page: 1,
+          per_page: 20,
+          total: 0,
+        };
         loadingList.value = false;
         return;
       }
+
       const seq = ++listRequestSeq.value;
       loadingList.value = true;
       try {
         const response = await axios.get("/dispatch-monitor/rides", {
           params: {
             page,
-            user_id: selectedUserId.value,
+            user_id: selectedUser.value.id,
             search: search.value || undefined,
             transport_type: transportType.value || "all",
           },
@@ -294,26 +269,69 @@ export default {
       }
     };
 
+    const searchUsers = async (q) => {
+      const term = (q || "").trim();
+      if (term.length < 2) {
+        userOptions.value = [];
+        return;
+      }
+      loadingUsers.value = true;
+      try {
+        const { data } = await axios.get("/dispatch-monitor/users", {
+          params: { search: term },
+        });
+        userOptions.value = data.data || [];
+      } catch (e) {
+        console.error(e);
+        userOptions.value = [];
+      } finally {
+        loadingUsers.value = false;
+      }
+    };
+
+    const onUserQueryInput = () => {
+      if (userSearchDebounce.value) clearTimeout(userSearchDebounce.value);
+      userSearchDebounce.value = setTimeout(() => {
+        searchUsers(userQuery.value);
+      }, 300);
+    };
+
+    const selectUser = async (user) => {
+      selectedUser.value = user;
+      userQuery.value = "";
+      userOptions.value = [];
+      clearDetailPanel();
+      await fetchList(1);
+      startListPoll();
+    };
+
+    const clearSelectedUser = () => {
+      selectedUser.value = null;
+      userQuery.value = "";
+      userOptions.value = [];
+      rides.value = [];
+      meta.value = {
+        current_page: 1,
+        last_page: 1,
+        per_page: 20,
+        total: 0,
+      };
+      clearDetailPanel();
+      stopListPoll();
+    };
+
     const onTransportChange = () => {
-      if (!selectedUserId.value) return;
+      if (!selectedUser.value?.id) return;
       fetchList(1);
     };
 
     const onSearchInput = () => {
-      if (!selectedUserId.value) return;
+      if (!selectedUser.value?.id) return;
       if (searchDebounce.value) clearTimeout(searchDebounce.value);
       searchDebounce.value = setTimeout(() => {
         fetchList(1);
       }, 350);
     };
-
-    watch(selectedUserId, async (userId) => {
-      stopListPolling();
-      resetListState();
-      if (!userId) return;
-      await fetchList(1);
-      startListPolling();
-    });
 
     const clearDetailPanel = () => {
       selectedId.value = null;
@@ -433,6 +451,7 @@ export default {
         unavailable: "Unavailable (not free)",
         stale: "Stale location (>7 min)",
         vehicle_mismatch: "Wrong vehicle type",
+        not_food_eligible: "Not food-eligible",
         outside_radius: "Outside search radius",
       };
       return labels[reason] || reason || "—";
@@ -467,17 +486,39 @@ export default {
       const staleMinutes = Number(eligibility.stale_after_minutes) || 7;
       if (driverNode.updated_at) {
         const ageSeconds = firebaseUpdatedAgeSeconds(driverNode.updated_at);
-        if (
-          ageSeconds != null &&
-          ageSeconds > staleMinutes * 60
-        ) {
+        if (ageSeconds != null && ageSeconds > staleMinutes * 60) {
           return { ok: false, reason: "stale" };
         }
       } else {
         return { ok: false, reason: "stale" };
       }
 
-      if (
+      if (eligibility.is_food) {
+        const foodIds = eligibility.food_eligible_driver_ids;
+        if (Array.isArray(foodIds)) {
+          if (!foodIds.map(String).includes(String(driverId))) {
+            return { ok: false, reason: "not_food_eligible" };
+          }
+        } else {
+          const foodVehicleIds = (
+            eligibility.food_eligible_vehicle_type_ids || []
+          ).map(String);
+          if (foodVehicleIds.length) {
+            const single = driverNode.vehicle_type != null
+              ? String(driverNode.vehicle_type)
+              : null;
+            const types = Array.isArray(driverNode.vehicle_types)
+              ? driverNode.vehicle_types.map(String)
+              : [];
+            const match =
+              (single && foodVehicleIds.includes(single)) ||
+              types.some((t) => foodVehicleIds.includes(t));
+            if (!match) {
+              return { ok: false, reason: "vehicle_mismatch" };
+            }
+          }
+        }
+      } else if (
         !driverMatchesVehicleType(driverNode, eligibility.vehicle_type_id)
       ) {
         return { ok: false, reason: "vehicle_mismatch" };
@@ -654,7 +695,7 @@ export default {
         console.error("Firebase init failed", e);
       }
 
-      // Wait for a user selection before listing / polling rides.
+      // Customer-first: no rides / poll until a user is selected.
       pageReady.value = true;
       tickTimer.value = setInterval(() => {
         nowMs.value = Date.now();
@@ -663,10 +704,11 @@ export default {
 
     onBeforeUnmount(() => {
       pageReady.value = false;
-      stopListPolling();
+      stopListPoll();
       if (detailPollTimer.value) clearInterval(detailPollTimer.value);
       if (tickTimer.value) clearInterval(tickTimer.value);
       if (searchDebounce.value) clearTimeout(searchDebounce.value);
+      if (userSearchDebounce.value) clearTimeout(userSearchDebounce.value);
       if (metaListener.value) metaListener.value.off();
       if (driversListener.value) driversListener.value.off();
     });
@@ -682,11 +724,13 @@ export default {
       reSearching,
       search,
       transportType,
-      selectedUserId,
+      selectedUser,
+      userQuery,
       userOptions,
-      onUserSearch,
+      loadingUsers,
       firebaseLiveMeta,
       nearbyDrivers,
+      eligibilityReasonLabel,
       selectedRide,
       statusBadgeClass,
       toneClass,
@@ -702,10 +746,12 @@ export default {
       fetchList,
       onTransportChange,
       onSearchInput,
+      onUserQueryInput,
+      selectUser,
+      clearSelectedUser,
       selectRide,
       forceReSearch,
       cancelRide,
-      eligibilityReasonLabel,
       acceptDuration: props.acceptDuration,
       serverTimeoutSeconds: props.serverTimeoutSeconds,
     };
@@ -721,21 +767,6 @@ export default {
       :pageTitle="$t('dispatch-monitor')"
     />
 
-    <div class="alert alert-info py-2 px-3 mb-3 dispatch-monitor-hints">
-      <div class="fw-semibold mb-1">
-        <i class="ri-information-line me-1"></i
-        >{{ $t("dispatch_monitor_hints_title") }}
-      </div>
-      <ul class="mb-0 ps-3 small">
-        <li>{{ $t("dispatch_monitor_hint_why") }}</li>
-        <li>{{ $t("dispatch_monitor_hint_how") }}</li>
-        <li>{{ $t("dispatch_monitor_hint_offers") }}</li>
-        <li>{{ $t("dispatch_monitor_hint_nearby") }}</li>
-        <li>{{ $t("dispatch_monitor_hint_ineligible") }}</li>
-        <li>{{ $t("dispatch_monitor_hint_actions") }}</li>
-      </ul>
-    </div>
-
     <div class="row g-3">
       <div class="col-lg-4">
         <div class="card h-100">
@@ -744,32 +775,69 @@ export default {
             <span class="badge bg-primary">{{ meta.total || 0 }}</span>
           </div>
           <div class="card-body">
-            <div class="mb-3">
-              <label class="form-label form-label-sm mb-1">Customer</label>
-              <Multiselect
-                v-model="selectedUserId"
-                :close-on-select="true"
-                :options="userOptions"
-                :searchable="true"
-                :internal-search="false"
-                :clear-on-select="false"
-                :can-clear="true"
-                placeholder="Search name / mobile / email…"
-                @search-change="onUserSearch"
-              />
-              <div class="form-text small">
-                Choose a customer to load and listen to their searching rides.
+            <div class="mb-3 position-relative">
+              <label class="form-label small text-muted mb-1">Customer</label>
+              <div v-if="selectedUser" class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge bg-primary-subtle text-primary border text-start">
+                  {{ selectedUser.name }}
+                  <span class="opacity-75">· {{ selectedUser.mobile }}</span>
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  @click="clearSelectedUser"
+                >
+                  Clear
+                </button>
               </div>
+              <template v-else>
+                <input
+                  v-model="userQuery"
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="Search name, mobile, or email…"
+                  autocomplete="off"
+                  @input="onUserQueryInput"
+                />
+                <div
+                  v-if="loadingUsers"
+                  class="small text-muted mt-1"
+                >
+                  Searching customers…
+                </div>
+                <div
+                  v-else-if="userQuery.trim().length >= 2 && userOptions.length"
+                  class="list-group position-absolute w-100 shadow-sm mt-1"
+                  style="z-index: 20; max-height: 220px; overflow: auto"
+                >
+                  <button
+                    v-for="u in userOptions"
+                    :key="u.id"
+                    type="button"
+                    class="list-group-item list-group-item-action py-2 px-3 small"
+                    @click="selectUser(u)"
+                  >
+                    <div class="fw-semibold">{{ u.name }}</div>
+                    <div class="text-muted">{{ u.mobile }} · {{ u.email || "—" }}</div>
+                  </button>
+                </div>
+                <div
+                  v-else-if="userQuery.trim().length >= 2 && !loadingUsers"
+                  class="small text-muted mt-1"
+                >
+                  No customers matched.
+                </div>
+              </template>
             </div>
 
-            <div class="row g-2 mb-3">
+            <div class="row g-2 mb-3" :class="{ 'opacity-50': !selectedUser }">
               <div class="col-7">
                 <input
                   v-model="search"
                   type="text"
                   class="form-control form-control-sm"
                   :placeholder="$t('search')"
-                  :disabled="!selectedUserId"
+                  :disabled="!selectedUser"
                   @input="onSearchInput"
                 />
               </div>
@@ -777,26 +845,21 @@ export default {
                 <select
                   v-model="transportType"
                   class="form-select form-select-sm"
-                  :disabled="!selectedUserId"
+                  :disabled="!selectedUser"
                   @change="onTransportChange"
                 >
                   <option value="all">All types</option>
                   <option value="taxi">Taxi</option>
                   <option value="delivery">Delivery</option>
+                  <option value="food">Food</option>
                 </select>
               </div>
             </div>
 
-            <div
-              v-if="!selectedUserId"
-              class="text-muted small text-center py-4"
-            >
-              Select a customer to start monitoring their dispatch.
+            <div v-if="!selectedUser" class="text-muted small text-center py-4">
+              Select a customer to load their searching rides.
             </div>
-            <div
-              v-else-if="loadingList && !rides.length"
-              class="text-muted small"
-            >
+            <div v-else-if="loadingList && !rides.length" class="text-muted small">
               Loading…
             </div>
             <div
@@ -825,6 +888,11 @@ export default {
                         {{ ride.status_label }}
                       </span>
                       <span class="ms-1 text-uppercase">{{ ride.transport_type }}</span>
+                      <span
+                        v-if="ride.food_order_id"
+                        class="ms-1 badge bg-warning text-dark"
+                        >Food order</span
+                      >
                       <span
                         v-if="ride.trip_dispatch_type_label"
                         class="ms-1 badge bg-light text-dark"
@@ -1236,6 +1304,9 @@ export default {
                     }}
                     · within
                     {{ detail.driver_eligibility.search_radius_km }} km
+                    <span v-if="detail.driver_eligibility.is_food">
+                      · food-eligible only</span
+                    >
                   </span>
                 </h6>
                 <div
@@ -1243,7 +1314,7 @@ export default {
                   class="small text-muted border rounded p-3"
                 >
                   No drivers found near pickup right now (outside radius or no
-                  live Firebase location).
+                  Firebase location).
                 </div>
                 <div v-else class="table-responsive">
                   <table class="table table-sm table-striped align-middle mb-0">

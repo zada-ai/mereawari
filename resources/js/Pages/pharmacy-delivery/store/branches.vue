@@ -1,0 +1,5 @@
+<script>
+import Page from '../../../../../modules/Pharmacy/resources/js/Pages/store/branches.vue';
+
+export default Page;
+</script>

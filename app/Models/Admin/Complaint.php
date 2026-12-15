@@ -57,6 +57,11 @@ class Complaint extends Model
         return $this->belongsTo(Owner::class,'owner_id','id')->withTrashed();
     }
 
+    public function requestDetail()
+    {
+        return $this->belongsTo(\App\Models\Request\Request::class, 'request_id', 'id');
+    }
+
 
     public function getUserNameAttribute()
     {
@@ -75,14 +80,4 @@ class Complaint extends Model
         return $this->complaint?->title;
     }
 
-    public static function createForActor(array $requestParams, User $actor): self
-    {
-        $params = $requestParams;
-        if (!empty($requestParams['request_id'] ?? null)) {
-            $params['complaint_type'] = 'request_help';
-        }
-        $params += User::actorComplaintKey($actor);
-        $params['status'] = \App\Base\Constants\Masters\ComplaintType::NEW_COMPLAINT;
-        return self::create($params);
-    }
 }

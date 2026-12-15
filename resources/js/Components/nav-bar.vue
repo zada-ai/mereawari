@@ -11,6 +11,7 @@ import axios from 'axios';
 import { formatDistanceToNowStrict } from 'date-fns'; // Importing the correct function from date-fns
 import Swal from "sweetalert2";
 import { usePage } from '@inertiajs/vue3'
+import ModuleSwitcher from '@/Components/ModuleSwitcher.vue';
 
 const page = usePage()
 const appFor = page.props.app_for
@@ -344,7 +345,7 @@ export default {
                       <div class="col-12 col-lg-12">
                          <div class="mb-2">
                           <div class="" style="margin-right: -20px;" v-if="appFor == 'demo'">    
-                            <a type="button" href="https://codecanyon.net/item/restart-perfect-taxi-solution-with-parcel-delivery/55733584" target="_blank" class="btn btn-danger btn-label waves-effect waves-light">
+                            <a type="button" href="https://rebytes.app" target="_blank" class="btn btn-danger btn-label waves-effect waves-light">
                               <i class="ri-shopping-cart-fill label-icon align-middle me-2"></i> Buy On Envato
                             </a>
                           </div>
@@ -355,7 +356,10 @@ export default {
                     <nav class="navbar navbar-expand">
                         <div class="top-navbar ">
                             <div class="navbar-nav nav">
-                                <ul class="navbar-nav">
+                                <ul class="navbar-nav align-items-center flex-nowrap">
+                                    <li class="nav-item module-nav-item" v-if="permissions.includes('super-admin')">
+                                        <ModuleSwitcher />
+                                    </li>
                                     <li class="nav-item dropdown" v-if="permissions.includes('access-home')">
                                         <Link class="nav-link nav-menu" href="/dashboard" id="dropdownMenuButton" role="button"  aria-expanded="false"
                                             :class="{ 'active': ['/dashboard', '/promo-code','/set-prices', '/drivers-levelup','/incentives',
@@ -449,8 +453,8 @@ export default {
                                         <Link class="nav-link nav-menu" href="/general-settings" id="dropdownMenuButton" aria-expanded="false" 
                                             :class="{ 'active': ['/general-settings','/commission-settings','/transport-ride-settings','/bid-ride-settings',
                                             '/wallet-settings','/payment-gateway','/sms-gateway','/tip-settings','/country','/map-show','/osm-map-setting',
-                                            '/firebase','/map-setting','/landing-header','/landing-home','/landing-driver','/landing-user','/landing-contact','/landing-quicklink','/single-landing-page','/single-landing-header-footer','/onboarding-screen','/invoice-configuration',
-                                            '/mail-configuration','/map-apis','/recaptcha','/notification-channel','/customization-settings','/landing-aboutus','/franchise-addons','/ai-setup','/social-auth-settings'].some(path => $page.url.startsWith(path)) }">
+                                            '/firebase','/map-setting','/single-landing-page','/single-landing-header-footer','/landing-sections','/landing-applications','/landing-newsletter','/landing-modules','/landing-legal-pages','/onboarding-screen','/invoice-configuration',
+                                            '/mail-configuration','/map-apis','/recaptcha','/notification-channel','/customization-settings','/franchise-addons','/ai-setup','/social-auth-settings'].some(path => $page.url.startsWith(path)) }">
                                                 <i class="ri-settings-5-fill"></i>
                                                 <span class="ms-2 dropdown-toggle">{{ $t("settings") }}</span>
                                         </Link>
@@ -540,6 +544,7 @@ export default {
                         </div>
                     </nav> 
                 </div>
+
               <BDropdown
                 class="dropdown location-dropdown"
                 variant="ghost-secondary"
@@ -795,6 +800,8 @@ div.nav li.dropdown:hover > ul.dropdown-menu
 {
   font-weight: 600;
   color: var(--side_menu);
+  background-color: color-mix(in srgb, var(--side_menu) 12%, transparent);
+  border-radius: 8px;
 }
 .text-truncate {
   white-space: nowrap;
@@ -812,6 +819,20 @@ div.nav li.dropdown:hover > ul.dropdown-menu
 
 .header-icons-wrapper > * {
   flex-shrink: 0;
+}
+
+.module-nav-item {
+  flex-shrink: 0;
+  margin-right: 0.35rem;
+  border-right: 1px solid rgba(15, 23, 42, 0.08);
+  padding-right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.module-nav-item :deep(.module-dropdown) {
+  position: relative;
+  z-index: 2;
 }
 @media screen and (max-width: 769px)  and (min-width: 426px)
 { 
@@ -837,8 +858,8 @@ div.nav li.dropdown:hover > ul.dropdown-menu
   border-bottom-width: 3px;
 } */
 .rtl .form-check-input:checked {
-    background-color: #405189;
-    border-color: #405189;
+    background-color: #3b4b7a;
+    border-color: #3b4b7a;
 }
 }
 

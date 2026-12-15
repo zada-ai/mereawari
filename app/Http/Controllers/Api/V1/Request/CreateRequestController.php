@@ -85,20 +85,10 @@ class CreateRequestController extends StripeController
         * send emails and sms & push notifications to the user& drivers as well.
         */
         // Check whether the trip is schedule ride or not
-        $this->logRideStep(1, 'Incoming request payload', [
-            'user_id'          => auth()->id(),
-            'vehicle_type'     => $request->vehicle_type,
-            'transport_type'   => $request->transport_type,
-            'payment_opt'      => $request->payment_opt,
-            'is_bid_ride'      => $request->input('is_bid_ride'),
-            'is_later'         => $request->input('is_later'),
-            'pick_lat'         => $request->input('pick_lat'),
-            'pick_lng'         => $request->input('pick_lng'),
-            'drop_lat'         => $request->input('drop_lat'),
-            'drop_lng'         => $request->input('drop_lng'),
-            'driver_gender'    => $request->input('driver_gender'),
-            'all_keys'         => array_keys($request->all()),
-        ]);
+        // Log::info("create Request");
+        // Log::info($request->all());
+        // Log::info("create Request");
+        // Log::info($request->all());
 
         if ($request->has('is_later') && $request->is_later) {
             return $this->createRideLater($request);
@@ -117,23 +107,10 @@ class CreateRequestController extends StripeController
             }
             // Delete all meta details
             $request_meta_with_current_user->delete();
-            $this->logRideStep(2, 'Cancelled prior pending request', ['user_id' => auth()->id(), 'prior_request_id' => $request_with_user]);
-        } else {
-            $this->logRideStep(2, 'No prior pending request', ['user_id' => auth()->id()]);
         }
         // get type id
         $zone_type_detail = ZoneType::where('id', $request->vehicle_type)->first();
-        if (!$zone_type_detail) {
-            $this->logRideStep(3, 'Zone type not found', ['vehicle_type' => $request->vehicle_type], 'error');
-            $this->throwCustomException('Invalid vehicle type');
-        }
         $type_id = $zone_type_detail->type_id;
-        $this->logRideStep(3, 'Zone/vehicle type resolved', [
-            'zone_type_id' => $zone_type_detail->id,
-            'zone_id' => $zone_type_detail->zone_id,
-            'type_id' => $type_id,
-            'service_location_id' => $zone_type_detail->zone->serviceLocation->id ?? null,
-        ]);
 
         // Get currency code of Request
         $service_location = $zone_type_detail->zone->serviceLocation;
@@ -180,7 +157,7 @@ class CreateRequestController extends StripeController
         $franchise_promoCode = null;
         $promo_code = null;
 
-         if(get_settings('franchise-addons') == 1 && false){
+        if( get_settings('franchise-addons') == 1){
 
             if($request->promocode_id){
                 $franchise_promo = FranchisePromo::find($request->promocode_id);
@@ -299,11 +276,6 @@ class CreateRequestController extends StripeController
         if(!$request->drop_lat){
             $request_params['is_without_destination'] = true;
         }
-
-        if ($request->filled('driver_gender')) {
-            $request_params['preferred_driver_gender'] = strtolower($request->driver_gender);
-        }
-
         $request_params['company_key'] = auth()->user()->company_key;
 
         if($request->has('discounted_total') && $request->discounted_total){
@@ -337,13 +309,18 @@ class CreateRequestController extends StripeController
         }else{
             $request_detail = $this->request->create($request_params);
         }
-        $this->logRideStep(4, 'Request created in DB', [
-            'request_id' => $request_detail->id,
-            'request_number' => $request_detail->request_number,
-            'is_bid_ride' => $request_detail->is_bid_ride ?? null,
-            'preferred_driver_gender' => $request_detail->preferred_driver_gender ?? null,
-        ]);
 
+        \App\Services\Rides\RideEventLogger::log(
+            $request_detail->id,
+            'requested',
+            'user',
+            (int) ($request_detail->user_id ?? 0) ?: null,
+            [
+                'transport_type' => $request_detail->transport_type,
+                'is_later' => (bool) $request_detail->is_later,
+            ]
+        );
+               
         $this->storeEta($request_detail , $eta_result);
         
         if ($request->has('preferences')) {
@@ -422,19 +399,16 @@ class CreateRequestController extends StripeController
 
 
         if ($request->has('is_bid_ride') && $request->input('is_bid_ride')==1) {
-                $this->logRideStep(5, 'Bid ride — skipping driver dispatch (bid flow handles matching separately)', ['request_id' => $request_detail->id]);
                 goto no_drivers_available;
         }
-        $this->logRideStep(5, 'Regular ride — fetching nearest drivers', ['request_id' => $request_detail->id]);
+        Log::channel('activity')->info([ 'Fetching nearest drivers: '=>'createRequest',]);
 
         $nearest_drivers =  $this->fetchDriversFromFirebase($request_detail,$this->database);
 
         // Send Request to the nearest Drivers
          if ($nearest_drivers==null) {
-                $this->logRideStep(6, 'No matching drivers found — ride will wait/timeout', ['request_id' => $request_detail->id], 'warning');
                 goto no_drivers_available;
             }
-        $this->logRideStep(6, 'Nearest drivers matched and notified', ['request_id' => $request_detail->id, 'driver_count' => is_countable($nearest_drivers) ? count($nearest_drivers) : 'n/a']);
 
         no_drivers_available:
 
@@ -453,7 +427,7 @@ class CreateRequestController extends StripeController
             dispatch(new ValidateAndGeneratePeakZone($request->pick_lat,$request->pick_lng,$zone_type_detail->zone_id,$timezone));
         }
 
-        $this->logRideStep(7, 'Responding to app with created request', ['request_id' => $request_detail->id]);
+
 
         return $this->respondSuccess($request_result, 'created_request_successfully');
     }

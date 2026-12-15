@@ -1,0 +1,391 @@
+/* Pharmacy customer web — shared design tokens & utilities */
+
+.pharmacy-customer-layout {
+  --ph-primary: #1565c0;
+  --ph-primary-dark: #0d47a1;
+  --ph-primary-soft: rgba(21, 101, 192, 0.1);
+  --ph-accent: #26a69a;
+  --ph-bg: #f4f8fc;
+  --ph-surface: #ffffff;
+  --ph-text: #1a1a2e;
+  --ph-text-muted: #6b7280;
+  --ph-border: rgba(15, 23, 42, 0.08);
+  --ph-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ph-shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --ph-shadow-lg: 0 12px 40px rgba(15, 23, 42, 0.1), 0 4px 12px rgba(15, 23, 42, 0.06);
+  --ph-radius-sm: 10px;
+  --ph-radius-md: 14px;
+  --ph-radius-lg: 20px;
+  --ph-radius-pill: 999px;
+  --ph-rx: #ef6c00;
+  --ph-rx-soft: rgba(239, 108, 0, 0.1);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--ph-text);
+  -webkit-font-smoothing: antialiased;
+
+  /* Generic aliases consumed by the shared StorefrontLayout component
+     (resources/js/Components/StorefrontLayout.vue) — see food-customer-theme.css
+     for the Food module's equivalent block. */
+  --storefront-primary: var(--ph-primary);
+  --storefront-primary-dark: var(--ph-primary-dark);
+  --storefront-primary-soft: var(--ph-primary-soft);
+  --storefront-accent: var(--ph-accent);
+  --storefront-bg: var(--ph-bg);
+  --storefront-surface: var(--ph-surface);
+  --storefront-text: var(--ph-text);
+  --storefront-text-muted: var(--ph-text-muted);
+  --storefront-border: var(--ph-border);
+  --storefront-shadow-sm: var(--ph-shadow-sm);
+  --storefront-shadow-md: var(--ph-shadow-md);
+  --storefront-shadow-lg: var(--ph-shadow-lg);
+  --storefront-radius-sm: var(--ph-radius-sm);
+  --storefront-radius-md: var(--ph-radius-md);
+  --storefront-radius-lg: var(--ph-radius-lg);
+  --storefront-radius-pill: var(--ph-radius-pill);
+}
+
+.pharmacy-customer-layout .btn-primary {
+  --bs-btn-bg: var(--ph-primary);
+  --bs-btn-border-color: var(--ph-primary);
+  --bs-btn-hover-bg: var(--ph-primary-dark);
+  --bs-btn-hover-border-color: var(--ph-primary-dark);
+  --bs-btn-active-bg: var(--ph-primary-dark);
+  --bs-btn-active-border-color: var(--ph-primary-dark);
+}
+
+.pharmacy-customer-layout .text-primary {
+  color: var(--ph-primary) !important;
+}
+
+.pharmacy-customer-layout .bg-primary {
+  background-color: var(--ph-primary) !important;
+}
+
+.ph-page-hero {
+  margin-bottom: 1.5rem;
+}
+
+.ph-page-hero__title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.35rem;
+}
+
+.ph-page-hero__subtitle {
+  color: var(--ph-text-muted);
+  margin: 0;
+}
+
+
+.ph-empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.ph-empty-state__icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background: var(--ph-primary-soft);
+  color: var(--ph-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+}
+
+.ph-empty-state__title {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.ph-empty-state__text {
+  color: var(--ph-text-muted);
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.ph-store-header__logo {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--ph-radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--ph-bg);
+}
+
+.ph-category-tab {
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--ph-radius-pill);
+  border: 1px solid var(--ph-border);
+  background: var(--ph-surface);
+  color: var(--ph-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ph-category-tab:hover {
+  border-color: var(--ph-primary-soft);
+}
+
+.ph-category-tab.is-active {
+  background: var(--ph-primary);
+  border-color: var(--ph-primary);
+  color: #fff;
+}
+
+.ph-product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--ph-surface);
+  border: 1px solid var(--ph-border);
+  border-radius: var(--ph-radius-md);
+  overflow: hidden;
+}
+
+.ph-product-card.is-out-of-stock {
+  opacity: 0.6;
+}
+
+.ph-product-card__image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--ph-bg);
+}
+
+.ph-product-card__image--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-primary);
+  font-size: 2rem;
+}
+
+.ph-product-card__body {
+  padding: 0.9rem 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+.ph-product-card__name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.ph-product-card__unit {
+  color: var(--ph-text-muted);
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.ph-product-card__price-row {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.ph-product-card__price {
+  font-weight: 700;
+  color: var(--ph-text);
+}
+
+.ph-product-card__strike {
+  margin-left: 0.4rem;
+  color: var(--ph-text-muted);
+  text-decoration: line-through;
+  font-size: 0.85rem;
+}
+
+.ph-cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.ph-cart-line {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--ph-surface);
+  border: 1px solid var(--ph-border);
+  border-radius: var(--ph-radius-md);
+  padding: 0.85rem 1rem;
+}
+
+.ph-cart-line__image {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--ph-radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--ph-bg);
+}
+
+.ph-cart-line__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ph-cart-line__name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0 0 0.15rem;
+}
+
+.ph-cart-line__unit {
+  color: var(--ph-text-muted);
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.ph-cart-line__qty {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.ph-qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--ph-border);
+  background: var(--ph-surface);
+  color: var(--ph-text);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ph-qty-btn:hover:not(:disabled) {
+  border-color: var(--ph-primary);
+  color: var(--ph-primary);
+}
+
+.ph-qty-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ph-cart-line__total {
+  width: 70px;
+  text-align: right;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ph-cart-line__remove {
+  border: none;
+  background: none;
+  color: var(--ph-text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ph-cart-line__remove:hover:not(:disabled) {
+  color: var(--ph-primary);
+}
+
+.ph-cart-summary {
+  max-width: 420px;
+  margin-left: auto;
+  background: var(--ph-surface);
+  border: 1px solid var(--ph-border);
+  border-radius: var(--ph-radius-md);
+  padding: 1.25rem;
+}
+
+.ph-cart-summary__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+.ph-order-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: var(--ph-surface);
+  border: 1px solid var(--ph-border);
+  border-radius: var(--ph-radius-md);
+  padding: 1rem;
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow 0.15s ease;
+}
+
+.ph-order-row:hover {
+  box-shadow: var(--ph-shadow-sm);
+}
+
+.ph-order-row__status {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ph-primary);
+  margin-bottom: 0.25rem;
+}
+
+.ph-order-status-badge {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--ph-radius-pill);
+  background: var(--ph-primary-soft);
+  color: var(--ph-primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.ph-order-status-badge.is-cancelled {
+  background: rgba(220, 53, 69, 0.1);
+  color: #dc3545;
+}
+
+/* Rx-specific (no Grocery equivalent) */
+.ph-rx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--ph-radius-pill);
+  background: var(--ph-rx-soft);
+  color: var(--ph-rx);
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.ph-rx-upload-card {
+  background: var(--ph-surface);
+  border: 1px solid var(--ph-rx);
+  border-radius: var(--ph-radius-md);
+  padding: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.ph-rx-status-panel {
+  background: var(--ph-surface);
+  border: 1px solid var(--ph-border);
+  border-radius: var(--ph-radius-md);
+  padding: 1.1rem;
+  margin-bottom: 1.5rem;
+}

@@ -3,8 +3,6 @@
 use App\Http\Controllers\PromoCodeController;
 use App\Http\Controllers\BannerImageController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\RentalPackageTypeController;
-use App\Http\Controllers\AISetupController;
 
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
@@ -51,7 +49,4 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         // Route::post('/update-color-settings', [BannerImageController::class, 'updateColorSettings']);
 
     });
-    Route::post('/generate-ai-text', [RentalPackageTypeController::class, 'generateAiText'])->name('generateAiText');
-    Route::post('/generate-ai-landing-text', [AISetupController::class, 'generateAiLandingText'])->name('generateAiLandingText');
-
 });

@@ -42,7 +42,7 @@ class AccountController extends ApiController
         if (auth()->user()->hasRole(Role::DRIVER)) {
 
             $driver_details = $user->driver;
-            $includes = ['onTripRequest.userDetail','onTripRequest.requestBill','metaRequest.userDetail','metaRequests.userDetail','driverVehicleType'];
+            $includes = ['onTripRequest.userDetail','onTripRequest.requestBill','metaRequest.userDetail','metaRequests.userDetail','activeTripRequests','driverVehicleType'];
             if(get_settings('driver_register_module') !== 'commission' ) {
                 $includes [] = 'subscription';
             }

@@ -13,6 +13,7 @@ use NotificationChannels\Fcm\Resources\AndroidConfig;
 use Illuminate\Foundation\Bus\Dispatchable;
 use App\Jobs\Notifications\AndroidPushNotification;
 use App\Models\Request\RequestPlace;
+use App\Support\Geo\Haversine;
 use Carbon\Carbon;
 use MatanYadaev\EloquentSpatial\Objects\Point;
 use MatanYadaev\EloquentSpatial\Objects\LineString;
@@ -82,7 +83,9 @@ class ValidateAndGeneratePeakZone implements ShouldQueue
 
         $minimum_no_rides = $zone->peak_zone_ride_count;
 
-        $haversine = "(6371 * acos(cos(radians($this->pick_lat)) * cos(radians(pick_lat)) * cos(radians(pick_lng) - radians($this->pick_lng)) + sin(radians($this->pick_lat)) * sin(radians(pick_lat))))";
+        // Bound parameters only: pick_lat / pick_lng originate from the request.
+        $haversine = Haversine::sql('pick_lat', 'pick_lng');
+        $haversine_bindings = Haversine::bindings($this->pick_lat, $this->pick_lng);
 
 
 
@@ -90,14 +93,11 @@ class ValidateAndGeneratePeakZone implements ShouldQueue
 
         $sub_15_min = Carbon::now()->subMinutes($findable_duration)->format('Y-m-d H:i:s');
 
-        $nearest_rides = RequestPlace::select('request_places.*')->selectRaw("{$haversine} AS distance")->whereRaw("{$haversine} < ?", [$search_radius])->where('created_at', '<=', $current_time)->where('created_at', '>', $sub_15_min)->get();
+        $nearest_rides = RequestPlace::select('request_places.*')->selectRaw("{$haversine} AS distance", $haversine_bindings)->whereRaw("{$haversine} < ?", array_merge($haversine_bindings, [$search_radius]))->where('created_at', '<=', $current_time)->where('created_at', '>', $sub_15_min)->get();
 
 
 
         $ride_count = $nearest_rides->count();
-
-        Log::info('$ride_count' .$ride_count);
-        Log::info('$minimum_no_rides' .$minimum_no_rides);
 
         if($minimum_no_rides>$ride_count || $ride_count == 0){
 

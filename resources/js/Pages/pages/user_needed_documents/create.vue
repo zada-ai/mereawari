@@ -68,12 +68,7 @@ export default {
     };
 
 
-    const isSubmitting = ref(false);
-
     const handleSubmit = async () => {
-      if (isSubmitting.value) {
-        return;
-      }
       errors.value = validationRef.value.validate();
       if(form.image_type == 'front_and_back') {
         if(!form.document_name_back) {
@@ -90,7 +85,6 @@ export default {
       if (Object.keys(errors.value).length > 0) {
         return;
       }
-      isSubmitting.value = true;
       try {
         let response;
         if (props.document && props.document.id) {
@@ -104,7 +98,6 @@ export default {
           router.get('/user-needed-documents');
         } else {
           alertMessage.value = t('failed_to_create_user_needed_docs');
-          isSubmitting.value = false;
         }
       } catch (error) {
         if (error.response && error.response.status === 422) {
@@ -113,7 +106,6 @@ export default {
           console.error(t('error_creating_user_needed_docs'), error);
           alertMessage.value = t('failed_to_create_user_needed_docs');
         }
-        isSubmitting.value = false;
       }
 
     };
@@ -129,8 +121,7 @@ export default {
       validationRules,
       validationRef,
       errors,
-      has_identify_number,
-      isSubmitting
+      has_identify_number
     };
   }
 };
@@ -254,7 +245,7 @@ export default {
                   </div>
                   <div class="col-lg-12">
                     <div class="text-end">
-                      <button type="submit" class="btn btn-primary" :disabled="isSubmitting">{{ document ? $t('update') : $t('save') }}</button>
+                      <button type="submit" class="btn btn-primary">{{ document ? $t('update') : $t('save') }}</button>
                     </div>
                   </div>
                 </div>

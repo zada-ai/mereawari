@@ -55,22 +55,7 @@ class RequestDriver extends Model
     public function requestPlace()
     {
         return $this->hasOne(RequestPlace::class, 'request_id', 'id');
-    }
-
-    protected function resolveRequestPlace(): ?RequestPlace
-    {
-        if ($this->relationLoaded('requestPlace')) {
-            $place = $this->getRelation('requestPlace');
-            if ($place !== null) {
-                return $place;
-            }
-        }
-
-        $place = $this->requestPlace()->first();
-        $this->setRelation('requestPlace', $place);
-
-        return $place;
-    }
+    } 
     /**
     * Get formated and converted timezone of user's Trip start time.
     * @return string
@@ -163,7 +148,7 @@ class RequestDriver extends Model
     */
     public function getPickLatAttribute()
     {
-        return $this->resolveRequestPlace()?->pick_lat;
+        return $this->requestPlace?->pick_lat;
     }
     /**
     * Get request's pickup longitude.
@@ -172,7 +157,7 @@ class RequestDriver extends Model
     */
     public function getPickLngAttribute()
     {
-        return $this->resolveRequestPlace()?->pick_lng;
+        return $this->requestPlace?->pick_lng;
     }
     /**
     * Get request's drop latitude.
@@ -181,7 +166,7 @@ class RequestDriver extends Model
     */
     public function getDropLatAttribute()
     {
-        return $this->resolveRequestPlace()?->drop_lat;
+        return $this->requestPlace?->drop_lat;
     }
     /**
     * Get request's drop longitude.
@@ -190,7 +175,7 @@ class RequestDriver extends Model
     */
     public function getDropLngAttribute()
     {
-        return $this->resolveRequestPlace()?->drop_lng;
+        return $this->requestPlace?->drop_lng;
     }
     /**
     * Get request's pickup address.
@@ -199,7 +184,7 @@ class RequestDriver extends Model
     */
     public function getPickAddressAttribute()
     {
-        return $this->resolveRequestPlace()?->pick_address;
+        return $this->requestPlace?->pick_address;
     }
     /**
     * Get request's drop address.
@@ -208,7 +193,7 @@ class RequestDriver extends Model
     */
     public function getDropAddressAttribute()
     {
-        return $this->resolveRequestPlace()?->drop_address;
+        return $this->requestPlace?->drop_address;
     }
 
 

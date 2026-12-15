@@ -374,4 +374,15 @@ class RidePricingAuditWriter
             'source_module' => 'Set Prices / Zone Type',
         ];
     }
+
+    /** Compatibility wrappers used by older call sites. */
+    public static function writeEta(RequestModel $request, array $etaParams, ?array $extra = null): void
+    {
+        self::write($request, 'eta', $etaParams, $extra ?? []);
+    }
+
+    public static function writeFinal(RequestModel $request, array $billParams, ?array $extra = null): void
+    {
+        self::write($request, 'final', $billParams, $extra ?? []);
+    }
 }

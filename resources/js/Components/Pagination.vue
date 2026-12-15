@@ -1,11 +1,11 @@
 <template>
-  <BRow class="g-0 text-center text-sm-start align-items-center mb-4">
+  <BRow class="g-0 text-center text-sm-start align-items-center mb-2 mt-3 admin-pagination">
     <BCol sm="6">
       <div>
-        <p class="mb-sm-0 text-muted">
+        <p class="mb-sm-0 text-muted fs-12">
           {{$t("showing")}} <span class="fw-semibold">{{ paginator.from }}</span> {{$t("to")}}
           <span class="fw-semibold">{{ paginator.to }}</span> {{$t("of")}}
-          <span class="fw-semibold text-decoration-underline">{{ paginator.total }}</span>
+          <span class="fw-semibold">{{ paginator.total }}</span>
           {{$t("entries")}}
         </p>
       </div>

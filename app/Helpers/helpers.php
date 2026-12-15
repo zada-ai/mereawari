@@ -61,144 +61,6 @@ if (!function_exists('array_except')) {
     }
 }
 
-if (!function_exists('get_active_zones_for_location')) {
-    function get_active_zones_for_location(string $serviceLocationId): \Illuminate\Database\Eloquent\Collection
-    {
-        return \App\Base\Filters\Admin\ZoneFilter::forMobileApi($serviceLocationId)->get(['id', 'name']);
-    }
-}
-
-if (!function_exists('driver_zone_filter_column')) {
-    function driver_zone_filter_column(): string
-    {
-        return (new \App\Models\Admin\Driver)->getTable() . '.zone_id';
-    }
-}
-
-if (!function_exists('ride_debug_channel')) {
-    function ride_debug_channel(): string
-    {
-        return 'activity';
-    }
-}
-
-if (!function_exists('ride_step_prefix')) {
-    function ride_step_prefix(int $step): string
-    {
-        return \App\Http\Controllers\Api\V1\BaseController::rideStepTag($step);
-    }
-}
-
-if (!function_exists('banner_promo_disk')) {
-    function banner_promo_disk(): string
-    {
-        return 'public';
-    }
-}
-
-if (!function_exists('banner_promo_folder')) {
-    function banner_promo_folder(): string
-    {
-        return 'banner_promotions';
-    }
-}
-
-if (!function_exists('store_banner_promo_image')) {
-    function store_banner_promo_image($file): string
-    {
-        return $file->store(banner_promo_folder(), banner_promo_disk());
-    }
-}
-
-if (!function_exists('h3_sms_endpoint')) {
-    function h3_sms_endpoint(): string
-    {
-        return 'https://secure.h3techs.com/sms/api/send';
-    }
-}
-
-if (!function_exists('h3_sms_credentials')) {
-    function h3_sms_credentials(): array
-    {
-        return [
-            'email' => get_sms_settings('h3_email'),
-            'key'   => get_sms_settings('h3_key'),
-            'mask'  => get_sms_settings('h3_mask'),
-        ];
-    }
-}
-
-if (!function_exists('send_h3_sms')) {
-    function send_h3_sms(string $to, string $message): ?string
-    {
-        $creds = h3_sms_credentials();
-        $body = http_build_query([
-            'email'   => $creds['email'],
-            'key'     => $creds['key'],
-            'mask'    => $creds['mask'],
-            'to'      => $to,
-            'message' => $message,
-        ]);
-        $ch = curl_init(h3_sms_endpoint());
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        $response = curl_exec($ch);
-        curl_close($ch);
-        return $response === false ? null : (string) $response;
-    }
-}
-
-if (!function_exists('recent_verified_otp_window_minutes')) {
-    function recent_verified_otp_window_minutes(): int
-    {
-        return 10;
-    }
-}
-
-if (!function_exists('minimum_wallet_amount_for_recharge')) {
-    function minimum_wallet_amount_for_recharge()
-    {
-        return get_settings(\App\Base\Constants\Setting\Settings::MINIMUM_AMOUNT_ADDED_TO_WALLET);
-    }
-}
-
-if (!function_exists('bump_memory_for_maps')) {
-    function bump_memory_for_maps(): void
-    {
-        ini_set('memory_limit', map_render_memory_limit());
-    }
-}
-
-if (!function_exists('map_render_memory_limit')) {
-    function map_render_memory_limit(): string
-    {
-        return '256M';
-    }
-}
-
-if (!function_exists('save_payment_gateway_setting')) {
-    function save_payment_gateway_setting(string $name, $value): void
-    {
-        \App\Models\ThirdPartySetting::updateOrCreate(
-            ['name' => $name, 'module' => 'payment'],
-            ['value' => $value]
-        );
-    }
-}
-
-if (!function_exists('stripe_minimum_pkr_amount')) {
-    function stripe_minimum_pkr_amount(): float
-    {
-        $configured = get_payment_settings('stripe_min_pkr_amount');
-        if ($configured && is_numeric($configured)) {
-            return (float) $configured;
-        }
-        // Stripe requires ~£0.30 minimum per charge. £0.30 ≈ 120 PKR (buffer for FX drift).
-        return 120.0;
-    }
-}
-
 if (!function_exists('uuid')) {
     /**
      * Generate Uuid string.
@@ -341,7 +203,7 @@ if (!function_exists('get_distance_matrix')) {
             'destinations' => "$drop_lat,$drop_lng",
             'key' => get_map_settings('google_map_key')
         ];
-        //AIzaSyDsgTHjo-lusijguNf8XO8aLNyYHe9mRE4
+        //YOUR_GOOGLE_API_KEY
 
 
 
@@ -727,49 +589,15 @@ if (!function_exists('filter')) {
 if (!function_exists('get_sms_settings')) {
     function get_sms_settings($key)
     {
-        $zoneId = null;
-        if (class_exists(\App\ZoneWise\ZoneContext::class)) {
-            $zoneId = \App\ZoneWise\ZoneContext::get()->settingsZone();
-        }
 
-        if ($zoneId) {
-            $val = ThirdPartySetting::where('zone_id', $zoneId)->where('module', 'sms')->whereName($key)->value('value');
-            if ($val !== null && trim((string)$val) !== '') {
-                return $val;
-            }
-        }
-
-        return ThirdPartySetting::where(function($q) {
-            $q->whereNull('zone_id')->orWhere('zone_id', '');
-        })->where('module', 'sms')->whereName($key)->value('value')
-        ?? ThirdPartySetting::where('module', 'sms')->whereName($key)->value('value');
+        return ThirdPartySetting::where('module', 'sms')->whereName($key)->pluck('value')->first();
     }
 }
 if (!function_exists('get_active_sms_settings')) {
     function get_active_sms_settings()
     {
-        $zoneId = null;
-        if (class_exists(\App\ZoneWise\ZoneContext::class)) {
-            $zoneId = \App\ZoneWise\ZoneContext::get()->settingsZone();
-        }
 
-        if ($zoneId) {
-            $val = ThirdPartySetting::where('zone_id', $zoneId)->where('module', 'sms')->where('value', "1")
-                ->where('name', 'like', 'enable\_%')->where('name', '!=', 'enable_firebase_otp_control')
-                ->orderByRaw("name = 'enable_firebase_otp' DESC")->pluck('name')->first();
-            if ($val) {
-                return $val;
-            }
-        }
-
-        return ThirdPartySetting::where(function($q) {
-            $q->whereNull('zone_id')->orWhere('zone_id', '');
-        })->where('module', 'sms')->where('value', "1")
-            ->where('name', 'like', 'enable\_%')->where('name', '!=', 'enable_firebase_otp_control')
-            ->orderByRaw("name = 'enable_firebase_otp' DESC")->pluck('name')->first()
-        ?? ThirdPartySetting::where('module', 'sms')->where('value', "1")
-            ->where('name', 'like', 'enable\_%')->where('name', '!=', 'enable_firebase_otp_control')
-            ->orderByRaw("name = 'enable_firebase_otp' DESC")->pluck('name')->first();
+        return ThirdPartySetting::where('module', 'sms')->where('value', "1")->pluck('name')->first();
     }
 }
 if (!function_exists('db_setting')) {
@@ -1188,91 +1016,18 @@ if (!function_exists('get_line_string')) {
      */
     function get_line_string($pickup_lat, $pickup_lng, $drop_lat, $drop_lng)
     {
-        if (get_map_settings('map_type') == 'google_map') {
+        $route = \App\Services\Maps\MapProviderFactory::active()->directions(
+            (float) $pickup_lat,
+            (float) $pickup_lng,
+            (float) $drop_lat,
+            (float) $drop_lng
+        );
 
-            $url = 'https://routes.googleapis.com/directions/v2:computeRoutes';
-
-            $postData = [
-                "origin" => [
-                    "location" => [
-                        "latLng" => [
-                            "latitude" => (float)$pickup_lat,
-                            "longitude" => (float)$pickup_lng
-                        ]
-                    ]
-                ],
-                "destination" => [
-                    "location" => [
-                        "latLng" => [
-                            "latitude" => (float)$drop_lat,
-                            "longitude" => (float)$drop_lng
-                        ]
-                    ]
-                ],
-                "travelMode" => "DRIVE",
-                "routingPreference" => "TRAFFIC_AWARE",
-                "computeAlternativeRoutes" => false,
-                "routeModifiers" => [
-                    "avoidTolls" => false,
-                    "avoidHighways" => false,
-                    "avoidFerries" => false
-                ],
-                "languageCode" => "en-US",
-                "units" => "METRIC"
-            ];
-
-            $headers = [
-                'Content-Type: application/json',
-                'X-Goog-Api-Key: ' . get_map_settings('google_map_key_for_distance_matrix'),
-                'X-Goog-FieldMask: routes.polyline.encodedPolyline'
-            ];
-
-            $ch = curl_init();
-            curl_setopt($ch, CURLOPT_URL, $url);
-            curl_setopt($ch, CURLOPT_POST, false);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($postData));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            $result = curl_exec($ch);
-            $err = curl_error($ch);
-            curl_close($ch);
-
-            // Log::info($result);
-
-
-            $encoded_result = json_decode($result);
-
-            if ($err) {
-                Log::info('error while fetching routes');
-                Log::info($err);
-                return null;
-            }
-            if (!isset($encoded_result->routes) || !isset($encoded_result->routes[0]->polyline)) {
-                Log::info(json_encode($encoded_result));
-                return null;
-            }
-            $poly_points = decode_polyline($encoded_result->routes[0]->polyline->encodedPolyline);
-        }
-        else {
-
-            // Base URL for the OpenStreetMap Distance Matrix API
-            $url = "https://routing.openstreetmap.de/routed-car/route/v1/driving/" . $pickup_lng . ',' . $pickup_lat . ';' . $drop_lng . ',' . $drop_lat . '?overview=simplified&alternatives=false&steps=false';
-
-
-            // Fetch data from the API
-            $response = file_get_contents($url);
-
-            // Decode JSON response
-            $data = json_decode($response, true);
-
-            if (!isset($data['routes']) || !isset($data['routes'][0]['geometry'])) {
-                return null;
-            }
-
-            $poly_points = decode_polyline($data['routes'][0]['geometry']);
+        if (! $route || blank($route->encodedPolyline)) {
+            return null;
         }
 
+        $poly_points = decode_polyline($route->encodedPolyline);
 
         if (count($poly_points) < 2) {
             return null;
@@ -1319,43 +1074,35 @@ function generatePolygonCoordinates($centerLat, $centerLon, $radius, $numPoints)
 
 if (!function_exists('get_directions')) {
     /**
-     * Get all of the given array except for a specified array of keys.
-     *
-     * @param  array  $array
-     * @param  array|string  $keys
-     * @return array
+     * Provider-aware directions (Google / OSM / Mapbox).
      */
     function get_directions($pickup_lat, $pickup_lng, $drop_lat, $drop_lng)
     {
-        $url = 'https://maps.googleapis.com/maps/api/directions/json?&origin=' . $pickup_lat . ',' . $pickup_lng . '&destination=' . $drop_lat . ',' . $drop_lng . '&sensor=false&key=' . get_map_settings('google_map_key');
+        $route = \App\Services\Maps\MapProviderFactory::active()->directions(
+            (float) $pickup_lat,
+            (float) $pickup_lng,
+            (float) $drop_lat,
+            (float) $drop_lng
+        );
 
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_POST, false);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        $result = curl_exec($ch);
-        curl_close($ch);
-
-        // Log::info($result);
-
-
-        $encoded_result = json_decode($result);
-
-        if ($encoded_result->status != "OK") {
-
-            $error_message = $encoded_result->error_message;
-
-            return response()->json(['success' => false, 'message' => $error_message . 'Cannot able to get Polyline from Google Map Api']);
+        if (! $route || blank($route->encodedPolyline)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cannot get polyline from active map provider',
+            ]);
         }
-        else {
 
-
-            $points = $encoded_result->routes[0]->overview_polyline->points;
-
-
-            return response()->json(['success' => true, 'message' => 'success', 'points' => $points]);
-        }
+        return response()->json([
+            'success' => true,
+            'message' => 'success',
+            'points' => $route->encodedPolyline,
+            'distance_in_km' => $route->distanceKm(),
+            'distance_in_miles' => $route->distanceMiles(),
+            'distance_in_meters' => $route->distanceMeters,
+            'duration_in_mins' => $route->durationMinutes(),
+            'duration_in_secs' => $route->durationSeconds,
+            'provider' => \App\Services\Maps\MapProviderFactory::activeKey(),
+        ]);
     }
 }
 
@@ -1456,6 +1203,29 @@ if (!function_exists('get_payment_settings')) {
     }
 }
 
+if (!function_exists('firebase_web_config')) {
+    /**
+     * Public Firebase web config (the same values the panel pages receive as `firebaseConfig`).
+     * Safe to expose: it identifies the project, it does not grant access (the database rules do).
+     */
+    function firebase_web_config(): array
+    {
+        try {
+            return [
+                'apiKey' => get_firebase_settings('firebase_api_key'),
+                'authDomain' => get_firebase_settings('firebase_auth_domain'),
+                'databaseURL' => get_firebase_settings('firebase_database_url'),
+                'projectId' => get_firebase_settings('firebase_project_id'),
+                'storageBucket' => get_firebase_settings('firebase_storage_bucket'),
+                'messagingSenderId' => get_firebase_settings('firebase_messaging_sender_id'),
+                'appId' => get_firebase_settings('firebase_app_id'),
+            ];
+        } catch (\Throwable $e) {
+            return []; // before installation / migrations
+        }
+    }
+}
+
 if (!function_exists('get_map_settings')) {
     function get_map_settings($key)
     {
@@ -1510,31 +1280,54 @@ if (!function_exists('get_converted_date')) {
 
 function getDistanceMatrixByOpenstreetMap($pick_lat, $pick_lng, $drop_lat, $drop_lng)
 {
+    $providerKey = \App\Services\Maps\MapProviderFactory::activeKey();
+    if ($providerKey === \App\Services\Maps\MapProviderFactory::GOOGLE) {
+        $providerKey = \App\Services\Maps\MapProviderFactory::OSM;
+    }
 
-    // Base URL for the OpenStreetMap Distance Matrix API
-    $url = "https://routing.openstreetmap.de/routed-car/route/v1/driving/" . $pick_lng . ',' . $pick_lat . ';' . $drop_lng . ',' . $drop_lat . '?overview=full&alternatives=true&steps=false';
+    $matrix = \App\Services\Maps\MapProviderFactory::make($providerKey)->distanceMatrix(
+        (float) $pick_lat,
+        (float) $pick_lng,
+        (float) $drop_lat,
+        (float) $drop_lng
+    );
 
+    if (! $matrix) {
+        return [
+            'distance_in_meters' => 0,
+            'distance_in_km' => 0,
+            'distance_in_miles' => 0,
+            'duration_in_mins' => 0,
+            'duration_in_secs' => 0,
+            'direction' => null,
+        ];
+    }
 
-    // Fetch data from the API
-    $response = file_get_contents($url);
+    return $matrix->toLegacyArray();
+}
 
-    // Decode JSON response
-    $data = json_decode($response, true);
+/**
+ * Provider-aware distance/duration used by ride fare calculation.
+ */
+function get_provider_distance_matrix($pick_lat, $pick_lng, $drop_lat, $drop_lng, $traffic = false)
+{
+    $matrix = \App\Services\Maps\MapProviderFactory::active()->distanceMatrix(
+        (float) $pick_lat,
+        (float) $pick_lng,
+        (float) $drop_lat,
+        (float) $drop_lng,
+        (bool) $traffic
+    );
 
-    $distance_in_km = (float)number_format(($data['routes'][0]['distance'] / 1000), 1);
-    $distance_in_meters = ($data['routes'][0]['distance']);
+    if (! $matrix) {
+        return null;
+    }
 
-    $distance_in_miles = (float)number_format(($data['routes'][0]['distance'] / 1609.344), 1);
+    if ($matrix->legacyGoogleResponse) {
+        return $matrix->legacyGoogleResponse;
+    }
 
-    $duration_in_mins = (int)number_format(($data['routes'][0]['duration'] / 60));
-    $duration_in_secs = (int)number_format(($data['routes'][0]['duration']));
-
-    $direction = $data['routes'][0]['geometry'];
-
-    $distance_matrix = ['distance_in_meters' => $distance_in_meters, 'distance_in_km' => $distance_in_km, 'distance_in_miles' => $distance_in_miles, 'duration_in_mins' => $duration_in_mins, 'duration_in_secs' => $duration_in_secs, 'direction' => $direction];
-
-
-    return $distance_matrix;
+    return $matrix->toLegacyArray();
 }
 
 
@@ -1858,5 +1651,37 @@ if (!function_exists('haversineDistance')) {
         $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
 
         return $earthRadius * $c;
+    }
+}
+if (!function_exists('custom_api_trans')) {
+    function custom_api_trans($key, $replace = [], $locale = null)
+    {
+        $locale = $locale ?: app()->getLocale();
+        $files = [
+            public_path("lang/{$locale}/success_messages.json"),
+            public_path("lang/{$locale}/error_messages.json"),
+            public_path("lang/en/success_messages.json"),
+            public_path("lang/en/error_messages.json"),
+        ];
+
+        foreach ($files as $filePath) {
+            if (!file_exists($filePath)) {
+                continue;
+            }
+
+            $translations = json_decode(file_get_contents($filePath), true);
+
+            if (is_array($translations) && isset($translations[$key])) {
+                $translation = $translations[$key];
+
+                foreach ($replace as $search => $value) {
+                    $translation = str_replace(':' . $search, $value, $translation);
+                }
+
+                return $translation;
+            }
+        }
+
+        return $key;
     }
 }

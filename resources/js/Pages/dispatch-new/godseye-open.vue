@@ -100,7 +100,6 @@ export default {
             fetchNearbyDrivers();
         }
         const applyFilters = () => {
-            console.log(selectedModes.value);
             fetchNearbyDrivers();
         }
         const fetchNearbyDrivers = () => {
@@ -172,12 +171,9 @@ export default {
                             matchesServiceLocation = selectedServiceLocations.value == driver.service_location_id ?? false;
                         }
 
-                        let matchesVehicleType = true;
-                        if (selectedVehicleTypes.value && driver.vehicle_types != null) {
-                            const vtArr = Array.isArray(driver.vehicle_types)
-                                ? driver.vehicle_types
-                                : Object.values(driver.vehicle_types);
-                            matchesVehicleType = vtArr.some(type => selectedVehicleTypes.value === type);
+                        let matchesVehicleType = Array.isArray(driver.vehicle_types);
+                        if(selectedVehicleTypes.value && Array.isArray(driver.vehicle_types) && driver.vehicle_types.length>0){
+                            matchesVehicleType = (Array.isArray(driver.vehicle_types) && driver.vehicle_types.some(type => selectedVehicleTypes.value === type)) ?? false;
                         }
                         if (vehicleTypeIconUrl.length > 0 && matchesVehicleType && matchesServiceLocation) {
 

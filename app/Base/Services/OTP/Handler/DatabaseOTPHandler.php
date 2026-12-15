@@ -214,12 +214,6 @@ class DatabaseOTPHandler implements OTPHandlerContract
         $otp = $this->generateNewOTP();
         // $otp = 1234;
 
-        $mobile = $this->getMobile();
-
-        if($mobile==8526135605||$mobile==9877899877 || $mobile==8883821932){
-            $otp=123456;
-        }
-        
         $mobileOtp = $this->getModel()->create([
             'mobile' => $this->getMobile(),
             'otp' => $otp,
@@ -499,11 +493,7 @@ class DatabaseOTPHandler implements OTPHandlerContract
      */
     protected function validateInputOTP($otp, $hashedOtp)
     {
-        if($otp==$hashedOtp){
-            return true;
-        }else{
-            return false;
-        }
+        return hash_equals((string) $hashedOtp, (string) $otp);
         // return $this->hasher->check($otp, $hashedOtp);
     }
 }

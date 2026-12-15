@@ -1,0 +1,1519 @@
+nohup: ignoring input
+
+> build
+> node --max-old-space-size=4096 node_modules/vite/bin/vite.js build --mode production && node -e "try{require('fs').unlinkSync('public/hot')}catch(e){}"
+
+vite v4.5.14 building for production...
+transforming...
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/dashboard/index.vue?vue&type=style&index=0&scoped=701ea2cd&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/dashboard/index.vue?vue&type=style&index=0&scoped=701ea2cd&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/dashboard/index.vue?vue&type=style&index=0&scoped=701ea2cd&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/dashboard/index.vue?vue&type=style&index=0&scoped=701ea2cd&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/dispatch.vue?vue&type=style&index=0&scoped=4fbb9045&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/dispatch.vue?vue&type=style&index=0&scoped=4fbb9045&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/dispatch.vue?vue&type=style&index=0&scoped=4fbb9045&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/dispatch.vue?vue&type=style&index=0&scoped=4fbb9045&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/index.vue?vue&type=style&index=0&scoped=ef63c0d0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/index.vue?vue&type=style&index=0&scoped=ef63c0d0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/index.vue?vue&type=style&index=0&scoped=ef63c0d0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/index.vue?vue&type=style&index=0&scoped=ef63c0d0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/assign-open.vue?vue&type=style&index=0&scoped=6f5e798d&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/assign-open.vue?vue&type=style&index=0&scoped=6f5e798d&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/assign-open.vue?vue&type=style&index=0&scoped=6f5e798d&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/assign-open.vue?vue&type=style&index=0&scoped=6f5e798d&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/assign.vue?vue&type=style&index=0&scoped=05859e53&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/assign.vue?vue&type=style&index=0&scoped=05859e53&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/assign.vue?vue&type=style&index=0&scoped=05859e53&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/ongoing_rides/assign.vue?vue&type=style&index=0&scoped=05859e53&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/request_enquires/index.vue?vue&type=style&index=0&scoped=fc8d4668&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/request_enquires/index.vue?vue&type=style&index=0&scoped=fc8d4668&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/request_enquires/index.vue?vue&type=style&index=0&scoped=fc8d4668&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/request_enquires/index.vue?vue&type=style&index=0&scoped=fc8d4668&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/index.vue?vue&type=style&index=0&scoped=2f4f7150&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/index.vue?vue&type=style&index=0&scoped=2f4f7150&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/index.vue?vue&type=style&index=0&scoped=2f4f7150&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/index.vue?vue&type=style&index=0&scoped=2f4f7150&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/open-dispatch.vue?vue&type=style&index=0&scoped=898c819b&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/open-dispatch.vue?vue&type=style&index=0&scoped=898c819b&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/open-dispatch.vue?vue&type=style&index=0&scoped=898c819b&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/open-dispatch.vue?vue&type=style&index=0&scoped=898c819b&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/view.vue?vue&type=style&index=0&scoped=b9d03ea9&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/view.vue?vue&type=style&index=0&scoped=b9d03ea9&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/view.vue?vue&type=style&index=0&scoped=b9d03ea9&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/view.vue?vue&type=style&index=0&scoped=b9d03ea9&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/open-view.vue?vue&type=style&index=0&scoped=87e88200&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/open-view.vue?vue&type=style&index=0&scoped=87e88200&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/open-view.vue?vue&type=style&index=0&scoped=87e88200&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/rides_request/open-view.vue?vue&type=style&index=0&scoped=87e88200&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/schedule_rides/index.vue?vue&type=style&index=0&scoped=f060eac4&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/schedule_rides/index.vue?vue&type=style&index=0&scoped=f060eac4&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/schedule_rides/index.vue?vue&type=style&index=0&scoped=f060eac4&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/schedule_rides/index.vue?vue&type=style&index=0&scoped=f060eac4&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/withdrawal_request/index.vue?vue&type=style&index=0&scoped=0692b806&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/agent/withdrawal_request/index.vue?vue&type=style&index=0&scoped=0692b806&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/agent/withdrawal_request/index.vue?vue&type=style&index=0&scoped=0692b806&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/agent/withdrawal_request/index.vue?vue&type=style&index=0&scoped=0692b806&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/dashboard/index.vue?vue&type=style&index=0&scoped=d8d2a38d&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/dashboard/index.vue?vue&type=style&index=0&scoped=d8d2a38d&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/dashboard/index.vue?vue&type=style&index=0&scoped=d8d2a38d&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/dashboard/index.vue?vue&type=style&index=0&scoped=d8d2a38d&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/dispatch.vue?vue&type=style&index=0&scoped=16749d80&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/dispatch.vue?vue&type=style&index=0&scoped=16749d80&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/dispatch.vue?vue&type=style&index=0&scoped=16749d80&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/dispatch.vue?vue&type=style&index=0&scoped=16749d80&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/godseye.vue?vue&type=style&index=0&scoped=47fbc291&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/godseye.vue?vue&type=style&index=0&scoped=47fbc291&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/godseye.vue?vue&type=style&index=0&scoped=47fbc291&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/godseye.vue?vue&type=style&index=0&scoped=47fbc291&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/godseye-open.vue?vue&type=style&index=0&scoped=fd3274a3&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/godseye-open.vue?vue&type=style&index=0&scoped=fd3274a3&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/godseye-open.vue?vue&type=style&index=0&scoped=fd3274a3&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/godseye-open.vue?vue&type=style&index=0&scoped=fd3274a3&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/assign-open.vue?vue&type=style&index=0&scoped=6a8bb710&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/assign-open.vue?vue&type=style&index=0&scoped=6a8bb710&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/assign-open.vue?vue&type=style&index=0&scoped=6a8bb710&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/assign-open.vue?vue&type=style&index=0&scoped=6a8bb710&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/assign.vue?vue&type=style&index=0&scoped=1c56e909&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/assign.vue?vue&type=style&index=0&scoped=1c56e909&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/assign.vue?vue&type=style&index=0&scoped=1c56e909&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/assign.vue?vue&type=style&index=0&scoped=1c56e909&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/index.vue?vue&type=style&index=0&scoped=5280479f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/index.vue?vue&type=style&index=0&scoped=5280479f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/index.vue?vue&type=style&index=0&scoped=5280479f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/ongoing_rides/index.vue?vue&type=style&index=0&scoped=5280479f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/open-dispatch.vue?vue&type=style&index=0&scoped=07f58383&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/open-dispatch.vue?vue&type=style&index=0&scoped=07f58383&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/open-dispatch.vue?vue&type=style&index=0&scoped=07f58383&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/open-dispatch.vue?vue&type=style&index=0&scoped=07f58383&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/request_enquires/index.vue?vue&type=style&index=0&scoped=cc7d7da0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/request_enquires/index.vue?vue&type=style&index=0&scoped=cc7d7da0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/request_enquires/index.vue?vue&type=style&index=0&scoped=cc7d7da0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/request_enquires/index.vue?vue&type=style&index=0&scoped=cc7d7da0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/index.vue?vue&type=style&index=0&scoped=22d95e4b&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/index.vue?vue&type=style&index=0&scoped=22d95e4b&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/index.vue?vue&type=style&index=0&scoped=22d95e4b&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/index.vue?vue&type=style&index=0&scoped=22d95e4b&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/open-view.vue?vue&type=style&index=0&scoped=1b15e01f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/open-view.vue?vue&type=style&index=0&scoped=1b15e01f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/open-view.vue?vue&type=style&index=0&scoped=1b15e01f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/open-view.vue?vue&type=style&index=0&scoped=1b15e01f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/view.vue?vue&type=style&index=0&scoped=bcd65b0f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/view.vue?vue&type=style&index=0&scoped=bcd65b0f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/view.vue?vue&type=style&index=0&scoped=bcd65b0f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/rides_request/view.vue?vue&type=style&index=0&scoped=bcd65b0f&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/schedule_rides/index.vue?vue&type=style&index=0&scoped=470fe9bd&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/dispatch/schedule_rides/index.vue?vue&type=style&index=0&scoped=470fe9bd&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/schedule_rides/index.vue?vue&type=style&index=0&scoped=470fe9bd&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/dispatch/schedule_rides/index.vue?vue&type=style&index=0&scoped=470fe9bd&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Pages/franchise/withdrawal_request/index.vue?vue&type=style&index=0&scoped=d5c1be03&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff2 referenced in /home/mereswari/business/resources/js/Pages/franchise/withdrawal_request/index.vue?vue&type=style&index=0&scoped=d5c1be03&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Pages/franchise/withdrawal_request/index.vue?vue&type=style&index=0&scoped=d5c1be03&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Thin.woff referenced in /home/mereswari/business/resources/js/Pages/franchise/withdrawal_request/index.vue?vue&type=style&index=0&scoped=d5c1be03&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+[vite:css] @import must precede all other statements (besides @charset or empty @layer)
+41 |          padding: 0 !important;
+42 |        }
+43 |        @import url("https://unpkg.com/grapesjs/dist/css/grapes.min.css");
+   |         ^
+44 |        
+45 |        .gjs-wrapper{ width:100%; min-height:700px; }
+[vite:css] @import must precede all other statements (besides @charset or empty @layer)
+53 |        
+54 |        /* Now reapply GJS styles */
+55 |        @import url("https://unpkg.com/grapesjs/dist/css/grapes.min.css");
+   |         ^
+56 |        
+57 |        #builder-container #gjs {
+
+/images/new-banner.jpeg referenced in /home/mereswari/business/resources/js/Pages/pages/banners/create.vue?vue&type=style&index=1&scoped=69284878&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/images/bid.png referenced in /home/mereswari/business/resources/js/Pages/pages/bid_ride_settings/index.vue?vue&type=style&index=0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/images/onboarding.png referenced in /home/mereswari/business/resources/js/Pages/pages/onboarding_screen/editPage.vue?vue&type=style&index=0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/images/referral.jpeg referenced in /home/mereswari/business/resources/js/Pages/pages/referral_settings/referralTranslation.vue?vue&type=style&index=0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/images/new-trip-settings.jpeg referenced in /home/mereswari/business/resources/js/Pages/pages/tip_settings/index.vue?vue&type=style&index=0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/images/new-wallet-settings.jpeg referenced in /home/mereswari/business/resources/js/Pages/pages/wallet_settings/index.vue?vue&type=style&index=0&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-1.jpg referenced in /home/mereswari/business/resources/js/Components/LandingFooter.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-2.jpg referenced in /home/mereswari/business/resources/js/Components/LandingFooter.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-3.jpg referenced in /home/mereswari/business/resources/js/Components/LandingFooter.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-4.jpg referenced in /home/mereswari/business/resources/js/Components/LandingFooter.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-1.jpg referenced in /home/mereswari/business/resources/js/Components/singlelandingfooter.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-2.jpg referenced in /home/mereswari/business/resources/js/Components/singlelandingfooter.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-3.jpg referenced in /home/mereswari/business/resources/js/Components/singlelandingfooter.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-4.jpg referenced in /home/mereswari/business/resources/js/Components/singlelandingfooter.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-1.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-2.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-3.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-4.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Components/agent-menu.vue?vue&type=style&index=0&scoped=dec356c9&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Components/agent-menu.vue?vue&type=style&index=0&scoped=dec356c9&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff2 referenced in /home/mereswari/business/resources/js/Components/dispatch-menu-pro.vue?vue&type=style&index=0&scoped=3a0c2325&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/fonts/ZonaPro-Bold.woff referenced in /home/mereswari/business/resources/js/Components/dispatch-menu-pro.vue?vue&type=style&index=0&scoped=3a0c2325&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-1.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar-agent.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-2.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar-agent.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-3.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar-agent.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-4.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar-agent.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-1.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar-dispatcher-pro.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-2.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar-dispatcher-pro.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-3.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar-dispatcher-pro.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../../../images/sidebar/img-4.jpg referenced in /home/mereswari/business/resources/js/Components/right-bar-dispatcher-pro.vue?vue&type=style&index=0&lang.scss didn't resolve at build time, it will remain unchanged to be resolved at runtime
+node_modules/lottie-web/build/player/lottie.js (14422:32) Use of eval in "node_modules/lottie-web/build/player/lottie.js" is strongly discouraged as it poses security risks and may cause issues with minification.
+modules/FoodDelivery/resources/js/Pages/user-web/search/index.vue (5:8) Error when using sourcemap for reporting an error: Can't resolve original location of error.
+modules/FoodDelivery/resources/js/Pages/user-web/search/index.vue (5:8) "c" is not exported by "modules/FoodDelivery/resources/js/Components/FoodSearchBar.vue", imported by "modules/FoodDelivery/resources/js/Pages/user-web/search/index.vue".
+modules/Grocery/resources/js/Pages/user-web/search/index.vue (5:8) Error when using sourcemap for reporting an error: Can't resolve original location of error.
+modules/Grocery/resources/js/Pages/user-web/search/index.vue (5:8) "c" is not exported by "modules/Grocery/resources/js/Components/GrocerySearchBar.vue", imported by "modules/Grocery/resources/js/Pages/user-web/search/index.vue".
+modules/Pharmacy/resources/js/Pages/user-web/search/index.vue (5:8) Error when using sourcemap for reporting an error: Can't resolve original location of error.
+modules/Pharmacy/resources/js/Pages/user-web/search/index.vue (5:8) "c" is not exported by "modules/Pharmacy/resources/js/Components/PharmacySearchBar.vue", imported by "modules/Pharmacy/resources/js/Pages/user-web/search/index.vue".
+✓ 2733 modules transformed.
+rendering chunks...
+computing gzip size...
+public/build/assets/layers-1dbbe9d0.png                             0.70 kB
+public/build/assets/modal-bg-f849fc08.png                           1.09 kB
+public/build/assets/layers-2x-066daca8.png                          1.26 kB
+public/build/assets/marker-icon-574c3a5c.png                        1.47 kB
+public/build/assets/facebook-4839da38.png                           1.50 kB
+public/build/assets/linkedin-2b88e2b3.png                           1.70 kB
+public/build/assets/spritesheet-a8978a1d.png                        1.91 kB
+public/build/assets/twitter-5f3b1a19.png                            2.45 kB
+public/build/assets/sslcommerz-7907eaf8.png                         3.25 kB
+public/build/assets/user-dummy-img-c16f7d26.jpg                     3.48 kB
+public/build/assets/spritesheet-2x-fa2c95e0.png                     3.58 kB
+public/build/assets/user-dummy-img-ca52c5cb.jpg                     3.63 kB
+public/build/assets/sparrow-f6c6e282.png                            4.25 kB
+public/build/assets/paypal-ec8c0f41.png                             4.31 kB
+public/build/assets/openpix-9a89a6c4.png                            4.41 kB
+public/build/assets/stripe-c9cf7c16.png                             5.26 kB
+public/build/assets/spritesheet-7077bae9.svg                        5.55 kB │ gzip:     1.67 kB
+public/build/assets/chat-bg-pattern-e3e4de96.png                    5.56 kB
+public/build/assets/error-1d7a2c95.svg                              5.81 kB │ gzip:     2.39 kB
+public/build/assets/infobip-106a63f9.png                            7.08 kB
+public/build/assets/twilio-f27c648c.png                             7.47 kB
+public/build/assets/razor-pay-a679f9ea.png                          8.00 kB
+public/build/assets/pawapay-8450a051.png                            8.06 kB
+public/build/assets/smsala-00819682.webp                            8.20 kB
+public/build/assets/fedapay-321eee30.svg                            8.33 kB │ gzip:     3.25 kB
+public/build/assets/cashfree-3110329a.png                           8.81 kB
+public/build/assets/paystack-c713710e.png                           8.83 kB
+public/build/assets/bike-bfa50aaf.png                               9.55 kB
+public/build/assets/instagram-43c6d849.png                         10.07 kB
+public/build/assets/myfatoora-d993855a.png                         10.09 kB
+public/build/assets/flutter-wave-8a9d05ed.png                      11.27 kB
+public/build/assets/avatar-3-0ed81e19.jpg                          11.31 kB
+public/build/assets/khalti-pay-dcba7bd9.png                        11.33 kB
+public/build/assets/la-regular-400-51ca2c00.woff2                  12.90 kB
+public/build/assets/avatar-1-31fca8d2.jpg                          13.56 kB
+public/build/assets/la-regular-400-7711fabc.woff                   15.49 kB
+public/build/assets/ai-icon-3a15e043.jpg                           15.61 kB
+public/build/assets/us-de148770.svg                                16.29 kB │ gzip:     1.36 kB
+public/build/assets/avatar-2-52cb265f.jpg                          17.34 kB
+public/build/assets/trans-bd3eedea.png                             18.64 kB
+public/build/assets/mercado-95d1fc1f.png                           19.81 kB
+public/build/assets/flexpaie-3cae9992.png                          20.27 kB
+public/build/assets/cover-pattern-ca1c8533.png                     21.58 kB
+public/build/assets/msg91-064a1d1d.png                             21.83 kB
+public/build/assets/logo-light-23d7fb33.png                        23.96 kB
+public/build/assets/header-f0119fe7.png                            25.95 kB
+public/build/assets/paymongo-b048ad07.png                          28.77 kB
+public/build/assets/SMSINDIAHUB-5bae9091.png                       30.76 kB
+public/build/assets/warning-8fab881e.gif                           32.60 kB
+public/build/assets/logo-dark-ccef991c.png                         33.11 kB
+public/build/assets/la-regular-400-4b6ab8d0.ttf                    33.72 kB
+public/build/assets/la-regular-400-7dc456f0.eot                    33.92 kB
+public/build/assets/hkgrotesk-light-e05026f2.woff                  40.94 kB
+public/build/assets/hkgrotesk-medium-220567a0.woff                 42.17 kB
+public/build/assets/mark-2ada5b8b.gif                              46.54 kB
+public/build/assets/error400-cover-f0940e80.png                    49.35 kB
+public/build/assets/hide-map-ba6aaf76.jpeg                         52.63 kB
+public/build/assets/xendit-logo-8892970b.jpg                       59.87 kB
+public/build/assets/hkgrotesk-regular-52c22a93.woff                61.07 kB
+public/build/assets/hkgrotesk-bold-b17c8386.woff                   61.18 kB
+public/build/assets/hkgrotesk-semibold-fd554236.woff               62.69 kB
+public/build/assets/faq-img-bb0203dd.png                           62.73 kB
+public/build/assets/file-8a50b552.png                              78.62 kB
+public/build/assets/logo-sm-73c61c80.png                           80.49 kB
+public/build/assets/la-brands-400-ff70c9bc.woff2                   84.77 kB
+public/build/assets/hkgrotesk-light-d980392e.eot                   93.73 kB
+public/build/assets/hkgrotesk-medium-ba2cce1f.eot                  94.58 kB
+public/build/assets/la-solid-900-10a68e01.woff2                    96.75 kB
+public/build/assets/la-brands-400-14c63377.woff                    98.67 kB
+public/build/assets/bg-pattern-d91fd86d.png                       102.94 kB
+public/build/assets/la-regular-400-884ce19c.svg                   113.54 kB │ gzip:    29.45 kB
+public/build/assets/boxicons-4b87cbc7.woff2                       115.68 kB
+public/build/assets/stat-447bd209.gif                             118.70 kB
+public/build/assets/la-solid-900-a0d21b2a.woff                    125.42 kB
+public/build/assets/hkgrotesk-regular-7e08a468.eot                139.64 kB
+public/build/assets/hkgrotesk-semibold-eb495079.eot               141.12 kB
+public/build/assets/remixicon-b0d0b7e5.woff2                      143.72 kB
+public/build/assets/error-091ae0e7.png                            154.31 kB
+public/build/assets/open-street-map-8e53db0a.png                  155.79 kB
+public/build/assets/la-brands-400-fbc98702.ttf                    156.07 kB
+public/build/assets/la-brands-400-c0e32387.eot                    156.26 kB
+public/build/assets/profile-bg-da0d9401.jpg                       158.93 kB
+public/build/assets/img-2-68e6fda9.jpg                            163.40 kB
+public/build/assets/img-4-04b70876.jpg                            176.27 kB
+public/build/assets/unassigned-rides-519e8d17.png                 189.09 kB
+public/build/assets/kudi-sms-2519f5f5.png                         191.15 kB
+public/build/assets/remixicon-52976819.woff                       197.62 kB
+public/build/assets/la-solid-900-07ce3559.ttf                     226.13 kB
+public/build/assets/la-solid-900-8a57f8a9.eot                     226.31 kB
+public/build/assets/google-map-dd914ceb.jpg                       231.28 kB
+public/build/assets/img-3-d0db49dd.jpg                            241.30 kB
+public/build/assets/auth-one-bg-78b82083.jpg                      262.70 kB
+public/build/assets/driver-ff145ac0.gif                           288.28 kB
+public/build/assets/img-1-f2d8b78a.jpg                            292.25 kB
+public/build/assets/boxicons-47509a2d.ttf                         320.94 kB
+public/build/assets/boxicons-d5d511cf.woff                        321.02 kB
+public/build/assets/user-bc3acded.gif                             330.51 kB
+public/build/assets/pickup-a8e55101.gif                           353.85 kB
+public/build/assets/drop-0b6052e6.gif                             386.12 kB
+public/build/assets/materialdesignicons-webfont-c1c004a9.woff2    396.73 kB
+public/build/assets/boxicons-c23887bb.eot                         405.67 kB
+public/build/assets/remixicon-4022c89b.ttf                        463.87 kB
+public/build/assets/remixicon-25af6e92.eot                        464.04 kB
+public/build/manifest.json                                        564.80 kB │ gzip:    40.45 kB
+public/build/assets/search-file-231e1d8c.gif                      573.64 kB
+public/build/assets/materialdesignicons-webfont-80bb28b3.woff     576.75 kB
+public/build/assets/la-solid-900-0ce0cc40.svg                     923.15 kB │ gzip:   296.57 kB
+public/build/assets/la-brands-400-4da18191.svg                    927.34 kB │ gzip:   304.36 kB
+public/build/assets/boxicons-3fe502d8.svg                       1,242.12 kB │ gzip:   354.03 kB
+public/build/assets/materialdesignicons-webfont-a58ecb54.ttf    1,279.99 kB
+public/build/assets/materialdesignicons-webfont-67d24abe.eot    1,280.21 kB
+public/build/assets/new-ff0840c5.gif                            1,346.30 kB
+public/build/assets/remixicon-c728a748.svg                      2,173.69 kB │ gzip:   458.14 kB
+public/build/assets/open-edit-418c445c.css                          0.03 kB │ gzip:     0.05 kB
+public/build/assets/open-edit-6d7c1b5b.css                          0.03 kB │ gzip:     0.05 kB
+public/build/assets/map-586c3bc4.css                                0.05 kB │ gzip:     0.07 kB
+public/build/assets/open-create-183c5cb5.css                        0.05 kB │ gzip:     0.07 kB
+public/build/assets/open-map-e913bf1c.css                           0.05 kB │ gzip:     0.07 kB
+public/build/assets/map-bccc0a2b.css                                0.05 kB │ gzip:     0.07 kB
+public/build/assets/map-6cf63f1d.css                                0.05 kB │ gzip:     0.07 kB
+public/build/assets/open-create-c5099848.css                        0.05 kB │ gzip:     0.07 kB
+public/build/assets/open-map-08ba867d.css                           0.05 kB │ gzip:     0.07 kB
+public/build/assets/individual-index-466fa288.css                   0.05 kB │ gzip:     0.07 kB
+public/build/assets/googleMap-c5b09dfb.css                          0.06 kB │ gzip:     0.07 kB
+public/build/assets/index-d3d0c333.css                              0.06 kB │ gzip:     0.07 kB
+public/build/assets/index-402a0005.css                              0.08 kB │ gzip:     0.09 kB
+public/build/assets/EntityDocumentUpload-2153c803.css               0.08 kB │ gzip:     0.10 kB
+public/build/assets/EntityDocumentUpload-d8cc3be3.css               0.08 kB │ gzip:     0.10 kB
+public/build/assets/EntityDocumentUpload-92615bb4.css               0.08 kB │ gzip:     0.10 kB
+public/build/assets/EntityDocumentUpload-809dc5dc.css               0.08 kB │ gzip:     0.10 kB
+public/build/assets/view-aa4d63e9.css                               0.09 kB │ gzip:     0.10 kB
+public/build/assets/create-afd9dbb8.css                             0.10 kB │ gzip:     0.11 kB
+public/build/assets/EntityDocuments-31fbdcf3.css                    0.10 kB │ gzip:     0.11 kB
+public/build/assets/create-51544238.css                             0.10 kB │ gzip:     0.11 kB
+public/build/assets/EntityDocuments-8d890931.css                    0.10 kB │ gzip:     0.11 kB
+public/build/assets/create-b2ef6d2e.css                             0.10 kB │ gzip:     0.11 kB
+public/build/assets/create-45a553ad.css                             0.10 kB │ gzip:     0.11 kB
+public/build/assets/EntityDocuments-4e0bb5c9.css                    0.10 kB │ gzip:     0.11 kB
+public/build/assets/create-5b352ffb.css                             0.10 kB │ gzip:     0.11 kB
+public/build/assets/EntityDocuments-a3ba062e.css                    0.10 kB │ gzip:     0.11 kB
+public/build/assets/write-5a1f3eb7.css                              0.10 kB │ gzip:     0.11 kB
+public/build/assets/update-5503fe2a.css                             0.11 kB │ gzip:     0.11 kB
+public/build/assets/create-9337c30b.css                             0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-62a1e0c7.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-6ed21e05.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/create-e823b1db.css                             0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-7f6dcf93.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/create-e84e51f8.css                             0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-bc8a6632.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-ab3a5007.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/NeededDocumentCreate-e04bc7e2.css               0.11 kB │ gzip:     0.12 kB
+public/build/assets/NeededDocumentIndex-a274119b.css                0.11 kB │ gzip:     0.12 kB
+public/build/assets/create-5fab083c.css                             0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-06733e23.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-b0193edb.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-dba07092.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-a5c23289.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/create-32004fc5.css                             0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-2b50ee7e.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-c9bd3153.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-391cd858.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/index-dc818673.css                              0.11 kB │ gzip:     0.12 kB
+public/build/assets/RideSummaryHeader-06c5416a.css                  0.11 kB │ gzip:     0.13 kB
+public/build/assets/SpPageContainer-db396794.css                    0.12 kB │ gzip:     0.10 kB
+public/build/assets/agent-profile-edit-c2812b5b.css                 0.12 kB │ gzip:     0.12 kB
+public/build/assets/404-8c21c3cf.css                                0.15 kB │ gzip:     0.12 kB
+public/build/assets/history-e7801f20.css                            0.15 kB │ gzip:     0.14 kB
+public/build/assets/RideDossierSections-ccc58371.css                0.16 kB │ gzip:     0.13 kB
+public/build/assets/index-f6091a62.css                              0.16 kB │ gzip:     0.11 kB
+public/build/assets/index-29ff7ebd.css                              0.18 kB │ gzip:     0.12 kB
+public/build/assets/index-10b07ed3.css                              0.20 kB │ gzip:     0.17 kB
+public/build/assets/advanced-heatmap-160be6d4.css                   0.21 kB │ gzip:     0.15 kB
+public/build/assets/index-b082b6e1.css                              0.21 kB │ gzip:     0.17 kB
+public/build/assets/index-1d778149.css                              0.24 kB │ gzip:     0.18 kB
+public/build/assets/EcStarInput-1695bf43.css                        0.24 kB │ gzip:     0.18 kB
+public/build/assets/StoreOwnerSectionNav-1582fb01.css               0.26 kB │ gzip:     0.16 kB
+public/build/assets/document_upload-39034cfa.css                    0.26 kB │ gzip:     0.15 kB
+public/build/assets/index-9d05cfa9.css                              0.26 kB │ gzip:     0.21 kB
+public/build/assets/index-7e63fde1.css                              0.26 kB │ gzip:     0.21 kB
+public/build/assets/index-ffeb024f.css                              0.26 kB │ gzip:     0.21 kB
+public/build/assets/index-efa70930.css                              0.26 kB │ gzip:     0.21 kB
+public/build/assets/index-4fa72740.css                              0.28 kB │ gzip:     0.21 kB
+public/build/assets/index-38748edd.css                              0.28 kB │ gzip:     0.21 kB
+public/build/assets/historyView-404912ce.css                        0.29 kB │ gzip:     0.23 kB
+public/build/assets/EcImage-552b72e1.css                            0.30 kB │ gzip:     0.20 kB
+public/build/assets/view-9e915c1d.css                               0.30 kB │ gzip:     0.16 kB
+public/build/assets/city-create-afb26051.css                        0.32 kB │ gzip:     0.22 kB
+public/build/assets/index-88198205.css                              0.34 kB │ gzip:     0.16 kB
+public/build/assets/document_upload-92b74c5a.css                    0.34 kB │ gzip:     0.16 kB
+public/build/assets/index-20d8ff2d.css                              0.34 kB │ gzip:     0.24 kB
+public/build/assets/RideTimeline-bf388213.css                       0.35 kB │ gzip:     0.22 kB
+public/build/assets/RideEarningsSplit-fc72b2e7.css                  0.35 kB │ gzip:     0.25 kB
+public/build/assets/index-1b821c20.css                              0.35 kB │ gzip:     0.17 kB
+public/build/assets/historyView-open-4b917c43.css                   0.36 kB │ gzip:     0.25 kB
+public/build/assets/index-e60af203.css                              0.36 kB │ gzip:     0.17 kB
+public/build/assets/index-97baf1ae.css                              0.37 kB │ gzip:     0.18 kB
+public/build/assets/create-6b46da4b.css                             0.38 kB │ gzip:     0.23 kB
+public/build/assets/index-c1144877.css                              0.38 kB │ gzip:     0.18 kB
+public/build/assets/create-1fdb6f57.css                             0.39 kB │ gzip:     0.23 kB
+public/build/assets/edit-e78d49ad.css                               0.39 kB │ gzip:     0.23 kB
+public/build/assets/create-5a01590e.css                             0.39 kB │ gzip:     0.23 kB
+public/build/assets/edit-c65fd93f.css                               0.39 kB │ gzip:     0.23 kB
+public/build/assets/StorePortalLayout-cc5f7d8c.css                  0.40 kB │ gzip:     0.25 kB
+public/build/assets/GroceryStorePortalLayout-c9f8440c.css           0.40 kB │ gzip:     0.25 kB
+public/build/assets/PharmacyStorePortalLayout-1ef2602b.css          0.40 kB │ gzip:     0.25 kB
+public/build/assets/profile-88548b21.css                            0.40 kB │ gzip:     0.22 kB
+public/build/assets/index-e905e6d1.css                              0.40 kB │ gzip:     0.19 kB
+public/build/assets/EcProductGrid-35d69a6f.css                      0.40 kB │ gzip:     0.17 kB
+public/build/assets/index-b7fc9399.css                              0.41 kB │ gzip:     0.26 kB
+public/build/assets/driver_open_view_profile-c5b7cc01.css           0.42 kB │ gzip:     0.23 kB
+public/build/assets/documentUpload-dc359250.css                     0.42 kB │ gzip:     0.27 kB
+public/build/assets/index-41e800cd.css                              0.43 kB │ gzip:     0.22 kB
+public/build/assets/InfiniteScrollList-b684e6ee.css                 0.44 kB │ gzip:     0.22 kB
+public/build/assets/create-cb7d9d41.css                             0.45 kB │ gzip:     0.22 kB
+public/build/assets/imageUpload-4acf41f4.css                        0.46 kB │ gzip:     0.29 kB
+public/build/assets/StoreLocationPicker-88010405.css                0.47 kB │ gzip:     0.26 kB
+public/build/assets/view-7c7836b8.css                               0.47 kB │ gzip:     0.24 kB
+public/build/assets/index-09198a2a.css                              0.48 kB │ gzip:     0.27 kB
+public/build/assets/individual-index-74eb224b.css                   0.48 kB │ gzip:     0.23 kB
+public/build/assets/usePolling-7f5b1ed6.css                         0.50 kB │ gzip:     0.23 kB
+public/build/assets/page-header-ddc5ddef.css                        0.50 kB │ gzip:     0.25 kB
+public/build/assets/vehicletypeIcon-12bac650.css                    0.52 kB │ gzip:     0.30 kB
+public/build/assets/index-4287ca26.css                              0.53 kB │ gzip:     0.26 kB
+public/build/assets/open-view-157b3bed.css                          0.55 kB │ gzip:     0.27 kB
+public/build/assets/SectionHeader-d09ff07e.css                      0.55 kB │ gzip:     0.29 kB
+public/build/assets/create-92fc06c9.css                             0.56 kB │ gzip:     0.26 kB
+public/build/assets/index-badaefd5.css                              0.56 kB │ gzip:     0.27 kB
+public/build/assets/index-65562956.css                              0.56 kB │ gzip:     0.27 kB
+public/build/assets/index-d28540af.css                              0.56 kB │ gzip:     0.27 kB
+public/build/assets/index-1203831c.css                              0.56 kB │ gzip:     0.27 kB
+public/build/assets/index-d699c9e9.css                              0.56 kB │ gzip:     0.27 kB
+public/build/assets/index-8e1b03ed.css                              0.56 kB │ gzip:     0.27 kB
+public/build/assets/index-02e57fbc.css                              0.56 kB │ gzip:     0.27 kB
+public/build/assets/index-4a2f0f81.css                              0.56 kB │ gzip:     0.27 kB
+public/build/assets/index copy-f66fd394.css                         0.56 kB │ gzip:     0.27 kB
+public/build/assets/index-59ca090e.css                              0.56 kB │ gzip:     0.27 kB
+public/build/assets/index-be546e8a.css                              0.56 kB │ gzip:     0.27 kB
+public/build/assets/deletedIndex-237a971c.css                       0.58 kB │ gzip:     0.28 kB
+public/build/assets/index-83898b32.css                              0.58 kB │ gzip:     0.28 kB
+public/build/assets/view_profile-81a30045.css                       0.59 kB │ gzip:     0.25 kB
+public/build/assets/view_profile-bdaf1650.css                       0.59 kB │ gzip:     0.25 kB
+public/build/assets/EcProductRail-b113a0b2.css                      0.60 kB │ gzip:     0.33 kB
+public/build/assets/legal-df0b6216.css                              0.62 kB │ gzip:     0.30 kB
+public/build/assets/history-c0cf4bab.css                            0.63 kB │ gzip:     0.27 kB
+public/build/assets/EcPhotoPicker-5547f798.css                      0.65 kB │ gzip:     0.35 kB
+public/build/assets/useFoodCheckout-c6b3fe9a.css                    0.65 kB │ gzip:     0.38 kB
+public/build/assets/index-998b8d0d.css                              0.72 kB │ gzip:     0.33 kB
+public/build/assets/referralTranslation-9b96296d.css                0.72 kB │ gzip:     0.32 kB
+public/build/assets/track-ee8a9bdf.css                              0.73 kB │ gzip:     0.33 kB
+public/build/assets/show-4573b868.css                               0.77 kB │ gzip:     0.38 kB
+public/build/assets/show-9b27b7bf.css                               0.78 kB │ gzip:     0.38 kB
+public/build/assets/show-c39f0d46.css                               0.78 kB │ gzip:     0.38 kB
+public/build/assets/create-40d2e4a0.css                             0.87 kB │ gzip:     0.38 kB
+public/build/assets/document-e4fef376.css                           0.87 kB │ gzip:     0.39 kB
+public/build/assets/dispatchHorizontal-789faf71.css                 0.87 kB │ gzip:     0.39 kB
+public/build/assets/document-b84c1fc3.css                           0.93 kB │ gzip:     0.41 kB
+public/build/assets/document-eac5b33e.css                           0.93 kB │ gzip:     0.41 kB
+public/build/assets/CustomerLoginForm-2ecff189.css                  0.93 kB │ gzip:     0.44 kB
+public/build/assets/create-53f9f37f.css                             0.94 kB │ gzip:     0.41 kB
+public/build/assets/show-8924c0e8.css                               0.95 kB │ gzip:     0.43 kB
+public/build/assets/document-b41e55a7.css                           0.96 kB │ gzip:     0.39 kB
+public/build/assets/editPage-79221be0.css                           0.96 kB │ gzip:     0.38 kB
+public/build/assets/index-814000d2.css                              1.00 kB │ gzip:     0.34 kB
+public/build/assets/EcSkeleton-bf2c6c40.css                         1.00 kB │ gzip:     0.43 kB
+public/build/assets/index-9444f41a.css                              1.01 kB │ gzip:     0.35 kB
+public/build/assets/login-854e12f9.css                              1.01 kB │ gzip:     0.43 kB
+public/build/assets/login-fe5f5ab8.css                              1.01 kB │ gzip:     0.43 kB
+public/build/assets/login-e2661077.css                              1.01 kB │ gzip:     0.42 kB
+public/build/assets/dashboard-ed008e42.css                          1.01 kB │ gzip:     0.41 kB
+public/build/assets/dashboard-1e09febb.css                          1.01 kB │ gzip:     0.41 kB
+public/build/assets/dashboard-5ee2b77a.css                          1.01 kB │ gzip:     0.41 kB
+public/build/assets/document-b67591d1.css                           1.02 kB │ gzip:     0.41 kB
+public/build/assets/document-243dba6e.css                           1.02 kB │ gzip:     0.41 kB
+public/build/assets/document-d7efd578.css                           1.02 kB │ gzip:     0.41 kB
+public/build/assets/login-716a1cc1.css                              1.03 kB │ gzip:     0.43 kB
+public/build/assets/pay-c6fa27ce.css                                1.04 kB │ gzip:     0.46 kB
+public/build/assets/index-61d26339.css                              1.05 kB │ gzip:     0.33 kB
+public/build/assets/index-9fdafa21.css                              1.05 kB │ gzip:     0.33 kB
+public/build/assets/new-16e38b68.css                                1.06 kB │ gzip:     0.43 kB
+public/build/assets/create-00136570.css                             1.06 kB │ gzip:     0.35 kB
+public/build/assets/godseye-open-72489d7d.css                       1.08 kB │ gzip:     0.40 kB
+public/build/assets/godseye-b7d96448.css                            1.08 kB │ gzip:     0.40 kB
+public/build/assets/index-42a7b3df.css                              1.10 kB │ gzip:     0.33 kB
+public/build/assets/index-c26ea413.css                              1.10 kB │ gzip:     0.33 kB
+public/build/assets/index-f1679823.css                              1.12 kB │ gzip:     0.51 kB
+public/build/assets/index-7dc4f578.css                              1.12 kB │ gzip:     0.51 kB
+public/build/assets/godseye-7a7fcef7.css                            1.12 kB │ gzip:     0.45 kB
+public/build/assets/godseye-open-936b4471.css                       1.12 kB │ gzip:     0.45 kB
+public/build/assets/ImageModal-cb1c3d06.css                         1.14 kB │ gzip:     0.50 kB
+public/build/assets/LoadingSkeleton-5739b1fb.css                    1.15 kB │ gzip:     0.40 kB
+public/build/assets/StickyFilterBar-49e5bbbc.css                    1.18 kB │ gzip:     0.51 kB
+public/build/assets/index-dab8504d.css                              1.20 kB │ gzip:     0.54 kB
+public/build/assets/index-7fb577ee.css                              1.20 kB │ gzip:     0.43 kB
+public/build/assets/index-da335179.css                              1.20 kB │ gzip:     0.43 kB
+public/build/assets/EcommerceCustomerLayout-c6a04b18.css            1.24 kB │ gzip:     0.51 kB
+public/build/assets/index-b7c5a9ae.css                              1.25 kB │ gzip:     0.43 kB
+public/build/assets/view-ae16d0d2.css                               1.26 kB │ gzip:     0.42 kB
+public/build/assets/view-9519b4cf.css                               1.26 kB │ gzip:     0.42 kB
+public/build/assets/view_ticket-a6d4935c.css                        1.29 kB │ gzip:     0.51 kB
+public/build/assets/show-99af1ccf.css                               1.32 kB │ gzip:     0.54 kB
+public/build/assets/ImageUpload-89c5951b.css                        1.33 kB │ gzip:     0.53 kB
+public/build/assets/ImageUp-8d672f45.css                            1.33 kB │ gzip:     0.53 kB
+public/build/assets/open-view-223bbe9c.css                          1.35 kB │ gzip:     0.46 kB
+public/build/assets/open-view-f9e2aaca.css                          1.35 kB │ gzip:     0.46 kB
+public/build/assets/index-1a0e3be4.css                              1.36 kB │ gzip:     0.49 kB
+public/build/assets/index-0e40cda7.css                              1.37 kB │ gzip:     0.44 kB
+public/build/assets/index-7d4bca2a.css                              1.37 kB │ gzip:     0.44 kB
+public/build/assets/driverIndex-93f73854.css                        1.39 kB │ gzip:     0.54 kB
+public/build/assets/index-cfde4929.css                              1.39 kB │ gzip:     0.55 kB
+public/build/assets/index-1f8846ce.css                              1.45 kB │ gzip:     0.56 kB
+public/build/assets/placed-1fa1ad4e.css                             1.50 kB │ gzip:     0.54 kB
+public/build/assets/browse-4b996a72.css                             1.51 kB │ gzip:     0.58 kB
+public/build/assets/loginbg-880b1498.css                            1.56 kB │ gzip:     0.37 kB
+public/build/assets/apply-25a79ccd.css                              1.65 kB │ gzip:     0.59 kB
+public/build/assets/index-66b37515.css                              1.67 kB │ gzip:     0.57 kB
+public/build/assets/searchbar-12c6fca1.css                          1.69 kB │ gzip:     0.58 kB
+public/build/assets/index-fbf8f33c.css                              1.73 kB │ gzip:     0.53 kB
+public/build/assets/price-f5ed06a9.css                              1.76 kB │ gzip:     0.61 kB
+public/build/assets/useGroceryLocation-86df287f.css                 1.78 kB │ gzip:     0.57 kB
+public/build/assets/usePharmacyLocation-a4ec2011.css                1.78 kB │ gzip:     0.57 kB
+public/build/assets/EcListing-e9b3e7a8.css                          1.80 kB │ gzip:     0.67 kB
+public/build/assets/profile-9f68f4f6.css                            1.86 kB │ gzip:     0.63 kB
+public/build/assets/profile-954c31cb.css                            1.86 kB │ gzip:     0.63 kB
+public/build/assets/profile-dbe7b1b7.css                            1.86 kB │ gzip:     0.63 kB
+public/build/assets/FoodCustomerLayout-22227125.css                 1.90 kB │ gzip:     0.64 kB
+public/build/assets/create-2a6c9c9c.css                             1.94 kB │ gzip:     0.63 kB
+public/build/assets/view_ticket-8c646817.css                        1.95 kB │ gzip:     0.66 kB
+public/build/assets/SpModal-11272cea.css                            2.01 kB │ gzip:     0.59 kB
+public/build/assets/track-eb26e407.css                              2.05 kB │ gzip:     0.67 kB
+public/build/assets/OwnerLogin-c923d002.css                         2.33 kB │ gzip:     0.85 kB
+public/build/assets/FranchiseLogin-64aee9bc.css                     2.33 kB │ gzip:     0.85 kB
+public/build/assets/AgentLogin-96f77bbe.css                         2.35 kB │ gzip:     0.85 kB
+public/build/assets/index-26a72910.css                              2.52 kB │ gzip:     0.72 kB
+public/build/assets/index-7357d167.css                              2.52 kB │ gzip:     0.72 kB
+public/build/assets/index-5eea82a7.css                              2.58 kB │ gzip:     0.82 kB
+public/build/assets/search-9f3a8c84.css                             2.62 kB │ gzip:     0.66 kB
+public/build/assets/index-193de86a.css                              2.63 kB │ gzip:     0.78 kB
+public/build/assets/index-50a0f489.css                              2.63 kB │ gzip:     0.78 kB
+public/build/assets/ModuleLauncher-b535accf.css                     2.68 kB │ gzip:     0.90 kB
+public/build/assets/index-0d2c591f.css                              2.71 kB │ gzip:     0.66 kB
+public/build/assets/index-109e5cb2.css                              2.71 kB │ gzip:     0.66 kB
+public/build/assets/EcProductCard-b953f367.css                      2.89 kB │ gzip:     0.91 kB
+public/build/assets/create_ticket-8e713275.css                      2.95 kB │ gzip:     0.83 kB
+public/build/assets/FoodPromoPicker-068e2189.css                    2.99 kB │ gzip:     0.86 kB
+public/build/assets/StoreCard-25275936.css                          3.04 kB │ gzip:     0.88 kB
+public/build/assets/index-17e8891e.css                              3.06 kB │ gzip:     0.95 kB
+public/build/assets/food-customer-theme-3edee098.css                3.07 kB │ gzip:     0.98 kB
+public/build/assets/create-21990aa9.css                             3.07 kB │ gzip:     0.96 kB
+public/build/assets/index-d1f21d9d.css                              3.12 kB │ gzip:     0.85 kB
+public/build/assets/assign-open-9424c5d6.css                        3.20 kB │ gzip:     1.04 kB
+public/build/assets/open-dispatch-63cb9b6b.css                      3.27 kB │ gzip:     1.08 kB
+public/build/assets/overall-menu-7889a5aa.css                       3.31 kB │ gzip:     0.94 kB
+public/build/assets/settings-b2496744.css                           3.48 kB │ gzip:     1.10 kB
+public/build/assets/settings-4f2d9ef2.css                           3.48 kB │ gzip:     1.10 kB
+public/build/assets/dispatch-daafd3e3.css                           3.55 kB │ gzip:     1.18 kB
+public/build/assets/advanced-booking-683f1d1a.css                   3.55 kB │ gzip:     1.18 kB
+public/build/assets/dispatch-2d1c4ea2.css                           3.55 kB │ gzip:     1.18 kB
+public/build/assets/show-4e5c6a96.css                               3.62 kB │ gzip:     1.04 kB
+public/build/assets/settings-90ba8a64.css                           3.71 kB │ gzip:     1.16 kB
+public/build/assets/dispatch-new-5a03ea37.css                       3.79 kB │ gzip:     1.25 kB
+public/build/assets/dispatch-new-3591d145.css                       3.79 kB │ gzip:     1.25 kB
+public/build/assets/index-25361c02.css                              3.79 kB │ gzip:     1.04 kB
+public/build/assets/index-db25ba36.css                              3.79 kB │ gzip:     1.04 kB
+public/build/assets/index-8c1fe84c.css                              3.88 kB │ gzip:     1.23 kB
+public/build/assets/profile-de07cf67.css                            3.90 kB │ gzip:     1.16 kB
+public/build/assets/index-acc41b19.css                              3.91 kB │ gzip:     1.08 kB
+public/build/assets/open-booking-7830e4c5.css                       3.99 kB │ gzip:     1.26 kB
+public/build/assets/index-a2e7c061.css                              4.01 kB │ gzip:     0.89 kB
+public/build/assets/assign-open-337b117f.css                        4.33 kB │ gzip:     1.24 kB
+public/build/assets/assign-cf7ba7fa.css                             4.33 kB │ gzip:     1.24 kB
+public/build/assets/assign-open-33c75a83.css                        4.33 kB │ gzip:     1.24 kB
+public/build/assets/assign-98fb46a0.css                             4.33 kB │ gzip:     1.24 kB
+public/build/assets/booking-4b6db267.css                            4.37 kB │ gzip:     1.34 kB
+public/build/assets/EcommerceProductForm-a69dc30c.css               4.37 kB │ gzip:     1.21 kB
+public/build/assets/open-dispatch-7a6e09ef.css                      4.66 kB │ gzip:     1.33 kB
+public/build/assets/open-dispatch-7c176eb8.css                      4.66 kB │ gzip:     1.33 kB
+public/build/assets/dispatch-720c72fc.css                           4.94 kB │ gzip:     1.41 kB
+public/build/assets/dispatch-75fd0a6a.css                           4.94 kB │ gzip:     1.41 kB
+public/build/assets/permission-adcd3a11.css                         4.96 kB │ gzip:     1.44 kB
+public/build/assets/index-2cc09d35.css                              5.02 kB │ gzip:     1.43 kB
+public/build/assets/index-a5ea78c3.css                              5.02 kB │ gzip:     1.43 kB
+public/build/assets/show-6ea1e2bc.css                               5.03 kB │ gzip:     1.24 kB
+public/build/assets/show-8078a6aa.css                               5.03 kB │ gzip:     1.24 kB
+public/build/assets/index-801fd58c.css                              5.26 kB │ gzip:     1.44 kB
+public/build/assets/theme-a37c5592.css                              5.63 kB │ gzip:     1.64 kB
+public/build/assets/index-f1e07579.css                              5.64 kB │ gzip:     1.17 kB
+public/build/assets/grocery-customer-theme-5b2fe7a0.css             6.26 kB │ gzip:     1.64 kB
+public/build/assets/pharmacy-customer-theme-c8dd1f14.css            6.86 kB │ gzip:     1.74 kB
+public/build/assets/show-26d03521.css                               6.86 kB │ gzip:     1.78 kB
+public/build/assets/index-1e2d077e.css                              7.60 kB │ gzip:     1.66 kB
+public/build/assets/show-6655a233.css                               7.66 kB │ gzip:     1.79 kB
+public/build/assets/show-b4446295.css                               7.76 kB │ gzip:     1.80 kB
+public/build/assets/LoginGateModal-a3c55a06.css                    14.30 kB │ gzip:     2.80 kB
+public/build/assets/show-e9bb25fb.css                              17.35 kB │ gzip:     3.57 kB
+public/build/assets/show-105ebe81.css                              19.52 kB │ gzip:     3.88 kB
+public/build/assets/pos-theme-b29c9f4f.css                         28.93 kB │ gzip:     5.63 kB
+public/build/assets/home-232b4e9f.css                              48.11 kB │ gzip:     8.96 kB
+public/build/assets/store-portal-theme-ef641597.css                52.26 kB │ gzip:     9.17 kB
+public/build/assets/vendor-e22505a3.css                            95.32 kB │ gzip:    16.51 kB
+public/build/assets/app-8b55422a.css                            1,165.75 kB │ gzip:   189.02 kB
+public/build/assets/index-271439b2.css                          1,320.70 kB │ gzip:   196.14 kB
+public/build/assets/agentmain-29dc996a.css                      1,323.09 kB │ gzip:   196.59 kB
+public/build/assets/singlelandingfooter-379282e3.css            1,323.16 kB │ gzip:   196.54 kB
+public/build/assets/dispatchPromain-1cd51bd9.css                1,323.90 kB │ gzip:   196.72 kB
+public/build/assets/main-f8235317.css                           1,327.29 kB │ gzip:   197.07 kB
+public/build/assets/avatar-2-31858d0f.js                            0.08 kB │ gzip:     0.09 kB
+public/build/assets/mark-984cc360.js                                0.08 kB │ gzip:     0.10 kB
+public/build/assets/bike-800edf46.js                                0.08 kB │ gzip:     0.10 kB
+public/build/assets/trans-9f9ff52c.js                               0.08 kB │ gzip:     0.10 kB
+public/build/assets/ai-icon-cfd826a7.js                             0.08 kB │ gzip:     0.10 kB
+public/build/assets/avatar-1-202236df.js                            0.08 kB │ gzip:     0.10 kB
+public/build/assets/avatar-3-6e0817a3.js                            0.08 kB │ gzip:     0.10 kB
+public/build/assets/google-map-ba92cb17.js                          0.08 kB │ gzip:     0.10 kB
+public/build/assets/search-file-ab3e1046.js                         0.08 kB │ gzip:     0.10 kB
+public/build/assets/edit-08843bf4.js                                0.10 kB │ gzip:     0.12 kB
+public/build/assets/stat-8292e626.js                                0.20 kB │ gzip:     0.14 kB
+public/build/assets/SpBadge-ddf71d8f.js                             0.27 kB │ gzip:     0.22 kB
+public/build/assets/SpSpinner-aa87b95d.js                           0.33 kB │ gzip:     0.26 kB
+public/build/assets/theme-4fb990c6.js                               0.34 kB │ gzip:     0.21 kB
+public/build/assets/linkedin-7abd54c9.js                            0.35 kB │ gzip:     0.19 kB
+public/build/assets/SpDashboardTemplate-eea80d4f.js                 0.37 kB │ gzip:     0.26 kB
+public/build/assets/getChartColorsArray-cf54c295.js                 0.38 kB │ gzip:     0.25 kB
+public/build/assets/SpFormSection-70905d12.js                       0.40 kB │ gzip:     0.28 kB
+public/build/assets/EcProductGrid-6031018b.js                       0.42 kB │ gzip:     0.31 kB
+public/build/assets/googleMapsLoader-daba6e52.js                    0.42 kB │ gzip:     0.30 kB
+public/build/assets/EcEmpty-1d4f60f3.js                             0.49 kB │ gzip:     0.32 kB
+public/build/assets/SpCard-3643bdd9.js                              0.50 kB │ gzip:     0.30 kB
+public/build/assets/SpAlert-3ae57dec.js                             0.53 kB │ gzip:     0.33 kB
+public/build/assets/SpPageHeader-a6960142.js                        0.54 kB │ gzip:     0.32 kB
+public/build/assets/SpStatCard-9fec91bd.js                          0.55 kB │ gzip:     0.33 kB
+public/build/assets/mapIcons-642c95c6.js                            0.56 kB │ gzip:     0.34 kB
+public/build/assets/dispatchmain-973501d4.js                        0.56 kB │ gzip:     0.37 kB
+public/build/assets/SpListPageTemplate-d05c4b3c.js                  0.58 kB │ gzip:     0.37 kB
+public/build/assets/create-1b9d9edc.js                              0.60 kB │ gzip:     0.37 kB
+public/build/assets/create-7dc9f3dc.js                              0.61 kB │ gzip:     0.38 kB
+public/build/assets/index-8b5d6108.js                               0.61 kB │ gzip:     0.38 kB
+public/build/assets/index-6ec5354d.js                               0.61 kB │ gzip:     0.38 kB
+public/build/assets/index-51fe1ddc.js                               0.62 kB │ gzip:     0.39 kB
+public/build/assets/SpSwitch-23c3287d.js                            0.63 kB │ gzip:     0.39 kB
+public/build/assets/index-650af013.js                               0.63 kB │ gzip:     0.40 kB
+public/build/assets/FormValidation-842fffc0.js                      0.64 kB │ gzip:     0.35 kB
+public/build/assets/EcSkeleton-389c5575.js                          0.65 kB │ gzip:     0.38 kB
+public/build/assets/index-7b181647.js                               0.66 kB │ gzip:     0.40 kB
+public/build/assets/index-1b48de36.js                               0.66 kB │ gzip:     0.40 kB
+public/build/assets/EcImage-3bafeece.js                             0.67 kB │ gzip:     0.44 kB
+public/build/assets/CourierLayout-17a64b1c.js                       0.69 kB │ gzip:     0.39 kB
+public/build/assets/SpFormField-877c4bc2.js                         0.71 kB │ gzip:     0.39 kB
+public/build/assets/SectionHeader-49c76ba4.js                       0.72 kB │ gzip:     0.44 kB
+public/build/assets/SpDetailPageTemplate-cbb6ff83.js                0.73 kB │ gzip:     0.43 kB
+public/build/assets/EcStarInput-b67a6f3b.js                         0.73 kB │ gzip:     0.46 kB
+public/build/assets/legal-b680e5ee.js                               0.75 kB │ gzip:     0.46 kB
+public/build/assets/create-19ca4345.js                              0.85 kB │ gzip:     0.47 kB
+public/build/assets/starter-bf8c184c.js                             0.85 kB │ gzip:     0.47 kB
+public/build/assets/documents-6a65d821.js                           0.87 kB │ gzip:     0.49 kB
+public/build/assets/page-header-829b843b.js                         0.88 kB │ gzip:     0.50 kB
+public/build/assets/documents-06420e51.js                           0.88 kB │ gzip:     0.50 kB
+public/build/assets/documents-df404b2c.js                           0.88 kB │ gzip:     0.50 kB
+public/build/assets/documents-1fed3ae5.js                           0.89 kB │ gzip:     0.50 kB
+public/build/assets/SpButton-e10f8fcd.js                            0.89 kB │ gzip:     0.50 kB
+public/build/assets/ImageModal-8f6c0cb5.js                          0.89 kB │ gzip:     0.50 kB
+public/build/assets/SpFormActions-338fab6b.js                       0.93 kB │ gzip:     0.51 kB
+public/build/assets/documents-f4c0c549.js                           0.95 kB │ gzip:     0.52 kB
+public/build/assets/show-0678165f.js                                0.96 kB │ gzip:     0.50 kB
+public/build/assets/useFoodLocation-b71b982b.js                     0.96 kB │ gzip:     0.51 kB
+public/build/assets/dropZone-21fb43de.js                            0.96 kB │ gzip:     0.51 kB
+public/build/assets/documents-9b4e468b.js                           0.96 kB │ gzip:     0.52 kB
+public/build/assets/document-upload-53da1a4c.js                     0.97 kB │ gzip:     0.52 kB
+public/build/assets/document-upload-dc67759d.js                     0.97 kB │ gzip:     0.53 kB
+public/build/assets/documents-04b81574.js                           0.97 kB │ gzip:     0.53 kB
+public/build/assets/documents-e0629ac8.js                           0.97 kB │ gzip:     0.53 kB
+public/build/assets/SpEmptyState-97238c77.js                        0.97 kB │ gzip:     0.53 kB
+public/build/assets/document-upload-82a1e5eb.js                     0.97 kB │ gzip:     0.53 kB
+public/build/assets/document-upload-edfaddef.js                     0.98 kB │ gzip:     0.53 kB
+public/build/assets/index-f1ef5f20.js                               0.98 kB │ gzip:     0.53 kB
+public/build/assets/useGroceryOrders-d84706da.js                    1.02 kB │ gzip:     0.41 kB
+public/build/assets/usePharmacyOrders-e56ce2b6.js                   1.03 kB │ gzip:     0.41 kB
+public/build/assets/usePolling-d1e69c6c.js                          1.04 kB │ gzip:     0.58 kB
+public/build/assets/document-upload-2b72dea0.js                     1.04 kB │ gzip:     0.55 kB
+public/build/assets/document-upload-becbe7d1.js                     1.05 kB │ gzip:     0.56 kB
+public/build/assets/document-upload-5332b21e.js                     1.06 kB │ gzip:     0.55 kB
+public/build/assets/document-upload-5358c8eb.js                     1.06 kB │ gzip:     0.56 kB
+public/build/assets/format-6878c456.js                              1.07 kB │ gzip:     0.50 kB
+public/build/assets/InfiniteScrollList-ebe7a272.js                  1.14 kB │ gzip:     0.66 kB
+public/build/assets/courierStatus-e09201b6.js                       1.14 kB │ gzip:     0.51 kB
+public/build/assets/orderActions-62e7b321.js                        1.25 kB │ gzip:     0.71 kB
+public/build/assets/LoadingSkeleton-42620234.js                     1.25 kB │ gzip:     0.51 kB
+public/build/assets/StickyFilterBar-17dbdeb8.js                     1.26 kB │ gzip:     0.71 kB
+public/build/assets/GroceryPosLayout-42104337.js                    1.28 kB │ gzip:     0.75 kB
+public/build/assets/PharmacyPosLayout-6637065c.js                   1.28 kB │ gzip:     0.75 kB
+public/build/assets/open-map-147e4f2a.js                            1.28 kB │ gzip:     0.77 kB
+public/build/assets/open-map-b2d20512.js                            1.29 kB │ gzip:     0.77 kB
+public/build/assets/documentUpload-b90c1db7.js                      1.29 kB │ gzip:     0.69 kB
+public/build/assets/PosLayout-b578d80a.js                           1.29 kB │ gzip:     0.76 kB
+public/build/assets/TextInput-e36bd52a.js                           1.30 kB │ gzip:     0.68 kB
+public/build/assets/useSellerList-f0d4d10f.js                       1.33 kB │ gzip:     0.74 kB
+public/build/assets/imageUpload-fb14eb94.js                         1.37 kB │ gzip:     0.71 kB
+public/build/assets/RideTimeline-8449934d.js                        1.39 kB │ gzip:     0.79 kB
+public/build/assets/EcProductRail-dcb64f0c.js                       1.39 kB │ gzip:     0.70 kB
+public/build/assets/SpFilterBar-962f1b16.js                         1.39 kB │ gzip:     0.74 kB
+public/build/assets/warning-e8b7ce31.js                             1.42 kB │ gzip:     0.87 kB
+public/build/assets/index-1cec2a43.js                               1.42 kB │ gzip:     0.74 kB
+public/build/assets/index-35c319a5.js                               1.46 kB │ gzip:     0.76 kB
+public/build/assets/StoreOwnerSectionNav-f0f98c50.js                1.49 kB │ gzip:     0.81 kB
+public/build/assets/footer-ac2cc6c6.js                              1.49 kB │ gzip:     0.69 kB
+public/build/assets/product-form-db3fc16c.js                        1.52 kB │ gzip:     0.74 kB
+public/build/assets/RideAppliedSettings-2137647a.js                 1.54 kB │ gzip:     0.81 kB
+public/build/assets/searchbar-17b5a5aa.js                           1.56 kB │ gzip:     0.72 kB
+public/build/assets/map-3e7617fd.js                                 1.59 kB │ gzip:     0.89 kB
+public/build/assets/index-23bdf536.js                               1.59 kB │ gzip:     0.74 kB
+public/build/assets/map-15342ca5.js                                 1.60 kB │ gzip:     0.89 kB
+public/build/assets/vehicletypeIcon-6cd4246d.js                     1.66 kB │ gzip:     0.86 kB
+public/build/assets/login-803a240a.js                               1.74 kB │ gzip:     0.89 kB
+public/build/assets/index-49f391d4.js                               1.74 kB │ gzip:     0.83 kB
+public/build/assets/index-6b9216c1.js                               1.76 kB │ gzip:     0.83 kB
+public/build/assets/login-58e52288.js                               1.77 kB │ gzip:     0.90 kB
+public/build/assets/login-c5413d58.js                               1.77 kB │ gzip:     0.90 kB
+public/build/assets/index-f449fa17.js                               1.77 kB │ gzip:     0.84 kB
+public/build/assets/404-290e279d.js                                 1.77 kB │ gzip:     0.94 kB
+public/build/assets/login-8895609a.js                               1.77 kB │ gzip:     0.93 kB
+public/build/assets/index-6899238a.js                               1.78 kB │ gzip:     0.84 kB
+public/build/assets/product-form-034be1ce.js                        1.79 kB │ gzip:     0.79 kB
+public/build/assets/RideAuditLog-20ee9736.js                        1.80 kB │ gzip:     0.96 kB
+public/build/assets/index-56584e48.js                               1.81 kB │ gzip:     0.85 kB
+public/build/assets/index-9ca281ad.js                               1.82 kB │ gzip:     0.84 kB
+public/build/assets/RideCustomerCard-4faa8f91.js                    1.83 kB │ gzip:     0.78 kB
+public/build/assets/index-7e953686.js                               1.84 kB │ gzip:     0.86 kB
+public/build/assets/document-upload-d4bc7522.js                     1.84 kB │ gzip:     0.87 kB
+public/build/assets/index-0e0387c5.js                               1.84 kB │ gzip:     0.86 kB
+public/build/assets/document-upload-bfd26d19.js                     1.86 kB │ gzip:     0.87 kB
+public/build/assets/document-upload-f7bd6031.js                     1.87 kB │ gzip:     0.88 kB
+public/build/assets/import-bf870feb.js                              1.87 kB │ gzip:     1.03 kB
+public/build/assets/document-upload-21a4f6e2.js                     1.88 kB │ gzip:     0.87 kB
+public/build/assets/import-4e06a33a.js                              1.88 kB │ gzip:     1.03 kB
+public/build/assets/SpModal-6a3220ae.js                             1.89 kB │ gzip:     0.91 kB
+public/build/assets/document-upload-0510db79.js                     1.90 kB │ gzip:     0.88 kB
+public/build/assets/document-upload-21ab5454.js                     1.92 kB │ gzip:     0.89 kB
+public/build/assets/document-upload-b86f5d3a.js                     1.93 kB │ gzip:     0.90 kB
+public/build/assets/RideAdminActions-13f084a0.js                    1.94 kB │ gzip:     0.69 kB
+public/build/assets/document-upload-13b2324b.js                     1.94 kB │ gzip:     0.89 kB
+public/build/assets/useRideDossier-77e3613a.js                      1.94 kB │ gzip:     0.86 kB
+public/build/assets/import-f7beb93a.js                              1.96 kB │ gzip:     1.08 kB
+public/build/assets/import-a0e6472e.js                              1.99 kB │ gzip:     1.02 kB
+public/build/assets/import-3a06a1ac.js                              1.99 kB │ gzip:     1.02 kB
+public/build/assets/product-upload-6b103040.js                      2.01 kB │ gzip:     1.11 kB
+public/build/assets/import-49329fef.js                              2.04 kB │ gzip:     1.05 kB
+public/build/assets/index-4c84c937.js                               2.10 kB │ gzip:     1.00 kB
+public/build/assets/documents-02089b4b.js                           2.18 kB │ gzip:     0.91 kB
+public/build/assets/documents-c7d2ad70.js                           2.20 kB │ gzip:     0.93 kB
+public/build/assets/documents-fc9f3da0.js                           2.22 kB │ gzip:     0.93 kB
+public/build/assets/documents-b3194db9.js                           2.22 kB │ gzip:     0.93 kB
+public/build/assets/product-upload-32a7f97b.js                      2.33 kB │ gzip:     1.15 kB
+public/build/assets/StoreCard-a40f4158.js                           2.35 kB │ gzip:     0.96 kB
+public/build/assets/EcPhotoPicker-ee44fd7b.js                       2.38 kB │ gzip:     1.31 kB
+public/build/assets/useFoodCheckout-40ed112f.js                     2.39 kB │ gzip:     1.02 kB
+public/build/assets/search-24fc1d99.js                              2.40 kB │ gzip:     1.04 kB
+public/build/assets/RideSummaryHeader-a36ada62.js                   2.61 kB │ gzip:     1.23 kB
+public/build/assets/Pagination-de2b64d5.js                          2.74 kB │ gzip:     1.07 kB
+public/build/assets/index-051c5580.js                               2.74 kB │ gzip:     1.39 kB
+public/build/assets/StoreOpeningHours-eafdf404.js                   2.78 kB │ gzip:     1.20 kB
+public/build/assets/RideDriverCard-c6845079.js                      2.79 kB │ gzip:     1.09 kB
+public/build/assets/receipt-05a5c8b0.js                             2.89 kB │ gzip:     1.32 kB
+public/build/assets/receipt-903a1cb9.js                             2.89 kB │ gzip:     1.33 kB
+public/build/assets/create-4f21d1c8.js                              3.01 kB │ gzip:     1.44 kB
+public/build/assets/create-3ffb861e.js                              3.03 kB │ gzip:     1.45 kB
+public/build/assets/create-5a3453d3.js                              3.03 kB │ gzip:     1.45 kB
+public/build/assets/index-89babc2f.js                               3.07 kB │ gzip:     1.47 kB
+public/build/assets/ModuleLauncher-23206d56.js                      3.08 kB │ gzip:     1.44 kB
+public/build/assets/index-7b717346.js                               3.09 kB │ gzip:     1.48 kB
+public/build/assets/index-323cafa5.js                               3.10 kB │ gzip:     1.48 kB
+public/build/assets/category-form-732fefe6.js                       3.20 kB │ gzip:     1.43 kB
+public/build/assets/branches-174e523b.js                            3.26 kB │ gzip:     1.53 kB
+public/build/assets/branches-802c465b.js                            3.26 kB │ gzip:     1.54 kB
+public/build/assets/branches-dcee552c.js                            3.28 kB │ gzip:     1.55 kB
+public/build/assets/branches-24ce288d.js                            3.29 kB │ gzip:     1.55 kB
+public/build/assets/RidePaymentPanel-50649ded.js                    3.31 kB │ gzip:     1.18 kB
+public/build/assets/SpDataTable-58aade51.js                         3.31 kB │ gzip:     1.41 kB
+public/build/assets/category-form-f891bcab.js                       3.35 kB │ gzip:     1.59 kB
+public/build/assets/openheatmap-26914c8c.js                         3.43 kB │ gzip:     1.52 kB
+public/build/assets/index-e945ac8b.js                               3.47 kB │ gzip:     1.54 kB
+public/build/assets/index-031f72d4.js                               3.47 kB │ gzip:     1.68 kB
+public/build/assets/StorePortalPreferences-e2e781e6.js              3.61 kB │ gzip:     1.65 kB
+public/build/assets/index-5c51db4b.js                               3.67 kB │ gzip:     1.71 kB
+public/build/assets/RidePricingDebug-2a05aa19.js                    3.72 kB │ gzip:     1.54 kB
+public/build/assets/advanced-heatmap-9f26c8e0.js                    3.74 kB │ gzip:     1.48 kB
+public/build/assets/index-3e29344f.js                               3.80 kB │ gzip:     1.60 kB
+public/build/assets/map-aaf773dd.js                                 3.80 kB │ gzip:     1.45 kB
+public/build/assets/index-517ff381.js                               3.81 kB │ gzip:     1.87 kB
+public/build/assets/login-f4d00f33.js                               3.87 kB │ gzip:     1.71 kB
+public/build/assets/login-9c06c323.js                               3.88 kB │ gzip:     1.73 kB
+public/build/assets/mapIndex-1d4be8fb.js                            3.90 kB │ gzip:     1.61 kB
+public/build/assets/index-2c5601f3.js                               3.93 kB │ gzip:     1.86 kB
+public/build/assets/index-012211d5.js                               3.94 kB │ gzip:     1.85 kB
+public/build/assets/SpPageContainer-55120f04.js                     3.95 kB │ gzip:     1.44 kB
+public/build/assets/category-form-fcbda0b0.js                       4.01 kB │ gzip:     1.86 kB
+public/build/assets/create-5cb81615.js                              4.01 kB │ gzip:     1.74 kB
+public/build/assets/category-form-9122ce89.js                       4.01 kB │ gzip:     1.86 kB
+public/build/assets/RideFareComparison-7338cf6a.js                  4.02 kB │ gzip:     1.63 kB
+public/build/assets/ImageUp-eca9a34c.js                             4.03 kB │ gzip:     1.40 kB
+public/build/assets/show-4290af9f.js                                4.05 kB │ gzip:     1.53 kB
+public/build/assets/index-eba527b5.js                               4.07 kB │ gzip:     1.75 kB
+public/build/assets/show-d043e4d2.js                                4.10 kB │ gzip:     1.56 kB
+public/build/assets/receipt-cba2feb7.js                             4.12 kB │ gzip:     1.63 kB
+public/build/assets/show-483dfbc5.js                                4.15 kB │ gzip:     1.57 kB
+public/build/assets/show-631540bb.js                                4.16 kB │ gzip:     1.57 kB
+public/build/assets/heatmap-8fc08ec2.js                             4.20 kB │ gzip:     1.74 kB
+public/build/assets/category-form-ca0ce1d9.js                       4.21 kB │ gzip:     1.83 kB
+public/build/assets/category-form-f30749ad.js                       4.21 kB │ gzip:     1.84 kB
+public/build/assets/index-9af683df.js                               4.24 kB │ gzip:     2.09 kB
+public/build/assets/EcProductCard-d2d41929.js                       4.27 kB │ gzip:     1.80 kB
+public/build/assets/index-58ba0416.js                               4.33 kB │ gzip:     1.96 kB
+public/build/assets/index-6755e57e.js                               4.34 kB │ gzip:     1.96 kB
+public/build/assets/index-720391af.js                               4.35 kB │ gzip:     1.88 kB
+public/build/assets/index-01ee03ef.js                               4.40 kB │ gzip:     2.03 kB
+public/build/assets/index-f9c71172.js                               4.41 kB │ gzip:     1.89 kB
+public/build/assets/index-35d2fe43.js                               4.42 kB │ gzip:     1.89 kB
+public/build/assets/index-3cf6ef7a.js                               4.43 kB │ gzip:     2.05 kB
+public/build/assets/index-0988b491.js                               4.50 kB │ gzip:     1.90 kB
+public/build/assets/AgentLogin-e0f71c6a.js                          4.50 kB │ gzip:     1.97 kB
+public/build/assets/DispatchLogin-8919d3ab.js                       4.52 kB │ gzip:     1.98 kB
+public/build/assets/DispatchProLogin-48a51801.js                    4.54 kB │ gzip:     1.99 kB
+public/build/assets/OwnerLogin-eee53e43.js                          4.54 kB │ gzip:     2.02 kB
+public/build/assets/EcommerceStorePortalLayout-bdd92771.js          4.54 kB │ gzip:     1.92 kB
+public/build/assets/show-51b3119e.js                                4.55 kB │ gzip:     2.11 kB
+public/build/assets/StoreLocationPicker-a62cb4a3.js                 4.55 kB │ gzip:     1.86 kB
+public/build/assets/index-660a5d44.js                               4.56 kB │ gzip:     1.91 kB
+public/build/assets/FranchiseLogin-5e168088.js                      4.56 kB │ gzip:     2.01 kB
+public/build/assets/edit-c43edcef.js                                4.57 kB │ gzip:     1.91 kB
+public/build/assets/FoodPromoPicker-4f9ca9eb.js                     4.57 kB │ gzip:     1.74 kB
+public/build/assets/index-69734ae5.js                               4.57 kB │ gzip:     1.91 kB
+public/build/assets/ImageUpload-e7170a66.js                         4.59 kB │ gzip:     1.55 kB
+public/build/assets/create-30740bce.js                              4.62 kB │ gzip:     1.86 kB
+public/build/assets/create-f838d84c.js                              4.64 kB │ gzip:     1.90 kB
+public/build/assets/payout-62ccb141.js                              4.64 kB │ gzip:     2.01 kB
+public/build/assets/payout-3d014491.js                              4.65 kB │ gzip:     2.01 kB
+public/build/assets/index-6ed50c6b.js                               4.70 kB │ gzip:     1.77 kB
+public/build/assets/earnings-34c1cd0b.js                            4.71 kB │ gzip:     2.13 kB
+public/build/assets/dashboard-18f6ed3a.js                           4.72 kB │ gzip:     1.93 kB
+public/build/assets/index-8481cdba.js                               4.76 kB │ gzip:     2.09 kB
+public/build/assets/write-ba5fa2f2.js                               4.80 kB │ gzip:     2.24 kB
+public/build/assets/index-50943e40.js                               4.82 kB │ gzip:     1.99 kB
+public/build/assets/useSharedState-5af27fb9.js                      4.82 kB │ gzip:     1.87 kB
+public/build/assets/loginbg-99bb5dc2.js                             4.82 kB │ gzip:     1.02 kB
+public/build/assets/edit-541ac78a.js                                4.95 kB │ gzip:     2.01 kB
+public/build/assets/edit-e62fdb95.js                                4.98 kB │ gzip:     1.96 kB
+public/build/assets/orders-e389274c.js                              4.99 kB │ gzip:     2.06 kB
+public/build/assets/edit-2f0f898d.js                                5.00 kB │ gzip:     2.02 kB
+public/build/assets/create-365d37ac.js                              5.00 kB │ gzip:     2.18 kB
+public/build/assets/edit-be769ee5.js                                5.01 kB │ gzip:     2.02 kB
+public/build/assets/NeededDocumentIndex-f0a561ad.js                 5.01 kB │ gzip:     2.19 kB
+public/build/assets/edit-b005dd82.js                                5.01 kB │ gzip:     1.97 kB
+public/build/assets/index-1336d8b7.js                               5.02 kB │ gzip:     2.17 kB
+public/build/assets/edit-7af03b1c.js                                5.02 kB │ gzip:     2.03 kB
+public/build/assets/edit-d5163c4b.js                                5.03 kB │ gzip:     2.03 kB
+public/build/assets/create-52936ddc.js                              5.03 kB │ gzip:     2.18 kB
+public/build/assets/open-create-26fd76b7.js                         5.06 kB │ gzip:     2.29 kB
+public/build/assets/edit-8606e894.js                                5.06 kB │ gzip:     2.20 kB
+public/build/assets/dashboard-744bac28.js                           5.08 kB │ gzip:     1.91 kB
+public/build/assets/edit-2ea50ea7.js                                5.08 kB │ gzip:     1.97 kB
+public/build/assets/edit-55af1719.js                                5.13 kB │ gzip:     1.98 kB
+public/build/assets/Login-3322c293.js                               5.16 kB │ gzip:     2.18 kB
+public/build/assets/index-f592ca3b.js                               5.25 kB │ gzip:     1.84 kB
+public/build/assets/create-512c4a08.js                              5.29 kB │ gzip:     2.01 kB
+public/build/assets/index-8263bd1f.js                               5.30 kB │ gzip:     2.13 kB
+public/build/assets/index-a200fc47.js                               5.30 kB │ gzip:     2.16 kB
+public/build/assets/profile-3087e41b.js                             5.34 kB │ gzip:     1.89 kB
+public/build/assets/create-26af6898.js                              5.37 kB │ gzip:     1.99 kB
+public/build/assets/form-a335f6da.js                                5.37 kB │ gzip:     2.12 kB
+public/build/assets/index-879ecf96.js                               5.38 kB │ gzip:     2.39 kB
+public/build/assets/index-c6be877c.js                               5.38 kB │ gzip:     2.39 kB
+public/build/assets/index-9739e259.js                               5.39 kB │ gzip:     2.19 kB
+public/build/assets/index-2f977844.js                               5.41 kB │ gzip:     2.31 kB
+public/build/assets/index-38c39544.js                               5.49 kB │ gzip:     2.44 kB
+public/build/assets/edit-dfe7da40.js                                5.55 kB │ gzip:     2.09 kB
+public/build/assets/UserWebMenu-2c7295fa.js                         5.55 kB │ gzip:     1.83 kB
+public/build/assets/create-04faf08a.js                              5.58 kB │ gzip:     2.38 kB
+public/build/assets/history-8a067ac8.js                             5.63 kB │ gzip:     2.42 kB
+public/build/assets/import-a0062ed9.js                              5.64 kB │ gzip:     2.41 kB
+public/build/assets/view-daf4b067.js                                5.69 kB │ gzip:     2.23 kB
+public/build/assets/profile-0bc0102c.js                             5.82 kB │ gzip:     1.97 kB
+public/build/assets/profile-f6ee69c2.js                             5.83 kB │ gzip:     1.97 kB
+public/build/assets/pay-f42ced22.js                                 5.84 kB │ gzip:     2.66 kB
+public/build/assets/apply-8c848658.js                               5.85 kB │ gzip:     2.27 kB
+public/build/assets/index-8119696f.js                               5.86 kB │ gzip:     2.17 kB
+public/build/assets/index-8c17c932.js                               5.86 kB │ gzip:     2.31 kB
+public/build/assets/index-44e33ace.js                               5.87 kB │ gzip:     2.17 kB
+public/build/assets/index-9f5c8d43.js                               5.87 kB │ gzip:     2.31 kB
+public/build/assets/create-a8f3954a.js                              5.87 kB │ gzip:     2.44 kB
+public/build/assets/index-41cdb642.js                               5.87 kB │ gzip:     2.18 kB
+public/build/assets/index-65428ed0.js                               5.88 kB │ gzip:     2.18 kB
+public/build/assets/index-885a6bb7.js                               5.88 kB │ gzip:     2.18 kB
+public/build/assets/index-8230e9cf.js                               5.88 kB │ gzip:     2.18 kB
+public/build/assets/agent-profile-edit-db5897a2.js                  5.89 kB │ gzip:     2.03 kB
+public/build/assets/dispatch-pro-profile-edit-08157ab4.js           5.90 kB │ gzip:     2.04 kB
+public/build/assets/create-2f9fad5f.js                              5.90 kB │ gzip:     2.63 kB
+public/build/assets/dispatch-profile-edit-d2e6fc27.js               5.93 kB │ gzip:     2.07 kB
+public/build/assets/create-a542b121.js                              5.94 kB │ gzip:     2.39 kB
+public/build/assets/returns-a44a7e9b.js                             5.95 kB │ gzip:     2.43 kB
+public/build/assets/GroceryPayoutHelp-fae316e7.js                   5.95 kB │ gzip:     2.55 kB
+public/build/assets/PharmacyPayoutHelp-01b80da9.js                  5.96 kB │ gzip:     2.55 kB
+public/build/assets/open-edit-13b2ac3d.js                           5.97 kB │ gzip:     2.70 kB
+public/build/assets/index-2d0eaf11.js                               5.97 kB │ gzip:     2.33 kB
+public/build/assets/profile-edit-05d69d56.js                        5.98 kB │ gzip:     2.08 kB
+public/build/assets/document_upload-6476ff02.js                     6.04 kB │ gzip:     2.26 kB
+public/build/assets/EcommerceAdminProductTable-89e8cd1f.js          6.07 kB │ gzip:     2.52 kB
+public/build/assets/index-7b3fe106.js                               6.08 kB │ gzip:     2.52 kB
+public/build/assets/index copy-5701a778.js                          6.22 kB │ gzip:     2.42 kB
+public/build/assets/cities-index-100f360a.js                        6.23 kB │ gzip:     2.57 kB
+public/build/assets/create-85a295d0.js                              6.24 kB │ gzip:     2.41 kB
+public/build/assets/create-60ca8a13.js                              6.26 kB │ gzip:     2.41 kB
+public/build/assets/create-eb403f5c.js                              6.27 kB │ gzip:     2.41 kB
+public/build/assets/show-b8ec3b4a.js                                6.29 kB │ gzip:     2.36 kB
+public/build/assets/index-ed7fcdbe.js                               6.29 kB │ gzip:     2.50 kB
+public/build/assets/NeededDocumentCreate-b980d492.js                6.34 kB │ gzip:     2.10 kB
+public/build/assets/index-040d977b.js                               6.35 kB │ gzip:     2.70 kB
+public/build/assets/create-c0ab8b58.js                              6.36 kB │ gzip:     2.43 kB
+public/build/assets/index-a4e1d9ac.js                               6.46 kB │ gzip:     2.70 kB
+public/build/assets/dashboard-c2953dbf.js                           6.49 kB │ gzip:     2.36 kB
+public/build/assets/useGodsEyeDrivers-a0f57ec1.js                   6.49 kB │ gzip:     2.61 kB
+public/build/assets/update-0e2cde38.js                              6.51 kB │ gzip:     2.64 kB
+public/build/assets/index-f4c950e6.js                               6.51 kB │ gzip:     2.68 kB
+public/build/assets/StoreBranchQueueList-25f808fc.js                6.52 kB │ gzip:     2.51 kB
+public/build/assets/create-0afb7656.js                              6.54 kB │ gzip:     2.54 kB
+public/build/assets/show-157a2e5d.js                                6.57 kB │ gzip:     2.41 kB
+public/build/assets/create-4bc4c5a3.js                              6.60 kB │ gzip:     2.25 kB
+public/build/assets/show-b24f6431.js                                6.65 kB │ gzip:     2.48 kB
+public/build/assets/index-c3530e2a.js                               6.71 kB │ gzip:     2.72 kB
+public/build/assets/index-a424ce0e.js                               6.75 kB │ gzip:     2.74 kB
+public/build/assets/FoodPromoOffersHelp-dfa3a19b.js                 6.75 kB │ gzip:     2.76 kB
+public/build/assets/failures-f777a203.js                            6.76 kB │ gzip:     3.02 kB
+public/build/assets/index-839799a2.js                               6.77 kB │ gzip:     2.75 kB
+public/build/assets/edit_document-a5b79804.js                       6.78 kB │ gzip:     2.61 kB
+public/build/assets/index-462fb57b.js                               6.86 kB │ gzip:     2.74 kB
+public/build/assets/index-532539f6.js                               6.86 kB │ gzip:     2.75 kB
+public/build/assets/track-9961186f.js                               6.87 kB │ gzip:     3.15 kB
+public/build/assets/index-df10d3b5.js                               6.88 kB │ gzip:     2.35 kB
+public/build/assets/index-12be468b.js                               6.89 kB │ gzip:     2.37 kB
+public/build/assets/index-f3d97dda.js                               6.89 kB │ gzip:     2.75 kB
+public/build/assets/index-27211a1f.js                               6.90 kB │ gzip:     2.75 kB
+public/build/assets/dashboard-691b33d5.js                           6.91 kB │ gzip:     2.43 kB
+public/build/assets/index-e445b4d6.js                               6.92 kB │ gzip:     2.92 kB
+public/build/assets/index-e398d3e4.js                               6.93 kB │ gzip:     2.77 kB
+public/build/assets/placed-a17683e1.js                              6.94 kB │ gzip:     2.85 kB
+public/build/assets/document_upload-76702338.js                     6.95 kB │ gzip:     2.45 kB
+public/build/assets/view-41fa6494.js                                6.98 kB │ gzip:     2.89 kB
+public/build/assets/index-06b29c59.js                               6.98 kB │ gzip:     2.53 kB
+public/build/assets/index-ecd2814d.js                               7.03 kB │ gzip:     2.91 kB
+public/build/assets/index-ebe856be.js                               7.04 kB │ gzip:     2.91 kB
+public/build/assets/index-5a186ccf.js                               7.04 kB │ gzip:     2.79 kB
+public/build/assets/document_upload-21149eb9.js                     7.08 kB │ gzip:     2.45 kB
+public/build/assets/document_upload-62d2aa78.js                     7.08 kB │ gzip:     2.47 kB
+public/build/assets/index-4d9d830f.js                               7.11 kB │ gzip:     2.81 kB
+public/build/assets/index-c4b5e389.js                               7.12 kB │ gzip:     2.81 kB
+public/build/assets/document_upload-5a06e14d.js                     7.14 kB │ gzip:     2.49 kB
+public/build/assets/index-51108bfb.js                               7.15 kB │ gzip:     2.71 kB
+public/build/assets/reviews-6df35fe5.js                             7.21 kB │ gzip:     2.72 kB
+public/build/assets/profile-f3fb3aab.js                             7.22 kB │ gzip:     2.48 kB
+public/build/assets/index-032deadc.js                               7.22 kB │ gzip:     2.66 kB
+public/build/assets/document_upload-c6974e53.js                     7.23 kB │ gzip:     2.50 kB
+public/build/assets/FoodCustomerLayout-e4feb39e.js                  7.24 kB │ gzip:     2.66 kB
+public/build/assets/document_upload-65cf142d.js                     7.26 kB │ gzip:     2.51 kB
+public/build/assets/document_upload-b3497bc0.js                     7.26 kB │ gzip:     2.53 kB
+public/build/assets/get_support-0f140c11.js                         7.28 kB │ gzip:     2.91 kB
+public/build/assets/create-90c610e6.js                              7.32 kB │ gzip:     2.69 kB
+public/build/assets/FoodPayoutHelp-fcb9987e.js                      7.33 kB │ gzip:     2.99 kB
+public/build/assets/profile-f259b3f9.js                             7.35 kB │ gzip:     2.63 kB
+public/build/assets/index-cdf53df2.js                               7.38 kB │ gzip:     3.11 kB
+public/build/assets/create-9a77b9a6.js                              7.38 kB │ gzip:     2.70 kB
+public/build/assets/create-d244c234.js                              7.40 kB │ gzip:     2.70 kB
+public/build/assets/edit-bc9b0eae.js                                7.46 kB │ gzip:     3.00 kB
+public/build/assets/index-a3fbf47f.js                               7.49 kB │ gzip:     2.98 kB
+public/build/assets/useGroceryLocation-c74791ff.js                  7.49 kB │ gzip:     2.79 kB
+public/build/assets/index-8b53ce8a.js                               7.49 kB │ gzip:     2.99 kB
+public/build/assets/index-de90b233.js                               7.50 kB │ gzip:     3.14 kB
+public/build/assets/usePharmacyLocation-c6f90c95.js                 7.50 kB │ gzip:     2.79 kB
+public/build/assets/index-da22f9ad.js                               7.51 kB │ gzip:     3.11 kB
+public/build/assets/index-6e8ea40f.js                               7.64 kB │ gzip:     3.12 kB
+public/build/assets/index-227dc5c4.js                               7.65 kB │ gzip:     2.62 kB
+public/build/assets/index-3be61a8a.js                               7.66 kB │ gzip:     2.78 kB
+public/build/assets/index-e29bd158.js                               7.66 kB │ gzip:     3.00 kB
+public/build/assets/payout-1041cd5c.js                              7.69 kB │ gzip:     3.29 kB
+public/build/assets/index-735db7b4.js                               7.69 kB │ gzip:     2.73 kB
+public/build/assets/index-6ccbcdba.js                               7.70 kB │ gzip:     3.10 kB
+public/build/assets/index-7bf48cb9.js                               7.73 kB │ gzip:     2.67 kB
+public/build/assets/index-71d90b8d.js                               7.77 kB │ gzip:     3.07 kB
+public/build/assets/index-b42868b8.js                               7.77 kB │ gzip:     3.14 kB
+public/build/assets/dashboard-3bd060af.js                           7.79 kB │ gzip:     2.58 kB
+public/build/assets/index-c18da4b2.js                               7.80 kB │ gzip:     2.74 kB
+public/build/assets/index-47ee784f.js                               7.80 kB │ gzip:     3.15 kB
+public/build/assets/item-form-92028d0d.js                           7.80 kB │ gzip:     2.85 kB
+public/build/assets/index-c6c3b951.js                               7.80 kB │ gzip:     3.15 kB
+public/build/assets/index-35cacc11.js                               7.81 kB │ gzip:     3.15 kB
+public/build/assets/profile-56a06146.js                             7.82 kB │ gzip:     2.78 kB
+public/build/assets/profile-45bf51b0.js                             7.82 kB │ gzip:     2.78 kB
+public/build/assets/index-901f24ad.js                               7.83 kB │ gzip:     2.92 kB
+public/build/assets/index-a502c5d4.js                               7.83 kB │ gzip:     2.82 kB
+public/build/assets/faqs-698a7376.js                                7.84 kB │ gzip:     1.98 kB
+public/build/assets/create-b5c158b5.js                              7.85 kB │ gzip:     2.60 kB
+public/build/assets/index-72c6f448.js                               7.86 kB │ gzip:     2.72 kB
+public/build/assets/create-36c46bbd.js                              7.87 kB │ gzip:     2.81 kB
+public/build/assets/create-ae896341.js                              7.91 kB │ gzip:     2.63 kB
+public/build/assets/godseye-aab66076.js                             7.98 kB │ gzip:     3.24 kB
+public/build/assets/index-8a25a885.js                               8.02 kB │ gzip:     2.88 kB
+public/build/assets/index-1f4b8e51.js                               8.04 kB │ gzip:     3.24 kB
+public/build/assets/city-create-3bd18246.js                         8.05 kB │ gzip:     2.94 kB
+public/build/assets/index-cc909082.js                               8.05 kB │ gzip:     3.12 kB
+public/build/assets/index-f5c6cb09.js                               8.07 kB │ gzip:     3.21 kB
+public/build/assets/EntityDocumentUpload-a8dd6d91.js                8.08 kB │ gzip:     2.33 kB
+public/build/assets/index-9968937b.js                               8.10 kB │ gzip:     2.99 kB
+public/build/assets/item-form-92a2c627.js                           8.16 kB │ gzip:     2.93 kB
+public/build/assets/index-cf55995b.js                               8.16 kB │ gzip:     3.32 kB
+public/build/assets/profile-7d817b4a.js                             8.18 kB │ gzip:     2.77 kB
+public/build/assets/staff-2f9dd40f.js                               8.22 kB │ gzip:     3.11 kB
+public/build/assets/staff-a0095a4a.js                               8.24 kB │ gzip:     3.11 kB
+public/build/assets/staff-ce0cb825.js                               8.24 kB │ gzip:     3.11 kB
+public/build/assets/index-ae361c67.js                               8.25 kB │ gzip:     2.89 kB
+public/build/assets/staff-2d12481c.js                               8.29 kB │ gzip:     3.13 kB
+public/build/assets/index-1005c1b4.js                               8.35 kB │ gzip:     3.26 kB
+public/build/assets/index-e995dbb0.js                               8.37 kB │ gzip:     2.84 kB
+public/build/assets/index-71178c2b.js                               8.38 kB │ gzip:     3.10 kB
+public/build/assets/index-609f66ab.js                               8.39 kB │ gzip:     2.97 kB
+public/build/assets/index-c8133e34.js                               8.41 kB │ gzip:     3.11 kB
+public/build/assets/create-2af0a901.js                              8.41 kB │ gzip:     2.87 kB
+public/build/assets/index-cf1a3c12.js                               8.43 kB │ gzip:     3.03 kB
+public/build/assets/create-10db8867.js                              8.44 kB │ gzip:     2.87 kB
+public/build/assets/surge-dae7932c.js                               8.44 kB │ gzip:     3.11 kB
+public/build/assets/EntityDocumentUpload-c4c2b9f3.js                8.50 kB │ gzip:     2.48 kB
+public/build/assets/EntityDocumentUpload-f4b982ab.js                8.51 kB │ gzip:     2.48 kB
+public/build/assets/EntityDocumentUpload-a1bd794a.js                8.51 kB │ gzip:     2.48 kB
+public/build/assets/index-2ea34881.js                               8.53 kB │ gzip:     3.47 kB
+public/build/assets/index-790dc2be.js                               8.55 kB │ gzip:     3.33 kB
+public/build/assets/index-95c76b1d.js                               8.56 kB │ gzip:     3.33 kB
+public/build/assets/index-843b8b9d.js                               8.58 kB │ gzip:     3.35 kB
+public/build/assets/godseye-open-c302cf2f.js                        8.65 kB │ gzip:     3.62 kB
+public/build/assets/index-f4ae2646.js                               8.68 kB │ gzip:     3.37 kB
+public/build/assets/googleMap-ad681647.js                           8.69 kB │ gzip:     3.04 kB
+public/build/assets/update-dcdd043b.js                              8.69 kB │ gzip:     3.30 kB
+public/build/assets/update-a362aea3.js                              8.69 kB │ gzip:     3.30 kB
+public/build/assets/view_in_detail-6e6379c9.js                      8.74 kB │ gzip:     3.49 kB
+public/build/assets/index-da13c8a7.js                               8.74 kB │ gzip:     2.95 kB
+public/build/assets/index-a004d8b8.js                               8.75 kB │ gzip:     3.24 kB
+public/build/assets/index-6c846122.js                               8.76 kB │ gzip:     3.41 kB
+public/build/assets/view_in_detail-31a6bdc2.js                      8.77 kB │ gzip:     3.45 kB
+public/build/assets/view_in_detail-cebf034f.js                      8.79 kB │ gzip:     3.46 kB
+public/build/assets/view_in_details-436a70e3.js                     8.82 kB │ gzip:     3.47 kB
+public/build/assets/product-form-0aa254d5.js                        8.89 kB │ gzip:     2.91 kB
+public/build/assets/create-f2acaa9c.js                              8.90 kB │ gzip:     3.02 kB
+public/build/assets/index-be7e8f80.js                               8.92 kB │ gzip:     3.30 kB
+public/build/assets/document-d0c8ccb8.js                            8.93 kB │ gzip:     2.84 kB
+public/build/assets/index-a5f62ba5.js                               8.95 kB │ gzip:     3.17 kB
+public/build/assets/index-5d336794.js                               9.04 kB │ gzip:     3.35 kB
+public/build/assets/index-62a7abb5.js                               9.05 kB │ gzip:     3.50 kB
+public/build/assets/index-16c65f27.js                               9.08 kB │ gzip:     3.36 kB
+public/build/assets/duty-index-469fabed.js                          9.08 kB │ gzip:     3.22 kB
+public/build/assets/editPage-373fd474.js                            9.10 kB │ gzip:     3.40 kB
+public/build/assets/index-482f385a.js                               9.12 kB │ gzip:     3.44 kB
+public/build/assets/StoreOwnerQueueList-7710fe32.js                 9.13 kB │ gzip:     3.36 kB
+public/build/assets/index-308752ce.js                               9.15 kB │ gzip:     3.65 kB
+public/build/assets/new-d618d75f.js                                 9.15 kB │ gzip:     3.74 kB
+public/build/assets/RideDossierSections-d76d7748.js                 9.18 kB │ gzip:     2.85 kB
+public/build/assets/create-f5dad867.js                              9.20 kB │ gzip:     3.11 kB
+public/build/assets/create-ec8e1d6d.js                              9.21 kB │ gzip:     2.99 kB
+public/build/assets/index-89314981.js                               9.21 kB │ gzip:     3.57 kB
+public/build/assets/index-4836d793.js                               9.24 kB │ gzip:     3.20 kB
+public/build/assets/index-16c4c3cc.js                               9.31 kB │ gzip:     3.55 kB
+public/build/assets/index-d720760d.js                               9.34 kB │ gzip:     3.30 kB
+public/build/assets/index-47e18143.js                               9.35 kB │ gzip:     3.30 kB
+public/build/assets/update-c294cfd2.js                              9.35 kB │ gzip:     3.33 kB
+public/build/assets/update-fe9a1923.js                              9.35 kB │ gzip:     3.33 kB
+public/build/assets/create-51dfd1a9.js                              9.35 kB │ gzip:     2.98 kB
+public/build/assets/index-7d1e9c4e.js                               9.36 kB │ gzip:     3.20 kB
+public/build/assets/EntityDocuments-d31eeac6.js                     9.36 kB │ gzip:     2.75 kB
+public/build/assets/EntityDocuments-69e9e720.js                     9.38 kB │ gzip:     2.75 kB
+public/build/assets/EntityDocuments-1e53d24a.js                     9.38 kB │ gzip:     2.75 kB
+public/build/assets/edit-b1e611c2.js                                9.39 kB │ gzip:     3.25 kB
+public/build/assets/index-1d0898f1.js                               9.41 kB │ gzip:     2.65 kB
+public/build/assets/referralTranslation-34e37496.js                 9.42 kB │ gzip:     3.03 kB
+public/build/assets/index-ad0d513b.js                               9.46 kB │ gzip:     3.21 kB
+public/build/assets/index-8de62fb9.js                               9.46 kB │ gzip:     3.37 kB
+public/build/assets/create-70fb4410.js                              9.47 kB │ gzip:     3.21 kB
+public/build/assets/create-e38fb33b.js                              9.47 kB │ gzip:     3.21 kB
+public/build/assets/profile-2a3bea6a.js                             9.47 kB │ gzip:     3.34 kB
+public/build/assets/index-6b732e41.js                               9.48 kB │ gzip:     3.22 kB
+public/build/assets/EcListing-a1e27ede.js                           9.48 kB │ gzip:     3.62 kB
+public/build/assets/RideEarningsSplit-08f0b445.js                   9.49 kB │ gzip:     2.88 kB
+public/build/assets/index-7b0d6b7d.js                               9.51 kB │ gzip:     3.47 kB
+public/build/assets/index-5ab6142c.js                               9.55 kB │ gzip:     3.77 kB
+public/build/assets/index-adf86961.js                               9.55 kB │ gzip:     3.78 kB
+public/build/assets/index-5cefddfd.js                               9.57 kB │ gzip:     3.60 kB
+public/build/assets/create-11289f13.js                              9.59 kB │ gzip:     2.75 kB
+public/build/assets/open-view-620f1ace.js                           9.65 kB │ gzip:     3.89 kB
+public/build/assets/index-66f3c982.js                               9.67 kB │ gzip:     3.17 kB
+public/build/assets/index-36dfb0e7.js                               9.68 kB │ gzip:     3.82 kB
+public/build/assets/dashboard-78bf1ab3.js                           9.69 kB │ gzip:     2.74 kB
+public/build/assets/show-20b25fc6.js                                9.69 kB │ gzip:     3.72 kB
+public/build/assets/index-9784c874.js                               9.71 kB │ gzip:     3.68 kB
+public/build/assets/product-form-fa47c0f1.js                        9.72 kB │ gzip:     3.05 kB
+public/build/assets/create-c9d75caa.js                              9.73 kB │ gzip:     3.68 kB
+public/build/assets/index-1168dc0a.js                               9.74 kB │ gzip:     2.94 kB
+public/build/assets/index-6cfb7042.js                               9.83 kB │ gzip:     3.70 kB
+public/build/assets/index-0d168c92.js                               9.84 kB │ gzip:     2.99 kB
+public/build/assets/edit-b5954c55.js                                9.85 kB │ gzip:     3.87 kB
+public/build/assets/create-53732199.js                              9.86 kB │ gzip:     3.32 kB
+public/build/assets/index-f0f37332.js                               9.90 kB │ gzip:     3.75 kB
+public/build/assets/update-2bf3a00a.js                              9.94 kB │ gzip:     3.50 kB
+public/build/assets/update-972b828a.js                              9.94 kB │ gzip:     3.50 kB
+public/build/assets/index-51d4bbcd.js                               9.96 kB │ gzip:     3.53 kB
+public/build/assets/index-f7a62ee2.js                              10.02 kB │ gzip:     3.54 kB
+public/build/assets/index-af934235.js                              10.03 kB │ gzip:     3.80 kB
+public/build/assets/index-04ae4211.js                              10.05 kB │ gzip:     3.80 kB
+public/build/assets/create_ticket-36ffefb8.js                      10.05 kB │ gzip:     3.82 kB
+public/build/assets/index-5e10decd.js                              10.06 kB │ gzip:     3.73 kB
+public/build/assets/create-453ae98d.js                             10.09 kB │ gzip:     2.92 kB
+public/build/assets/index-b87a4b68.js                              10.10 kB │ gzip:     3.92 kB
+public/build/assets/create-0ae88b92.js                             10.11 kB │ gzip:     2.93 kB
+public/build/assets/create-ac38b23c.js                             10.11 kB │ gzip:     2.93 kB
+public/build/assets/index-103e9065.js                              10.11 kB │ gzip:     3.59 kB
+public/build/assets/update-d818b558.js                             10.12 kB │ gzip:     3.52 kB
+public/build/assets/index-8d03c556.js                              10.15 kB │ gzip:     3.62 kB
+public/build/assets/index-c54ffd3c.js                              10.16 kB │ gzip:     3.62 kB
+public/build/assets/create-604b29f6.js                             10.16 kB │ gzip:     3.37 kB
+public/build/assets/index-9fd0894b.js                              10.24 kB │ gzip:     2.90 kB
+public/build/assets/update-a43aa7ea.js                             10.24 kB │ gzip:     3.48 kB
+public/build/assets/update-025816dd.js                             10.24 kB │ gzip:     3.53 kB
+public/build/assets/create-c79caa8d.js                             10.29 kB │ gzip:     3.32 kB
+public/build/assets/create-9a9bb7b7.js                             10.29 kB │ gzip:     2.97 kB
+public/build/assets/create-f6631c4e.js                             10.32 kB │ gzip:     3.83 kB
+public/build/assets/track-6bd169f6.js                              10.35 kB │ gzip:     4.48 kB
+public/build/assets/item-customize-4926a9d6.js                     10.37 kB │ gzip:     3.36 kB
+public/build/assets/item-customize-9b035e09.js                     10.40 kB │ gzip:     3.35 kB
+public/build/assets/index-09a95866.js                              10.41 kB │ gzip:     3.28 kB
+public/build/assets/update-98a4d656.js                             10.43 kB │ gzip:     3.55 kB
+public/build/assets/create-da56a35b.js                             10.44 kB │ gzip:     3.69 kB
+public/build/assets/index-973ed563.js                              10.53 kB │ gzip:     2.94 kB
+public/build/assets/assign-9420ee1b.js                             10.55 kB │ gzip:     4.03 kB
+public/build/assets/index-3b309306.js                              10.56 kB │ gzip:     3.73 kB
+public/build/assets/index-9b170912.js                              10.59 kB │ gzip:     3.76 kB
+public/build/assets/price-62c87f5e.js                              10.59 kB │ gzip:     4.74 kB
+public/build/assets/index-7e80cc78.js                              10.67 kB │ gzip:     4.16 kB
+public/build/assets/index-aa7db9ec.js                              10.69 kB │ gzip:     3.91 kB
+public/build/assets/update-4df18570.js                             10.71 kB │ gzip:     3.78 kB
+public/build/assets/show-02f82587.js                               10.75 kB │ gzip:     3.68 kB
+public/build/assets/view_profile-997d77d0.js                       10.75 kB │ gzip:     3.76 kB
+public/build/assets/document-0c3b45c3.js                           10.80 kB │ gzip:     3.57 kB
+public/build/assets/index-69ac3bd0.js                              10.81 kB │ gzip:     3.68 kB
+public/build/assets/document-7a5996ec.js                           10.86 kB │ gzip:     3.54 kB
+public/build/assets/index-b99c48f5.js                              10.89 kB │ gzip:     4.23 kB
+public/build/assets/index-60476b4a.js                              10.91 kB │ gzip:     4.02 kB
+public/build/assets/update-4bc9c34b.js                             10.92 kB │ gzip:     3.66 kB
+public/build/assets/index-0ef4c182.js                              10.94 kB │ gzip:     3.96 kB
+public/build/assets/index-315e7a48.js                              10.95 kB │ gzip:     4.02 kB
+public/build/assets/index-2c2a6664.js                              11.02 kB │ gzip:     3.79 kB
+public/build/assets/index-e4747b86.js                              11.02 kB │ gzip:     3.96 kB
+public/build/assets/create-e0cbe6eb.js                             11.04 kB │ gzip:     3.09 kB
+public/build/assets/document-1d73f908.js                           11.10 kB │ gzip:     3.61 kB
+public/build/assets/document-4ba1e511.js                           11.12 kB │ gzip:     3.61 kB
+public/build/assets/index-bcf1afa2.js                              11.13 kB │ gzip:     4.10 kB
+public/build/assets/index-beaaa486.js                              11.14 kB │ gzip:     4.10 kB
+public/build/assets/index-59fa4052.js                              11.17 kB │ gzip:     4.08 kB
+public/build/assets/index-50a28ee1.js                              11.18 kB │ gzip:     3.80 kB
+public/build/assets/document-85b6147e.js                           11.23 kB │ gzip:     3.92 kB
+public/build/assets/document-2c3e4212.js                           11.23 kB │ gzip:     3.92 kB
+public/build/assets/owner_payment_history-8992ea17.js              11.27 kB │ gzip:     3.64 kB
+public/build/assets/permission-8286bbee.js                         11.29 kB │ gzip:     3.99 kB
+public/build/assets/assign-open-68ed419d.js                        11.31 kB │ gzip:     4.35 kB
+public/build/assets/create-feaea753.js                             11.34 kB │ gzip:     3.36 kB
+public/build/assets/product-form-472cff2b.js                       11.35 kB │ gzip:     3.35 kB
+public/build/assets/EntityDocuments-c761b763.js                    11.36 kB │ gzip:     2.98 kB
+public/build/assets/create-280b0af3.js                             11.36 kB │ gzip:     3.36 kB
+public/build/assets/create-11b93973.js                             11.37 kB │ gzip:     3.36 kB
+public/build/assets/index-7da2361b.js                              11.43 kB │ gzip:     4.45 kB
+public/build/assets/document-3830f706.js                           11.47 kB │ gzip:     3.78 kB
+public/build/assets/deletedIndex-72b6aa1e.js                       11.47 kB │ gzip:     3.96 kB
+public/build/assets/index-bacdb374.js                              11.51 kB │ gzip:     3.81 kB
+public/build/assets/index-0bc2fcab.js                              11.52 kB │ gzip:     3.81 kB
+public/build/assets/document-ae1582dc.js                           11.65 kB │ gzip:     3.86 kB
+public/build/assets/document-667e3389.js                           11.65 kB │ gzip:     4.01 kB
+public/build/assets/index-677fb48b.js                              11.70 kB │ gzip:     4.23 kB
+public/build/assets/index-adc84bda.js                              11.80 kB │ gzip:     4.03 kB
+public/build/assets/index-7af3f956.js                              11.82 kB │ gzip:     2.97 kB
+public/build/assets/view_ticket-f45bd126.js                        11.82 kB │ gzip:     4.11 kB
+public/build/assets/create-027016e2.js                             11.82 kB │ gzip:     3.59 kB
+public/build/assets/index-83ce295c.js                              11.86 kB │ gzip:     4.19 kB
+public/build/assets/create-854b8e5d.js                             11.95 kB │ gzip:     3.63 kB
+public/build/assets/index-14af40b2.js                              12.02 kB │ gzip:     3.44 kB
+public/build/assets/index-3c1eafec.js                              12.02 kB │ gzip:     3.44 kB
+public/build/assets/index-89c21a94.js                              12.03 kB │ gzip:     4.28 kB
+public/build/assets/index-6d047f13.js                              12.14 kB │ gzip:     4.36 kB
+public/build/assets/index-62bdce76.js                              12.18 kB │ gzip:     4.17 kB
+public/build/assets/index-dd1bfbe3.js                              12.20 kB │ gzip:     4.09 kB
+public/build/assets/index-f876ac38.js                              12.20 kB │ gzip:     4.18 kB
+public/build/assets/index-62ef9ea0.js                              12.24 kB │ gzip:     4.28 kB
+public/build/assets/index-9871e9f0.js                              12.29 kB │ gzip:     4.24 kB
+public/build/assets/individual-index-6f1f8540.js                   12.30 kB │ gzip:     4.50 kB
+public/build/assets/index-a26b8825.js                              12.31 kB │ gzip:     4.24 kB
+public/build/assets/index-0456182a.js                              12.35 kB │ gzip:     4.14 kB
+public/build/assets/index-9ddd4d44.js                              12.36 kB │ gzip:     4.10 kB
+public/build/assets/dispatchHorizontal-b594edfa.js                 12.42 kB │ gzip:     3.93 kB
+public/build/assets/view-7e409154.js                               12.47 kB │ gzip:     3.78 kB
+public/build/assets/create-d3dbfb7d.js                             12.49 kB │ gzip:     3.51 kB
+public/build/assets/assign-f25c272f.js                             12.50 kB │ gzip:     4.60 kB
+public/build/assets/index-d172f2b4.js                              12.53 kB │ gzip:     4.30 kB
+public/build/assets/index-d32cd551.js                              12.53 kB │ gzip:     4.12 kB
+public/build/assets/create-2113a1ab.js                             12.58 kB │ gzip:     4.08 kB
+public/build/assets/index-2b67cc95.js                              12.71 kB │ gzip:     4.22 kB
+public/build/assets/create-b07953f2.js                             12.76 kB │ gzip:     3.82 kB
+public/build/assets/settings-17813cae.js                           12.76 kB │ gzip:     3.41 kB
+public/build/assets/index-0574f9ea.js                              12.83 kB │ gzip:     4.32 kB
+public/build/assets/create-30dc1111.js                             12.84 kB │ gzip:     3.71 kB
+public/build/assets/index-9ecb1ff1.js                              12.84 kB │ gzip:     4.33 kB
+public/build/assets/EcommerceCustomerLayout-8510da33.js            12.85 kB │ gzip:     4.77 kB
+public/build/assets/index-30512f8d.js                              12.87 kB │ gzip:     4.43 kB
+public/build/assets/product-form-e25ebe64.js                       12.90 kB │ gzip:     3.60 kB
+public/build/assets/index-7110f295.js                              12.93 kB │ gzip:     4.36 kB
+public/build/assets/index-dfb89449.js                              13.00 kB │ gzip:     4.42 kB
+public/build/assets/index-b043ded6.js                              13.02 kB │ gzip:     4.42 kB
+public/build/assets/open-create-61861cad.js                        13.03 kB │ gzip:     4.04 kB
+public/build/assets/create-1d0f4a55.js                             13.03 kB │ gzip:     3.83 kB
+public/build/assets/index-347f385f.js                              13.18 kB │ gzip:     4.45 kB
+public/build/assets/index-f00726c3.js                              13.23 kB │ gzip:     4.45 kB
+public/build/assets/assign-open-30d1afcb.js                        13.27 kB │ gzip:     4.92 kB
+public/build/assets/singlelandingfooter-4aa00fa2.js                13.33 kB │ gzip:     4.15 kB
+public/build/assets/index-3f4fcfd9.js                              13.34 kB │ gzip:     4.43 kB
+public/build/assets/index-df9d6877.js                              13.39 kB │ gzip:     4.50 kB
+public/build/assets/index-9d1ec79d.js                              13.45 kB │ gzip:     4.31 kB
+public/build/assets/deleted_users-338f3bff.js                      13.58 kB │ gzip:     4.43 kB
+public/build/assets/open-edit-52a27418.js                          13.60 kB │ gzip:     4.29 kB
+public/build/assets/index-4cfbcb1d.js                              13.60 kB │ gzip:     4.64 kB
+public/build/assets/index-35c69352.js                              13.63 kB │ gzip:     5.03 kB
+public/build/assets/create-59e40f16.js                             13.64 kB │ gzip:     3.38 kB
+public/build/assets/index-e4a5e6de.js                              13.65 kB │ gzip:     4.65 kB
+public/build/assets/index-0c85c47f.js                              13.66 kB │ gzip:     4.56 kB
+public/build/assets/create-7b316188.js                             13.73 kB │ gzip:     4.13 kB
+public/build/assets/create-db8babb3.js                             13.77 kB │ gzip:     4.29 kB
+public/build/assets/view-083da8e2.js                               13.81 kB │ gzip:     4.33 kB
+public/build/assets/view-59ae390a.js                               13.81 kB │ gzip:     4.33 kB
+public/build/assets/index-48ee1e55.js                              13.93 kB │ gzip:     4.66 kB
+public/build/assets/index-663e3c65.js                              14.02 kB │ gzip:     4.60 kB
+public/build/assets/view_ticket-b097055e.js                        14.08 kB │ gzip:     4.80 kB
+public/build/assets/index-e29e38c2.js                              14.19 kB │ gzip:     3.92 kB
+public/build/assets/create-ad9f9fd1.js                             14.24 kB │ gzip:     4.55 kB
+public/build/assets/create-5ec417ab.js                             14.25 kB │ gzip:     4.56 kB
+public/build/assets/create-273e1c65.js                             14.25 kB │ gzip:     4.55 kB
+public/build/assets/update-7f43ceb4.js                             14.27 kB │ gzip:     4.39 kB
+public/build/assets/update-e1fe3ff0.js                             14.27 kB │ gzip:     4.39 kB
+public/build/assets/update-a99f41c1.js                             14.27 kB │ gzip:     4.39 kB
+public/build/assets/update-219eee63.js                             14.27 kB │ gzip:     4.39 kB
+public/build/assets/update-4de84ed3.js                             14.27 kB │ gzip:     4.39 kB
+public/build/assets/godseye-4fdab816.js                            14.31 kB │ gzip:     5.05 kB
+public/build/assets/index-24ddb828.js                              14.32 kB │ gzip:     5.02 kB
+public/build/assets/history-230bb0fa.js                            14.46 kB │ gzip:     4.64 kB
+public/build/assets/history-d2ede946.js                            14.60 kB │ gzip:     4.77 kB
+public/build/assets/index-f6c3a1a9.js                              14.69 kB │ gzip:     4.87 kB
+public/build/assets/index-13bc2221.js                              14.85 kB │ gzip:     5.12 kB
+public/build/assets/show-c33178cb.js                               14.86 kB │ gzip:     4.95 kB
+public/build/assets/CustomerLoginForm-92bb4bd8.js                  14.86 kB │ gzip:     4.91 kB
+public/build/assets/index-51f3e74a.js                              15.07 kB │ gzip:     5.22 kB
+public/build/assets/godseye-open-d9044c58.js                       15.18 kB │ gzip:     5.44 kB
+public/build/assets/deletedIndex-bd75679d.js                       15.30 kB │ gzip:     5.16 kB
+public/build/assets/show-07fe6fe1.js                               15.39 kB │ gzip:     5.09 kB
+public/build/assets/create-d7ac2a7e.js                             15.42 kB │ gzip:     4.61 kB
+public/build/assets/LoginGateModal-19f8d3a8.js                     15.49 kB │ gzip:     5.05 kB
+public/build/assets/create-d2fcaa09.js                             15.50 kB │ gzip:     4.75 kB
+public/build/assets/create-3ab0b4d0.js                             15.51 kB │ gzip:     4.72 kB
+public/build/assets/edit-2b0d0002.js                               15.65 kB │ gzip:     4.68 kB
+public/build/assets/index-542aa4a7.js                              15.86 kB │ gzip:     4.92 kB
+public/build/assets/index-4b4a4ebf.js                              15.87 kB │ gzip:     4.79 kB
+public/build/assets/index-ba28384a.js                              15.91 kB │ gzip:     5.20 kB
+public/build/assets/index-8b7ef99b.js                              15.98 kB │ gzip:     4.47 kB
+public/build/assets/create-7e795a3f.js                             16.15 kB │ gzip:     4.87 kB
+public/build/assets/create-757acb42.js                             16.16 kB │ gzip:     4.87 kB
+public/build/assets/index-3c93f8ed.js                              16.32 kB │ gzip:     5.78 kB
+public/build/assets/index-88aee8d8.js                              16.33 kB │ gzip:     5.30 kB
+public/build/assets/test-56e7ea50.js                               16.37 kB │ gzip:     4.45 kB
+public/build/assets/create-b09dba23.js                             16.42 kB │ gzip:     4.95 kB
+public/build/assets/index-d9b77471.js                              16.62 kB │ gzip:     4.99 kB
+public/build/assets/assign-906d0cab.js                             16.67 kB │ gzip:     5.58 kB
+public/build/assets/assign-392546ee.js                             16.70 kB │ gzip:     5.58 kB
+public/build/assets/index-5b110cd9.js                              16.72 kB │ gzip:     3.96 kB
+public/build/assets/index-20736f64.js                              16.88 kB │ gzip:     5.57 kB
+public/build/assets/index-1aff6be7.js                              17.16 kB │ gzip:     5.35 kB
+public/build/assets/index-791d40fb.js                              17.19 kB │ gzip:     5.35 kB
+public/build/assets/index-6ba55b8f.js                              17.24 kB │ gzip:     5.15 kB
+public/build/assets/index-61dffdae.js                              17.25 kB │ gzip:     5.37 kB
+public/build/assets/index-ff23cf26.js                              17.26 kB │ gzip:     5.38 kB
+public/build/assets/individual-index-ef1e0f6e.js                   17.30 kB │ gzip:     4.50 kB
+public/build/assets/index-747b477e.js                              17.38 kB │ gzip:     5.43 kB
+public/build/assets/index-6e532601.js                              17.38 kB │ gzip:     5.96 kB
+public/build/assets/create-234f421b.js                             17.43 kB │ gzip:     5.08 kB
+public/build/assets/index-9649fae4.js                              17.44 kB │ gzip:     5.44 kB
+public/build/assets/assign-open-934890ca.js                        17.44 kB │ gzip:     5.92 kB
+public/build/assets/index-985b6fdb.js                              17.47 kB │ gzip:     5.69 kB
+public/build/assets/assign-open-cff135d0.js                        17.48 kB │ gzip:     5.92 kB
+public/build/assets/index-1ea8c2b4.js                              17.62 kB │ gzip:     5.75 kB
+public/build/assets/create-5f0afbaa.js                             18.15 kB │ gzip:     5.21 kB
+public/build/assets/EcommerceProductForm-0270f264.js               18.33 kB │ gzip:     5.76 kB
+public/build/assets/create-7ad396e7.js                             18.36 kB │ gzip:     5.60 kB
+public/build/assets/index-f082db9b.js                              18.48 kB │ gzip:     4.47 kB
+public/build/assets/create-96093a2e.js                             18.53 kB │ gzip:     5.32 kB
+public/build/assets/index-3d896498.js                              18.54 kB │ gzip:     5.76 kB
+public/build/assets/index-cb33098c.js                              18.67 kB │ gzip:     5.67 kB
+public/build/assets/index-3a539b99.js                              18.70 kB │ gzip:     3.98 kB
+public/build/assets/index-868dbc0c.js                              18.74 kB │ gzip:     5.71 kB
+public/build/assets/index-0fae4563.js                              18.85 kB │ gzip:     6.07 kB
+public/build/assets/index-7942667d.js                              18.86 kB │ gzip:     5.90 kB
+public/build/assets/edit-818071ee.js                               18.90 kB │ gzip:     5.86 kB
+public/build/assets/index-1c45161d.js                              19.22 kB │ gzip:     6.61 kB
+public/build/assets/historyView-open-23a7b058.js                   19.72 kB │ gzip:     5.94 kB
+public/build/assets/show-94f5d989.js                               19.81 kB │ gzip:     6.35 kB
+public/build/assets/update-28aa94c5.js                             20.19 kB │ gzip:     4.97 kB
+public/build/assets/index-422aa31c.js                              20.42 kB │ gzip:     6.46 kB
+public/build/assets/historyView-b0dfeda0.js                        20.69 kB │ gzip:     6.31 kB
+public/build/assets/index-befa55f2.js                              20.69 kB │ gzip:     4.48 kB
+public/build/assets/index-6e75f2ca.js                              20.89 kB │ gzip:     6.39 kB
+public/build/assets/edit-7788ead9.js                               20.96 kB │ gzip:     5.81 kB
+public/build/assets/show-e773090b.js                               21.09 kB │ gzip:     7.69 kB
+public/build/assets/GroceryStorePortalLayout-becddada.js           21.12 kB │ gzip:     6.91 kB
+public/build/assets/view-bbfa3b37.js                               21.12 kB │ gzip:     5.49 kB
+public/build/assets/create-b04b4c4b.js                             21.15 kB │ gzip:     6.46 kB
+public/build/assets/driverIndex-0750e03b.js                        21.21 kB │ gzip:     4.48 kB
+public/build/assets/godseye-70091c87.js                            21.24 kB │ gzip:     6.91 kB
+public/build/assets/BulkImportPanel-25513293.js                    21.31 kB │ gzip:     7.92 kB
+public/build/assets/StorePortalLayout-ef46a416.js                  21.31 kB │ gzip:     6.91 kB
+public/build/assets/index-5eb43e7d.js                              21.33 kB │ gzip:     6.18 kB
+public/build/assets/PharmacyStorePortalLayout-5334975d.js          21.49 kB │ gzip:     6.97 kB
+public/build/assets/index-5e8715ba.js                              21.69 kB │ gzip:     4.41 kB
+public/build/assets/browse-1fbe62d8.js                             21.85 kB │ gzip:     7.38 kB
+public/build/assets/view_profile-7f9f431f.js                       22.11 kB │ gzip:     6.16 kB
+public/build/assets/godseye-open-8673d13d.js                       22.38 kB │ gzip:     7.56 kB
+public/build/assets/show-e2c88e17.js                               22.66 kB │ gzip:     7.59 kB
+public/build/assets/individual-index-689f76e7.js                   23.10 kB │ gzip:     5.54 kB
+public/build/assets/index-c93a3c60.js                              23.24 kB │ gzip:     6.75 kB
+public/build/assets/index-20277e23.js                              23.38 kB │ gzip:     4.99 kB
+public/build/assets/index-36ae9733.js                              23.42 kB │ gzip:     5.01 kB
+public/build/assets/index-ccfd5cbe.js                              23.45 kB │ gzip:     4.95 kB
+public/build/assets/userdashboard-0dd2ec4d.js                      23.58 kB │ gzip:     4.96 kB
+public/build/assets/index-db56e8d0.js                              23.59 kB │ gzip:     7.18 kB
+public/build/assets/dashboard-c4e3b473.js                          23.72 kB │ gzip:     6.36 kB
+public/build/assets/create-0ce2889e.js                             23.75 kB │ gzip:     5.13 kB
+public/build/assets/index-35979c69.js                              23.83 kB │ gzip:     7.10 kB
+public/build/assets/index-e41a2222.js                              24.01 kB │ gzip:     7.12 kB
+public/build/assets/index-ba40293b.js                              24.16 kB │ gzip:     7.06 kB
+public/build/assets/index-bb110980.js                              24.73 kB │ gzip:     7.12 kB
+public/build/assets/show-da91ab23.js                               24.77 kB │ gzip:     7.25 kB
+public/build/assets/show-c4a2fcdd.js                               24.86 kB │ gzip:     7.39 kB
+public/build/assets/overall-menu-188c40ff.js                       25.09 kB │ gzip:     4.16 kB
+public/build/assets/view_profile-0cd736dc.js                       25.27 kB │ gzip:     7.31 kB
+public/build/assets/create-62f0e0ab.js                             25.38 kB │ gzip:     5.27 kB
+public/build/assets/index-c2941ddf.js                              25.62 kB │ gzip:     5.93 kB
+public/build/assets/open-view-60035e3b.js                          26.18 kB │ gzip:     6.44 kB
+public/build/assets/pricing-fd9d295e.js                            26.57 kB │ gzip:     3.22 kB
+public/build/assets/show-12badece.js                               26.71 kB │ gzip:     7.76 kB
+public/build/assets/settings-273afb6c.js                           26.80 kB │ gzip:     6.61 kB
+public/build/assets/index-75881608.js                              27.85 kB │ gzip:     9.22 kB
+public/build/assets/index-03da1b88.js                              27.91 kB │ gzip:     8.18 kB
+public/build/assets/index-801b5bb5.js                              28.54 kB │ gzip:     7.19 kB
+public/build/assets/create-623fe1eb.js                             30.04 kB │ gzip:     6.90 kB
+public/build/assets/dashboard-7b235ae2.js                          30.73 kB │ gzip:     7.75 kB
+public/build/assets/open-booking-2e4d041d.js                       31.43 kB │ gzip:     9.97 kB
+public/build/assets/index-1c3af9de.js                              31.68 kB │ gzip:     6.74 kB
+public/build/assets/dashboard-cfb735a6.js                          31.96 kB │ gzip:     7.94 kB
+public/build/assets/dashboard-a502961b.js                          32.69 kB │ gzip:     7.63 kB
+public/build/assets/classic-a35dd6bc.js                            32.96 kB │ gzip:     6.55 kB
+public/build/assets/booking-5fa17195.js                            33.37 kB │ gzip:    10.48 kB
+public/build/assets/view_profile-57efb2ba.js                       33.44 kB │ gzip:     8.99 kB
+public/build/assets/open-view_profile-81cd2f83.js                  33.70 kB │ gzip:     9.22 kB
+public/build/assets/open-track-request-ac9ca32d.js                 33.79 kB │ gzip:     8.14 kB
+public/build/assets/view-b72a302e.js                               33.95 kB │ gzip:     8.08 kB
+public/build/assets/open-view-17f0c251.js                          34.34 kB │ gzip:     8.12 kB
+public/build/assets/track-request-064f62b4.js                      34.65 kB │ gzip:     8.50 kB
+public/build/assets/view-66ff4dfb.js                               35.23 kB │ gzip:     8.37 kB
+public/build/assets/open-view-a099ee8d.js                          35.56 kB │ gzip:     8.37 kB
+public/build/assets/view-ecce4e68.js                               35.58 kB │ gzip:     8.44 kB
+public/build/assets/open-view-261b6ab4.js                          35.90 kB │ gzip:     8.44 kB
+public/build/assets/show-b2c18aab.js                               36.18 kB │ gzip:     8.94 kB
+public/build/assets/show-af3d993f.js                               36.23 kB │ gzip:     8.92 kB
+public/build/assets/show-33553b3a.js                               36.24 kB │ gzip:     8.94 kB
+public/build/assets/index-966473a1.js                              36.54 kB │ gzip:    10.05 kB
+public/build/assets/index-bae7004b.js                              36.66 kB │ gzip:    10.06 kB
+public/build/assets/settings-eb89c7eb.js                           40.71 kB │ gzip:     9.50 kB
+public/build/assets/settings-64ce4aeb.js                           41.00 kB │ gzip:     9.51 kB
+public/build/assets/show-c4a5cc54.js                               43.34 kB │ gzip:    12.59 kB
+public/build/assets/open-dispatch-328a3dfe.js                      43.93 kB │ gzip:    12.54 kB
+public/build/assets/driver_invoice_edit-6651643f.js                44.00 kB │ gzip:     7.76 kB
+public/build/assets/dispatch-71cfe064.js                           44.10 kB │ gzip:    12.80 kB
+public/build/assets/home-353d0860.js                               44.18 kB │ gzip:    11.97 kB
+public/build/assets/settings-2124f9db.js                           44.67 kB │ gzip:    10.93 kB
+public/build/assets/create-328cf1f6.js                             44.72 kB │ gzip:     9.10 kB
+public/build/assets/dispatch-6ecb88d0.js                           46.20 kB │ gzip:    13.05 kB
+public/build/assets/open-dispatch-bc049e8c.js                      46.44 kB │ gzip:    13.21 kB
+public/build/assets/view_profile-ee4b1894.js                       47.03 kB │ gzip:    11.07 kB
+public/build/assets/view_profile-de126e82.js                       47.55 kB │ gzip:    11.19 kB
+public/build/assets/open_view_profile-bf015157.js                  48.08 kB │ gzip:    11.51 kB
+public/build/assets/open-view_profile-9e778cf7.js                  48.57 kB │ gzip:    11.60 kB
+public/build/assets/advanced-booking-4f385c93.js                   49.66 kB │ gzip:    13.45 kB
+public/build/assets/view_profile-ca0e96cc.js                       50.04 kB │ gzip:    12.09 kB
+public/build/assets/open-view_profile-98d008d7.js                  50.99 kB │ gzip:    12.39 kB
+public/build/assets/view_profile-f366425f.js                       51.10 kB │ gzip:    12.39 kB
+public/build/assets/open-view_profile-f8e4c8c0.js                  51.78 kB │ gzip:    12.64 kB
+public/build/assets/user_invoice_edit-146c3271.js                  52.95 kB │ gzip:     8.08 kB
+public/build/assets/agentmain-7cb3ad96.js                          54.08 kB │ gzip:    10.33 kB
+public/build/assets/dispatchPromain-36179f8d.js                    54.67 kB │ gzip:    10.45 kB
+public/build/assets/open-dispatch-e1f9ae82.js                      56.18 kB │ gzip:    15.66 kB
+public/build/assets/open-dispatch-b85d3e73.js                      56.33 kB │ gzip:    15.74 kB
+public/build/assets/dispatch-new-565686b7.js                       56.53 kB │ gzip:    15.04 kB
+public/build/assets/dispatch-new-941deb66.js                       56.73 kB │ gzip:    15.10 kB
+public/build/assets/dispatch-41b8d42b.js                           56.75 kB │ gzip:    15.87 kB
+public/build/assets/dispatch-28bc6ae2.js                           56.88 kB │ gzip:    15.92 kB
+public/build/assets/driver_view_profile-e018c705.js                57.82 kB │ gzip:    14.50 kB
+public/build/assets/driver_open_view_profile-19d5f10a.js           57.90 kB │ gzip:    14.55 kB
+public/build/assets/index-95eea812.js                              64.63 kB │ gzip:    10.31 kB
+public/build/assets/index-3aa1952d.js                              90.16 kB │ gzip:    12.42 kB
+public/build/assets/main-76891cf4.js                              210.10 kB │ gzip:    32.01 kB
+public/build/assets/app-ff6c238f.js                               326.79 kB │ gzip:    25.63 kB
+public/build/assets/vendor-9bcbcf02.js                          8,921.18 kB │ gzip: 2,329.07 kB
+
+(!) Some chunks are larger than 4000 kBs after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2m 31s

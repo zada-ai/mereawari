@@ -45,8 +45,8 @@ driver_radius: Number,
 result: Object,
 baseUrl:String,
 isReassign: {
-    type: Boolean,
-    default: false,
+  type: Boolean,
+  default: false,
 },
 },
 
@@ -73,7 +73,6 @@ methods: {
           /* Read more about handling dismissals below */
           result.dismiss === Swal.DismissReason.timer
         ) {
-          console.log("I was closed by the timer"); // eslint-disable-line
         }
       });
     },
@@ -118,7 +117,6 @@ const assignDriver = async (driver) => {
       Swal.fire(t('success'), t('users_assigned_successfully'), 'success');
     } else {
       Swal.fire(t('Warning'),response.data.message , 'warning');
-      console.log( response );
     }
   } catch (error) {
     Swal.fire(t('Warning'), response.data.message, 'warning');
@@ -151,8 +149,6 @@ if(driverSearch.value.length > 0 && driver.name) {
 
 if (driverLocation && searchIncludes) {
 const distance = calculateDistance(result.value.pick_lat, result.value.pick_lng, driverLocation.lat, driverLocation.lon);
-console.log("distance",distance);
-console.log("driver_radius.value",driver_radius.value);
 if (distance <= driver_radius.value && driver.is_available && driver.is_active && driver.vehicle_types.includes(result.value.vehicle_type_id)) {
 fleetDrivers.value.push(driver);
 

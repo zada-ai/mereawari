@@ -22,7 +22,7 @@ class DriverFilter implements FilterContract {
 			'approve','service_location_id','transport_type','vehicle_type',
             'owner_id','fleet_vehicle_type','driver_id','driver_service_location',
             'upload_pending','document_status','subscription','franchise_owner_id',
-            'has_expired_document','created_within_days','zone_id'
+            'has_expired_document','created_within_days','commission_group_id'
 		];
 	}
     /**
@@ -119,6 +119,15 @@ class DriverFilter implements FilterContract {
 
     }
 
+    public function commission_group_id($builder, $value = null)
+    {
+        if ($value === 'none') {
+            $builder->whereNull('drivers.commission_group_id');
+        } elseif (is_numeric($value)) {
+            $builder->where('drivers.commission_group_id', (int) $value);
+        }
+    }
+
     public function has_expired_document($builder, $value = null)
     {
         if ($value) {
@@ -134,13 +143,4 @@ class DriverFilter implements FilterContract {
             $builder->where('drivers.created_at', '>=', Carbon::now()->subDays((int) $value));
         }
     }
-
-    public function zone_id($builder, $value = null)
-    {
-        $constraint = \App\Base\Filters\Admin\ZoneFilter::composeDriverZoneConstraint($value);
-        if ($constraint !== null) {
-            $constraint($builder);
-        }
-    }
-
 }

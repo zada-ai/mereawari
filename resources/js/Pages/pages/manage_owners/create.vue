@@ -35,9 +35,6 @@ export default {
   },
   setup(props) {
     const { t } = useI18n();
-    const generateReferralCode = () => {
-      return Math.random().toString(36).substring(2, 10).toUpperCase();
-    };
     const serviceLocation = props.serviceLocation;
     const form = useForm({
       company_name: props.owner ? props.owner.company_name : null,
@@ -45,14 +42,6 @@ export default {
       email: props.owner ? props.owner.email : null,
       mobile: props.owner ? props.owner.mobile : null,
       password: null,
-      owner_type: props.owner ? props.owner.owner_type : null,
-      can_edit_approve: props.owner ? props.owner.can_edit_approve : null,
-      referal_code: props.owner?.referal_code || generateReferralCode(),
-      no_of_vehicle: props.owner ? props.owner.no_of_vehicle : null,
-      package: props.owner ? props.owner.package : null,
-      owner_wallet: props.owner ? props.owner.owner_wallet : null,
-      share: props.owner ? props.owner.share : null,
-      tax_identification: props.owner ? props.owner.tax_identification : null,
       confirm_password: null,
       transport_type: props.owner ? props.owner.transport_type : "",
       service_location_id: props.owner ? props.owner.service_location_id : serviceLocation.id,
@@ -330,86 +319,6 @@ export default {
                             </option>
                           </select>
                           <span v-for="(error, index) in errors.service_location_id" :key="index" class="text-danger">{{ error }}</span>
-                        </div>
-                      </div>
-                      <div class="col-sm-6">
-                        <div class="mb-3">
-                          <label for="referal_code" class="form-label">{{$t("Referal Code")}}
-                            <span class="text-danger">*</span>
-                          </label>
-                          <input type="text" class="form-control" :placeholder="$t('referal_code')"
-                                id="referal_code" readonly v-model="form.referal_code"/>
-                          <span v-for="(error, index) in errors.referal_code" :key="index" class="text-danger">{{ error }}</span>
-                        </div>
-                      </div>
-                      <div class="col-sm-6">
-                        <div class="mb-3">
-                          <label for="no_of_vehicle" class="form-label">{{$t("No of Vehicles")}}
-                            <span class="text-danger">*</span>
-                          </label>
-                          <input type="number" class="form-control" :placeholder="$t('no_of_vehicles')" id="no_of_vehicle" v-model="form.no_of_vehicle"/>
-                          <span v-for="(error, index) in errors.no_of_vehicle" :key="index" class="text-danger">{{ error }}</span>
-                        </div>
-                      </div>
-                      <div class="col-sm-6">
-                        <div class="mb-3">
-                          <label for="package" class="form-label">{{$t("Package")}}
-                            <span class="text-danger">*</span>
-                          </label>
-                          <input type="text" class="form-control" :placeholder="$t('package')" id="package" v-model="form.package"/>
-                          <span v-for="(error, index) in errors.package" :key="index" class="text-danger">{{ error }}</span>
-                        </div>
-                      </div>
-                      <div class="col-sm-6">
-                        <div class="mb-3">
-                          <label for="owner_wallet" class="form-label">{{$t("Wallet Balance")}}
-                            <span class="text-danger">*</span>
-                          </label>
-                          <input type="number" class="form-control" :placeholder="$t('balance')" id="owner_wallet" v-model="form.owner_wallet"/>
-                          <span v-for="(error, index) in errors.owner_wallet" :key="index" class="text-danger">{{ error }}</span>
-                        </div>
-                      </div>
-                      <div class="col-sm-6">
-                        <div class="mb-3">
-                          <label for="share" class="form-label">{{$t("Shares")}}
-                            <span class="text-danger">*</span>
-                          </label>
-                          <input type="number" class="form-control" :placeholder="$t('shares')" id="share" v-model="form.share"/>
-                          <span v-for="(error, index) in errors.share" :key="index" class="text-danger">{{ error }}</span>
-                        </div>
-                      </div>
-                      <div class="col-sm-6">
-                        <div class="mb-3">
-                          <label for="tax_identification" class="form-label">{{$t("Tax Identification")}}
-                            <span class="text-danger">*</span>
-                          </label>
-                          <input type="text" class="form-control" :placeholder="$t('tax_id')" id="tax_identification" v-model="form.tax_identification"/>
-                          <span v-for="(error, index) in errors.tax_identification" :key="index" class="text-danger">{{ error }}</span>
-                        </div>
-                      </div>
-                      <div class="col-sm-6">
-                        <div class="mb-3">
-                          <label for="owner_type" class="form-label">{{$t("Owner Type")}}
-                            <span class="text-danger">*</span>
-                          </label>
-                          <select id="owner_type" class="form-select" v-model="form.owner_type" required>
-                            <option :value="null" disabled>-- {{$t("Select Owner Type")}} --</option>
-                            <option value="0">{{$t("Owner")}}</option>
-                            <option value="1">{{$t("Franchiser")}}</option>
-                          </select>
-                          <span v-for="(error, index) in errors.owner_type" :key="index" class="text-danger">{{ error }}</span>
-                        </div>
-                      </div>
-                      <div class="col-sm-6">
-                        <div class="mb-3">
-                          <label for="can_edit_approve" class="form-label">{{$t("Can Edit Approve")}}
-                            <span class="text-danger">*</span>
-                          </label>
-                          <select id="can_edit_approve" class="form-select" v-model="form.can_edit_approve">
-                            <option value="1">{{$t("Yes")}}</option>
-                            <option value="0">{{$t("No")}}</option>
-                          </select>
-                          <span v-for="(error, index) in errors.can_edit_approve" :key="index" class="text-danger">{{ error }}</span>
                         </div>
                       </div>
                       <div class="col-sm-6">

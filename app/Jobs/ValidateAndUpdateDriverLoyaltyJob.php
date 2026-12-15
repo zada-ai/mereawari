@@ -38,6 +38,9 @@ class ValidateAndUpdateDriverLoyaltyJob implements ShouldQueue
      */
     public function handle(): void
     {
+        if (($this->request_detail->transport_type ?? null) === 'food') {
+            return;
+        }
         $driver = Driver::find($this->request_detail->driver_id);
         $driver_user = $driver->user;
 
@@ -83,7 +86,14 @@ class ValidateAndUpdateDriverLoyaltyJob implements ShouldQueue
         $bonus_amount_rewards = 0;
         if(!$driver_level->ride_rewarded){
             if($target_level->is_min_ride_complete){
-                $driver_completed_rides = RequestRequest::where('driver_id', $driver->id)->where('zone_type_id',$this->request_detail->zone_type_id)->where('is_completed', true)->count();
+                $driver_completed_rides = RequestRequest::where('driver_id', $driver->id)
+                    ->where('zone_type_id', $this->request_detail->zone_type_id)
+                    ->where('is_completed', true)
+                    ->where(function ($q) {
+                        $q->whereNull('transport_type')
+                            ->orWhere('transport_type', '!=', 'food');
+                    })
+                    ->count();
                 if($target_level->min_ride_count <= $driver_completed_rides){
                     $bonus_ride_rewards = $target_level->ride_points;
                     $driver_level->ride_rewarded = true;
@@ -99,7 +109,11 @@ class ValidateAndUpdateDriverLoyaltyJob implements ShouldQueue
             if($target_level->is_min_ride_amount_complete){
                 $driverSpentAmount = RequestBill::whereHas('requestDetail', function ($query) use ($driver) {
                     $query->where('driver_id', $driver->id)->where('zone_type_id',$this->request_detail->zone_type_id)
-                          ->where('is_completed', 1);
+                          ->where('is_completed', 1)
+                          ->where(function ($q) {
+                              $q->whereNull('transport_type')
+                                  ->orWhere('transport_type', '!=', 'food');
+                          });
                 })->sum('driver_commision');
                 if($target_level->min_ride_amount <= $driverSpentAmount){
                     $bonus_amount_rewards = $target_level->rideamount_points_points;

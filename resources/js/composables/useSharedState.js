@@ -157,7 +157,6 @@ export function useSharedState() {
           state.unreadTicket = state.ticketNotifications.length;
 
         } else {
-          console.log("No notifications found.");
         }
       });
       const chatRef = firebase.database().ref('conversation');
@@ -204,7 +203,6 @@ export function useSharedState() {
             return;
           }
 
-          console.log('child added');
           const response = await axios.get(`/chat/verify-chat?conversationId=${value.conversation_id}`);
           const conversation = response.data.data;
           if(conversation) {
@@ -241,7 +239,6 @@ const handleNotificationClick = async (notificationId) => {
     const notification = snapshot.val();
 
     if (notification) {
-      console.log('Snapshot Data:', notification); // Log the notification data
 
       // Check if the notification is already read
       if (!notification.read) {
@@ -258,7 +255,6 @@ const handleNotificationClick = async (notificationId) => {
         notification.read = true;
         state.unreadNotification = state.notifications.filter(n => !n.read).length;
 
-        console.log('Notification marked as read:', notificationId);
       }
 
       // Redirect to the notification's URL if available

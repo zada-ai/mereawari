@@ -9,7 +9,7 @@ export default {
     simplebar,
     Link
   },
-  props: ['activeMenu','supportTicket', 'agent_addons','franchise_addons'],
+  props: ['activeMenu','supportTicket', 'agent_addons','franchise_addons', 'enable_user_document_upload'],
   data() {
     return {
       settings: {
@@ -25,6 +25,31 @@ export default {
       get() {
         return this.$store ? this.$store.state.layout.layoutType : {} || {};
       },
+    },
+    taxiDeliveryEnabled() {
+      // Defaults to true so nothing hides before the shared prop has loaded.
+      return this.$page?.props?.taxiDeliveryAddonEnabled !== false;
+    },
+    whatsappModuleInstalled() {
+      return !!this.$page?.props?.whatsappModuleInstalled;
+    },
+    whatsappAddonEnabled() {
+      return !!this.$page?.props?.whatsappAddonEnabled;
+    },
+    showWhatsAppMenu() {
+      if (!this.whatsappModuleInstalled) {
+        return false;
+      }
+      return [
+        'whatsapp',
+        'whatsapp_configuration',
+        'whatsapp_sessions',
+        'whatsapp_conversations',
+        'whatsapp_message_logs',
+        'whatsapp_templates',
+        'whatsapp_reports',
+        'whatsapp_flow_editor',
+      ].some((p) => this.permissions.includes(p));
     },
   },
   mounted() {
@@ -242,7 +267,7 @@ export default {
                     {{ $t("zone") }}
                   </Link>
                 </li>
-                <li class="nav-item" v-if="permissions.includes('view-airport')">
+                <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('view-airport')">
                   <Link class="nav-link" href="/airport" data-key="t-airport" >
                     {{ $t("airport") }}
                   </Link>
@@ -252,7 +277,7 @@ export default {
                     {{ $t("vehicle_type") }}
                   </Link>
                 </li>
-                <li class="nav-item" v-if="permissions.includes('rental-package')">
+                <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('rental-package')">
                   <Link href="/rental-package-types" class="nav-link" data-key="t-rental">
                     {{ $t("rental-package") }}
                   </Link>
@@ -267,12 +292,12 @@ export default {
                     {{ $t("incentives") }}
                   </Link>
                 </li> -->
-                <li class="nav-item" v-if="permissions.includes('manage-goods-types')">
+                <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('manage-goods-types')">
                   <Link href="/goods-type" class="nav-link" data-key="t-goods-type">
                     {{ $t("goods-type") }}
                   </Link>
                 </li>
-                <li class="nav-item" v-if="permissions.includes('app_modules_view')">
+                <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('app_modules_view')">
                   <Link href="/app_modules" class="nav-link" data-key="t-app_modules">
                     {{ $t("app_modules") }}
                   </Link>
@@ -280,7 +305,7 @@ export default {
               </ul>
             </div>
           </li>
-          <li class="nav-item" v-if="permissions.includes('geo-fencing')">
+          <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('geo-fencing')">
             <a class="nav-link menu-link" href="#mapview" data-bs-toggle="collapse" role="button"
               aria-expanded="false" aria-controls="mapview">
               <i class="bx bx-map"></i>
@@ -306,25 +331,25 @@ export default {
               </ul>
             </div>
           </li>
-        <li class="nav-item" v-if="permissions.includes('trip-request-view')">
+        <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('trip-request-view')">
           <Link href="/rides-request" class="nav-link menu-link" data-key="t-rides-request">
             <i class=" ri-taxi-fill"></i>
             <span data-key="t-trip-requests">{{ $t("trip-requests") }}</span>
           </Link>
         </li>
-        <li class="nav-item" v-if="permissions.includes('manage-delivery-request')">
+        <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('manage-delivery-request')">
           <Link href="/delivery-rides-request" class="nav-link menu-link" data-key="t-delivery-rides-request">
             <i class=" bx bx-package"></i>
             <span data-key="t-delivery-requests">{{ $t("delivery-requests") }}</span>
           </Link>
-        </li>        
-          <li class="nav-item" v-if="permissions.includes('ongoing-request-view')">
+        </li>
+          <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('ongoing-request-view')">
             <Link href="/ongoing-rides" class="nav-link menu-link" data-key="t-ongoing-rides">
               <i class=" ri-taxi-fill"></i>
               <span data-key="t-ongoing-requests">{{ $t("ongoing-rides") }}</span>
             </Link>
           </li>
-          <li class="nav-item" v-if="permissions.includes('dispatch-monitor-view')">
+          <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('dispatch-monitor-view')">
             <Link href="/dispatch-monitor" class="nav-link menu-link" data-key="t-dispatch-monitor">
               <i class="ri-radar-line"></i>
               <span data-key="t-dispatch-monitor">{{ $t("dispatch-monitor") }}</span>
@@ -397,15 +422,15 @@ export default {
           </a>
           <div class="collapse menu-dropdown" id="Others">
             <ul class="nav nav-sm flex-column">
-              <li class="nav-item" v-if="permissions.includes('view-sos')">
+              <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('view-sos')">
                 <Link href="/sos" class="nav-link" data-key="t-sos">
                   {{ $t("sos") }}
                 </Link>
               </li>
 
 
-            
-              <li class="nav-item" v-if="permissions.includes('view-cancellation')">
+
+              <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('view-cancellation')">
                 <Link href="/cancellation" class="nav-link" data-key="t-cancel">
                   {{ $t("cancellation") }}
                 </Link>
@@ -453,7 +478,7 @@ export default {
                   {{ $t("user-list") }}
                 </Link>
               </li>
-              <li class="nav-item" v-if="permissions.includes('manage-user-needed-document')">
+              <li class="nav-item" v-if="permissions.includes('manage-user-needed-document') && enable_user_document_upload == 1">
                 <Link href="/user-needed-documents" class="nav-link" data-key="t-user-needed-documents">
                   {{ $t("user_needed_documents") }}
                 </Link>
@@ -508,23 +533,8 @@ export default {
                 </Link>
               </li>
               <li class="nav-item" v-if="permissions.includes('view-approved-drivers')">
-                <Link href="/approved-franchise-driver" class="nav-link" data-key="t-approved-franchise-driver">
-                  {{ $t("Apprvoed Franchise Drivers") }}
-                </Link>
-              </li>
-              <li class="nav-item" v-if="permissions.includes('view-approved-drivers')">
-                <Link href="/unapproved-franchise-driver" class="nav-link" data-key="t-unapproved-franchise-driver">
-                  {{ $t("Unapprove Franchise Drivers") }}
-                </Link>
-              </li>
-              <li class="nav-item" v-if="permissions.includes('view-approved-drivers')">
-                <Link href="/franchises-wallet-requests" class="nav-link" data-key="t-franchises-wallet-requests">
-                  {{ $t("Franchise Wallet Requests") }}
-                </Link>
-              </li>
-              <li class="nav-item" v-if="permissions.includes('view-approval-pending-drivers')">
-                <Link href="/mock-location-detections" class="nav-link" data-key="t-mock-location-detections">
-                  {{ $t("mock-location-detections") }}
+                <Link href="/commission-groups" class="nav-link" data-key="t-commission-groups">
+                  {{ $t("commission_groups") }}
                 </Link>
               </li>
               <li class="nav-item" v-if="permissions.includes('manage-subscription')">
@@ -555,26 +565,6 @@ export default {
                     </li>
                     <li class="nav-item" v-if="permissions.includes('withdrawal-request-drivers')">
                       <Link href="/withdrawal-request-drivers" class="nav-link" data-key="t-withdrawal-request-drivers"> {{ $t("withdrawal-request-drivers") }}
-                      </Link>
-                    </li>
-                    <li class="nav-item" v-if="permissions.includes('owner-management')">
-                      <Link href="/recharge-request-drivers" class="nav-link" data-key="t-recharge-request-drivers">
-                        {{ $t("recharge-request-drivers") }}
-                      </Link>
-                    </li>
-                    <li class="nav-item">
-                      <Link href="/recharge-request-drivers?type=customers" class="nav-link" data-key="t-recharge-request-customers">
-                        {{ $t("recharge-request-customers") }}
-                      </Link>
-                    </li>
-                    <li class="nav-item">
-                      <Link href="/recharge-request-drivers?type=owners" class="nav-link" data-key="t-recharge-request-owners">
-                        {{ $t("recharge-request-owners") }}
-                      </Link>
-                    </li>
-                    <li class="nav-item" v-if="permissions.includes('owner-management')">
-                      <Link href="/driver-banner-promotion" class="nav-link" data-key="t-driver-banner-promotion">
-                        {{ $t("driver-banner-promotion") }}
                       </Link>
                     </li>
                   </ul>
@@ -626,16 +616,6 @@ export default {
               <li class="nav-item" v-if="permissions.includes('driver-referral-settings-view')">
                 <Link href="/driver-referral-settings" class="nav-link">
                   {{ $t("driver-referral-settings") }}
-                </Link>
-              </li>
-              <li class="nav-item" v-if="permissions.includes('franchiser-referral-settings-view')">
-                <Link href="/franchiser-referral-settings" class="nav-link">
-                  {{ $t("franchiser-referral-settings") }}
-                </Link>
-              </li>
-              <li class="nav-item" v-if="permissions.includes('franchiser-referral-tracking-view')">
-                <Link href="/franchiser-referral-tracking" class="nav-link">
-                  {{ $t("franchiser-referral-tracking") }}
                 </Link>
               </li>
               <li class="nav-item" v-if="permissions.includes('referral-transaltion-view')">
@@ -791,7 +771,7 @@ export default {
           </div>
         </li>
         
-        <li class="nav-item" v-if="permissions.includes('owner-management')">
+        <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('owner-management')">
           <a class="nav-link menu-link" href="#owner" data-bs-toggle="collapse" role="button"
             aria-expanded="false" aria-controls="admin">
             <i class="ri-dashboard-2-line"></i>
@@ -803,54 +783,14 @@ export default {
                 <Link class="nav-link" href="/owner-dashboard"><span data-key="t-owner-dashboard">{{ $t("owner-dashboard") }}</span>
                 </Link>
             </li>
-              <template v-if="$page.props.type === 1">
-                <li class="nav-item" v-if="permissions.includes('owner-management')">
-                  <Link href="/pending-drivers" class="nav-link" data-key="pending-driver">
-                    {{ $t("pending-drivers") }}
-                  </Link>
-                </li>
-                <li class="nav-item" v-if="permissions.includes('owner-management')">
-                  <Link href="/approved-drivers" class="nav-link" data-key="approved-drivers">
-                    {{ $t("approved-drivers") }}
-                  </Link>
-                </li>
-                <li class="nav-item" v-if="permissions.includes('owner-management')">
-                  <Link href="/my-franchiser-referrals" class="nav-link" data-key="my-franchiser-referrals">
-                    {{ $t("my-franchiser-referrals") }}
-                  </Link>
-                </li>
-                <li class="nav-item" v-if="permissions.includes('owner-management')">
-                  <Link href="/rides-request" class="nav-link" data-key="rides-request">
-                    {{ $t("trip-requests") }}
-                  </Link>
-                </li>
-                <li class="nav-item" v-if="permissions.includes('owner-management')">
-                  <Link href="/delivery-rides-request" class="nav-link" data-key="delivery-rides-request">
-                    {{ $t("delivery-requests") }}
-                  </Link>
-                </li>
-                <li class="nav-item" v-if="permissions.includes('owner-management')">
-                  <Link href="/ongoing-rides" class="nav-link" data-key="ongoing-rides">
-                    {{ $t("ongoing-rides") }}
-                  </Link>
-                </li>
-              </template>
               <li class="nav-item" v-if="permissions.includes('manage-owner')">
+
                 <Link href="/manage-owners" class="nav-link" data-key="t-manage-owners">
                   {{ $t("manage-owners") }}
                 </Link>
               </li>
               <li class="nav-item" v-if="permissions.includes('manage-owner')">
-                <Link href="/manage-franchiser" class="nav-link" data-key="t-manage-franchiser">
-                  {{ $t("Manage Franchisers") }}
-                </Link>
-              </li>
-              <li class="nav-item" v-if="permissions.includes('owner-management')">
-                <Link href="/franchise-wallet-requests" class="nav-link" data-key="franchise-wallet-requests">
-                  {{ $t("Wallet Requests") }}
-                </Link>
-              </li>
-              <li class="nav-item" v-if="permissions.includes('manage-owner')">
+
                 <Link href="/withdrawal-request-owners" class="nav-link" data-key="t-owner-wallet">
                   {{ $t("owner-wallet") }}
                 </Link>
@@ -946,6 +886,11 @@ export default {
               <li class="nav-item" v-if="permissions.includes('general-settings-view')">
                 <Link href="/general-settings" class="nav-link" data-key="t-general-settings">
                   {{ $t("general-settings") }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('general-settings-view')">
+                <Link href="/module-settings" class="nav-link" data-key="t-module-settings">
+                  {{ $t("module-settings") }}
                 </Link>
               </li>
               <li class="nav-item" v-if="permissions.includes('customization-settings-view')">
@@ -1115,54 +1060,52 @@ export default {
             </ul>
           </div>
         </li>
-        <li class="nav-item" v-if="permissions.includes('cms-landing-website')">
-          <a class="nav-link menu-link" href="#cms" data-bs-toggle="collapse" role="button"
-            aria-expanded="false" aria-controls="cms">
-            <i class="ri-macbook-line"></i>
-            <span data-key="t-cms-landing-website">{{ $t("cms-landing-website") }}</span>
+        <li class="nav-item" v-if="false && showWhatsAppMenu">
+          <a class="nav-link menu-link" href="#whatsapp" data-bs-toggle="collapse" role="button"
+            aria-expanded="false" aria-controls="whatsapp">
+            <i class="ri-whatsapp-line"></i>
+            <span data-key="t-whatsapp">{{ $t("whatsapp") || "WhatsApp" }}</span>
           </a>
-          <div class="collapse menu-dropdown" id="cms">
+          <div class="collapse menu-dropdown" id="whatsapp">
             <ul class="nav nav-sm flex-column">
-              <li class="nav-item" v-if="permissions.includes('header_footer')">
-                <Link href="/landing-header" class="nav-link" data-key="t-header-footer">
-                  {{ $t("header-footer") }}
+              <li class="nav-item" v-if="permissions.includes('whatsapp_configuration')">
+                <Link href="/whatsapp/admin/configuration" class="nav-link">
+                  {{ $t("whatsapp_configuration") || "Configuration" }}
                 </Link>
               </li>
-              <li class="nav-item" v-if="permissions.includes('landing_home')">
-                <Link href="/landing-home" class="nav-link" data-key="t-landing-home">
-                  {{ $t("home") }}
+              <li class="nav-item" v-if="whatsappAddonEnabled && permissions.includes('whatsapp_sessions')">
+                <Link href="/whatsapp/admin/sessions" class="nav-link">
+                  {{ $t("whatsapp_sessions") || "Sessions" }}
                 </Link>
               </li>
-              <li class="nav-item" v-if="permissions.includes('landing_aboutus')">
-                <Link href="/landing-aboutus" class="nav-link" data-key="t-landing-aboutus">
-                  {{ $t("aboutus") }}
+              <li class="nav-item" v-if="whatsappAddonEnabled && permissions.includes('whatsapp_conversations')">
+                <Link href="/whatsapp/admin/conversations" class="nav-link">
+                  {{ $t("whatsapp_conversations") || "Conversations" }}
                 </Link>
               </li>
-              <li class="nav-item" v-if="permissions.includes('landing_driver')">
-                <Link href="/landing-driver" class="nav-link" data-key="t-landing-driver">
-                  {{ $t("driver") }}
+              <li class="nav-item" v-if="whatsappAddonEnabled && permissions.includes('whatsapp_message_logs')">
+                <Link href="/whatsapp/admin/message-logs" class="nav-link">
+                  {{ $t("whatsapp_message_logs") || "Message Logs" }}
                 </Link>
               </li>
-              <li class="nav-item" v-if="permissions.includes('landing_user')">
-                <Link href="/landing-user" class="nav-link" data-key="t-landing-user">
-                  {{ $t("user") }}
+              <li class="nav-item" v-if="whatsappAddonEnabled && permissions.includes('whatsapp_templates')">
+                <Link href="/whatsapp/admin/templates" class="nav-link">
+                  {{ $t("whatsapp_templates") || "Templates" }}
                 </Link>
               </li>
-              <li class="nav-item" v-if="permissions.includes('landing_contact')">
-                <Link href="/landing-contact" class="nav-link" data-key="t-landing-contact">
-                  {{ $t("contact") }}
+              <li class="nav-item" v-if="whatsappAddonEnabled && permissions.includes('whatsapp_flow_editor')">
+                <Link href="/whatsapp/admin/flows" class="nav-link">
+                  {{ $t("whatsapp_flow_editor") || "Flow Editor" }}
                 </Link>
               </li>
-              <li class="nav-item" v-if="permissions.includes('landing_quicklinks')">
-                <Link href="/landing-quicklink" class="nav-link" data-key="t-landing-quicklinks">
-                  {{ $t("quicklinks") }}
+              <li class="nav-item" v-if="whatsappAddonEnabled && permissions.includes('whatsapp_reports')">
+                <Link href="/whatsapp/admin/reports" class="nav-link">
+                  {{ $t("whatsapp_reports") || "Reports" }}
                 </Link>
               </li>
-              
             </ul>
           </div>
         </li>
-
         <li class="nav-item" v-if="permissions.includes('single_landing_page')">
           <a class="nav-link menu-link" href="#single-landing-page" data-bs-toggle="collapse" role="button"
             aria-expanded="false" aria-controls="single-landing-page">
@@ -1179,6 +1122,31 @@ export default {
               <li class="nav-item" v-if="permissions.includes('single_header_footer')">
                 <Link href="/single-landing-header-footer" class="nav-link" data-key="t-single-landing-header-footer">
                   {{ $t("landing_header_footer") }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('single_landing_page')">
+                <Link href="/landing-sections" class="nav-link" data-key="t-landing-sections">
+                  {{ $t("lcms_landing_sections") }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('single_landing_page')">
+                <Link href="/landing-modules" class="nav-link" data-key="t-landing-modules">
+                  {{ $t("lcms_landing_modules") }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('single_landing_page')">
+                <Link href="/landing-legal-pages" class="nav-link" data-key="t-landing-legal-pages">
+                  {{ $t("lcms_legal_pages") }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('single_landing_page')">
+                <Link href="/landing-applications" class="nav-link" data-key="t-landing-applications">
+                  {{ $t("lcms_applications") }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('single_landing_page')">
+                <Link href="/landing-newsletter" class="nav-link" data-key="t-landing-newsletter">
+                  {{ $t("lcms_newsletter") }}
                 </Link>
               </li>
             </ul>
@@ -1205,7 +1173,7 @@ export default {
                   {{ $t("language") }}
                 </Link>
               </li>
-              <li class="nav-item" v-if="permissions.includes('preference_view')">
+              <li class="nav-item" v-if="taxiDeliveryEnabled && permissions.includes('preference_view')">
                 <Link href="/preferences" class="nav-link" data-key="t-preferences">
                   {{ $t("preferences") }}
                 </Link>

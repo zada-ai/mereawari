@@ -67,7 +67,6 @@ class SocialIdentityService
             'mobile' => $this->maskMobileForLog((string) Arr::get($attrs, 'mobile', '')),
             'profile_picture' => Arr::get($attrs, 'profile_picture'),
             'avatar' => $profile['avatar'] ?? null,
-            'attrs' => $attrs,
         ]);
         $provider = $this->normalizeProvider($profile['provider']);
         $providerId = $profile['provider_id'];
@@ -117,8 +116,10 @@ class SocialIdentityService
             return $user;
         }
 
-        // 3) Match by email (if present)
-        if ($email) {
+        // 3) Match by email (if present) - only when the PROVIDER asserts the email is verified,
+        // otherwise anybody could claim a victim's e-mail on a throw-away provider account
+        // and be linked to the victim's existing account.
+        if ($email && !empty($profile['email_verified'])) {
             $user = User::query()
                 ->belongsToRole($roleSlug)
                 ->where('email', $email)
@@ -141,6 +142,12 @@ class SocialIdentityService
 
         // 4) Match by mobile (optional)
         if ($mobile) {
+            // The mobile is client supplied: it may only select an existing account (or create one)
+            // after the caller proved ownership of it server-side (OTP / Firebase token).
+            if (!Arr::get($attrs, 'mobile_verified')) {
+                throw new \RuntimeException('mobile_not_verified');
+            }
+
             $user = User::query()
                 ->belongsToRole($roleSlug)
                 ->where('mobile', $mobile)
@@ -168,9 +175,13 @@ class SocialIdentityService
             throw new \RuntimeException('mobile_required');
         }
 
+        if (!Arr::get($attrs, 'mobile_verified')) {
+            throw new \RuntimeException('mobile_not_verified');
+        }
+
         $user = new User();
         $user->name = Str::limit($name, 50, '');
-        $user->email = $email ?: Arr::get($attrs, 'email');
+        $user->email = !empty($profile['email_verified']) ? $email : null;
         $user->mobile = $mobile;
         $user->country = Arr::get($attrs, 'country');
         $user->active = true;
@@ -303,11 +314,10 @@ class SocialIdentityService
                 'provider_id_preview' => $this->maskTokenForLog((string) ($profile['provider_id'] ?? '')),
                 'profile_picture' => Arr::get($attrs, 'profile_picture'),
                 'avatar' => $profile['avatar'] ?? null,
-                'attrs' => $attrs,
             ]);
         $dirty = false;
 
-        if (!$user->email && !empty($profile['email'])) {
+        if (!$user->email && !empty($profile['email']) && !empty($profile['email_verified'])) {
             $user->email = $profile['email'];
             $dirty = true;
         }
@@ -396,10 +406,19 @@ class SocialIdentityService
             if ($providerId === '') {
                 throw new \RuntimeException('invalid_social_token');
             }
+
+            // The token must have been minted for THIS application, by Google, and not be expired.
+            $this->assertGoogleAudience((string) ($data['aud'] ?? ''));
+            if (!in_array((string) ($data['iss'] ?? ''), ['accounts.google.com', 'https://accounts.google.com'], true)
+                || (int) ($data['exp'] ?? 0) < time()) {
+                throw new \RuntimeException('invalid_social_token');
+            }
+
             return [
                 'provider' => 'google',
                 'provider_id' => $providerId,
                 'email' => $data['email'] ?? null,
+                'email_verified' => filter_var($data['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'name' => $data['name'] ?? null,
                 'avatar' => $data['picture'] ?? null,
                 'raw' => $data,
@@ -407,6 +426,15 @@ class SocialIdentityService
         }
 
         if ($accessToken) {
+            // An access token is a bearer token for ANY Google client: bind it to this app first.
+            $info = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', [
+                'access_token' => $accessToken,
+            ]);
+            if (!$info->ok()) {
+                throw new \RuntimeException('invalid_social_token');
+            }
+            $this->assertGoogleAudience((string) ($info->json('aud') ?? ''), (string) ($info->json('azp') ?? ''));
+
             $res = Http::timeout(10)
                 ->withToken($accessToken)
                 ->get('https://www.googleapis.com/oauth2/v3/userinfo');
@@ -422,6 +450,7 @@ class SocialIdentityService
                 'provider' => 'google',
                 'provider_id' => $providerId,
                 'email' => $data['email'] ?? null,
+                'email_verified' => filter_var($data['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'name' => $data['name'] ?? null,
                 'avatar' => $data['picture'] ?? null,
                 'raw' => $data,
@@ -429,6 +458,27 @@ class SocialIdentityService
         }
 
         throw new \RuntimeException('missing_social_token');
+    }
+
+    /**
+     * Google client ids this server accepts tokens for: the web client (services.google.client_id)
+     * plus any mobile client ids listed in GOOGLE_ALLOWED_CLIENT_IDS (comma separated).
+     * Fails closed when nothing is configured.
+     */
+    private function assertGoogleAudience(string ...$audiences): void
+    {
+        $allowed = array_filter(array_map('trim', array_merge(
+            [(string) config('services.google.client_id')],
+            explode(',', (string) env('GOOGLE_ALLOWED_CLIENT_IDS', ''))
+        )));
+
+        foreach ($audiences as $audience) {
+            if ($audience !== '' && in_array($audience, $allowed, true)) {
+                return;
+            }
+        }
+
+        throw new \RuntimeException('invalid_social_token');
     }
 
     private function looksLikeJwt($token): bool
@@ -445,6 +495,22 @@ class SocialIdentityService
             throw new \RuntimeException('missing_social_token');
         }
 
+        // The token must belong to THIS Facebook app (debug_token needs the app access token).
+        $appId = (string) config('services.facebook.client_id');
+        $appSecret = (string) config('services.facebook.client_secret');
+        if ($appId === '' || $appSecret === '') {
+            throw new \RuntimeException('invalid_social_token');
+        }
+        $debug = Http::timeout(10)->get('https://graph.facebook.com/debug_token', [
+            'input_token' => $accessToken,
+            'access_token' => $appId . '|' . $appSecret,
+        ]);
+        if (!$debug->ok()
+            || !data_get($debug->json(), 'data.is_valid')
+            || (string) data_get($debug->json(), 'data.app_id') !== $appId) {
+            throw new \RuntimeException('invalid_social_token');
+        }
+
         $res = Http::timeout(10)->get('https://graph.facebook.com/me', [
             'fields' => 'id,name,email,picture.type(large)',
             'access_token' => $accessToken,
@@ -454,11 +520,16 @@ class SocialIdentityService
         }
         $data = $res->json();
         $avatar = data_get($data, 'picture.data.url');
+        if (empty($data['id'])) {
+            throw new \RuntimeException('invalid_social_token');
+        }
 
         return [
             'provider' => 'facebook',
             'provider_id' => (string) ($data['id'] ?? ''),
             'email' => $data['email'] ?? null,
+            // Facebook only returns an e-mail address it has confirmed.
+            'email_verified' => !empty($data['email']),
             'name' => $data['name'] ?? null,
             'avatar' => $avatar,
             'raw' => $data,
@@ -507,6 +578,7 @@ class SocialIdentityService
             'provider' => 'apple',
             'provider_id' => (string) ($claims->sub ?? ''),
             'email' => $claims->email ?? null,
+            'email_verified' => filter_var($claims->email_verified ?? false, FILTER_VALIDATE_BOOLEAN),
             'name' => $claims->name ?? null,
             'avatar' => null,
             'raw' => (array) $claims,

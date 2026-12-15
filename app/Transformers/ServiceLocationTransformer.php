@@ -62,15 +62,6 @@ class ServiceLocationTransformer extends Transformer {
 
 		}
 
-        $params['country_code'] = optional(
-            \App\Models\Country::find($serviceLocation->country)
-        )->code;
-
-        $params['zone_count'] = \App\Models\Admin\Zone::companyKey()
-            ->where('service_location_id', $serviceLocation->id)
-            ->where('active', true)
-            ->count();
-
         return $params;
 	}
 }

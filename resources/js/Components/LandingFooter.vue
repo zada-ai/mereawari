@@ -96,8 +96,8 @@ scrollToSection(sectionId) {
                         { element: '.aboutcompany', 
                             popover: { title: 'About', description: 'About Our Company', side: "left", align: 'start' } 
                         },
-                        { element: '.whyusTagxi', 
-                            popover: { title: 'Why Us?', description: 'Why Drive with Tagxi', side: "top", align: 'start' } 
+                        { element: '.whyusRebytes', 
+                            popover: { title: 'Why Us?', description: 'Why Drive with Rebytes', side: "top", align: 'start' } 
                         },
                         { element: '.servicelocation', 
                             popover: { title: 'Service Location', description: 'About Our Service Location', side: "left", align: 'end' }

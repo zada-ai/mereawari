@@ -164,7 +164,7 @@ class EarningsController extends BaseController
         {
         $totalDuration = DB::table('driver_availabilities')->where('driver_id',$driver->id)
         ->whereBetween('online_at', [$startOfWeek, $endOfWeek])
-        ->sum(DB::raw('GREATEST(duration, 0)'));
+        ->sum('duration');
         }else{
             $totalDuration = 0;
         }
@@ -266,6 +266,22 @@ class EarningsController extends BaseController
             'total_logged_in_hours' => $total_hours_worked,     // Assuming this is already formatted, no rounding needed
             'dates' => $weekDays,                               // No rounding needed for dates
         ];
+
+        // Courier / marketplace delivery earnings sit beside the ride figures (new fields only, so the
+        // existing ones keep their exact meaning for older app builds).
+        if (auth()->user()->hasRole('driver')) {
+            $courier = app(\Modules\Courier\Services\CourierDriverEarningsReport::class);
+            $courierWeek = $courier->period($driver->id, $startOfWeek->copy()->startOfDay(), $endOfWeek->copy()->endOfDay());
+            $courierDays = [];
+            foreach ($courier->perDay($driver->id, $startOfWeek) as $ymd => $amount) {
+                $courierDays[$weekDaysString[Carbon::parse($ymd)->dayOfWeekIso - 1].'-'.Carbon::parse($ymd)->format('d')] = $amount;
+            }
+            $earnings['courier_amount'] = $courierWeek['amount'];
+            $earnings['courier_jobs'] = $courierWeek['jobs'];
+            $earnings['courier_cash_amount'] = $courierWeek['cash'];
+            $earnings['courier_wallet_amount'] = $courierWeek['wallet'];
+            $earnings['courier_dates'] = $courierDays;
+        }
         
 
         // Add to the response
@@ -307,7 +323,7 @@ class EarningsController extends BaseController
     
             $totalDuration = DB::table('driver_availabilities')->whereIn('driver_id', $driver_ids)
                 ->whereDate('online_at', $request->date)
-                ->sum(DB::raw('GREATEST(duration, 0)'));
+                ->sum('duration');
     
             $request_detail = $this->request->where('owner_id', $owner->id)
                 ->where('is_completed', 1)
@@ -319,7 +335,7 @@ class EarningsController extends BaseController
     
             $totalDuration = DB::table('driver_availabilities')->where('driver_id', $driver->id)
                 ->whereDate('online_at', $request->date)
-                ->sum(DB::raw('GREATEST(duration, 0)'));
+                ->sum('duration');
     
             $request_detail = $this->request->where('driver_id', $driver->id)
                 ->where('is_completed', 1)
@@ -359,7 +375,7 @@ class EarningsController extends BaseController
     
         $currency_symbol = auth()->user()->countryDetail->currency_symbol;
     
-        return response()->json([
+        $payload = [
             'success' => true,
             'message' => 'daily_earnings_listed_successfully',
             'total_trips' => $totalTrips,
@@ -367,7 +383,17 @@ class EarningsController extends BaseController
             'total_hours_worked' => $total_hours_worked,
             'currency_symbol' => $currency_symbol,
             'requests' => $request_result
-        ]);
+        ];
+
+        // Courier / marketplace deliveries for the day (new fields; drivers only).
+        if (! auth()->user()->hasRole('owner') && isset($driver)) {
+            $courierJobs = app(\Modules\Courier\Services\CourierDriverEarningsReport::class)->jobsOn($driver->id, $request->date);
+            $payload['courier_jobs'] = $courierJobs;
+            $payload['courier_jobs_count'] = count($courierJobs);
+            $payload['courier_total'] = round(array_sum(array_column($courierJobs, 'amount')), 2);
+        }
+
+        return response()->json($payload);
     }
 
     /**
@@ -408,7 +434,7 @@ class EarningsController extends BaseController
         // Driver duties
         $total_hours_worked = DriverAvailability::where('driver_id',$driver->id)->where('created_at', '>=', $today)
     ->where('created_at', '<', $today->copy()->addDay())
-    ->sum(DB::raw('GREATEST(duration, 0)'));
+    ->sum('duration');
 
         $total_hours_worked = $total_hours_worked>60?round($total_hours_worked/60, 3).' Hrs':$total_hours_worked.' Mins';
 
@@ -589,7 +615,7 @@ class EarningsController extends BaseController
 
         // Driver Duties
         $query = "SELECT SUM(total_hours_worked) AS total_hours_worked
-        FROM (SELECT date(online_at), SUM(GREATEST(duration, 0)) AS total_hours_worked
+        FROM (SELECT date(online_at), SUM(duration) AS total_hours_worked
         FROM driver_availabilities where driver_id= $driver->id AND date(online_at) BETWEEN '$start_of_week' and '$end_of_week'
         GROUP BY date(online_at)) as duration";
 
@@ -803,7 +829,7 @@ class EarningsController extends BaseController
 
 
         $query = "SELECT SUM(total_hours_worked) AS total_hours_worked
-        FROM (SELECT date(online_at), SUM(GREATEST(duration, 0)) AS total_hours_worked
+        FROM (SELECT date(online_at), SUM(duration) AS total_hours_worked
         FROM driver_availabilities where driver_id= $driver->id AND date(online_at) BETWEEN '$from_date' and '$to_date'
         GROUP BY date(online_at)) as duration";
 
@@ -961,6 +987,10 @@ class EarningsController extends BaseController
         $currentDate = Carbon::today();
 
         $request = Request::whereDate('trip_start_time', $currentDate)
+            ->where(function ($q) {
+                $q->whereNull('requests.transport_type')
+                    ->orWhere('requests.transport_type', '!=', 'food');
+            })
             ->join('request_bills', 'requests.id', '=', 'request_bills.request_id')
             ->join('drivers', 'requests.driver_id', '=', 'drivers.id')
             ->select('drivers.name', 'requests.driver_id',
@@ -1019,6 +1049,10 @@ class EarningsController extends BaseController
             ->join('drivers', 'requests.driver_id', '=', 'drivers.id')
             ->whereIn('requests.driver_id', $nearest_driver_ids)
             ->whereDate('requests.trip_start_time', '=', $currentDate)
+            ->where(function ($q) {
+                $q->whereNull('requests.transport_type')
+                    ->orWhere('requests.transport_type', '!=', 'food');
+            })
             ->select('drivers.name', 'drivers.id as driver_id', DB::raw('count(*) as total'))
             ->groupBy('drivers.id', 'drivers.name')
             ->orderBy('total', 'desc')
@@ -1101,7 +1135,7 @@ class EarningsController extends BaseController
         })->sum('driver_commision');
 
         // Driver duties
-        $driver_duties = DriverAvailability::select(DB::raw(" driver_id, date(online_at) AS working_date, SUM(GREATEST(duration, 0)) AS total_hours_worked"))->groupBy(DB::raw("driver_id, date(online_at)"))->first();
+        $driver_duties = DriverAvailability::select(DB::raw(" driver_id, date(online_at) AS working_date, SUM(duration) AS total_hours_worked"))->groupBy(DB::raw("driver_id, date(online_at)"))->first();
 
         $total_hours_worked = $driver_duties?$driver_duties->total_hours_worked:0;
 

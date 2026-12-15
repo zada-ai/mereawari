@@ -157,7 +157,7 @@ class OwnerController extends BaseController
                 ->join('drivers', 'driver_availabilities.driver_id', '=', 'drivers.id')
                 ->join('fleets', 'drivers.fleet_id', '=', 'fleets.id')
                 ->where('fleets.id', $fleetId)
-                ->sum(DB::raw('GREATEST(driver_availabilities.duration, 0)'));
+                ->sum('driver_availabilities.duration');
 
             // Calculate average duration per day in hours
             $averageDurationPerDayInMinutes = $totalDurationInMinutes / $daysSinceCreation;
@@ -272,7 +272,7 @@ class OwnerController extends BaseController
             $totalDurationInMinutes = DB::table('driver_availabilities')
                 ->join('drivers', 'driver_availabilities.driver_id', '=', 'drivers.id')
                 ->where('drivers.id', $driverId)
-                ->sum(DB::raw('GREATEST(driver_availabilities.duration, 0)'));
+                ->sum('driver_availabilities.duration');
 
             // Calculate average duration per day in hours
             $averageDurationPerDayInMinutes = $totalDurationInMinutes / $daysSinceCreation;
