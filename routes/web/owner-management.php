@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\V1\Request\PromoCodeController;
 use Illuminate\Support\Facades\Route;
 
 
-Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'taxi_delivery_addon'])->group(function () {
 
 
     //owner needed document
@@ -25,16 +25,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         Route::delete('/delete/{document}', [OwnerManagementController::class, 'ownerNeededDocumentDelete'])->name('ownerneeddocuments.delete');
     });
 
-    // Franchiser management
-    Route::get('manage-franchiser', [ManageOwnerController::class, 'franchiser'])->name('franchise.index');
-    Route::middleware('remove_empty_query')->get('/franchiserlist', [ManageOwnerController::class, 'franchiserlist'])->name('franchiserlist.list');
-
     // manage owners
     Route::group(['prefix' => 'manage-owners', 'middleware' => 'permission:owner-management'], function () {
         Route::get('/', [ManageOwnerController::class, 'index'])->name('manageowners.index');
         Route::middleware(['permission:add_manage_owners'])->get('/create', [ManageOwnerController::class, 'create'])->name('manageowners.Create');
         Route::middleware('remove_empty_query')->get('/list', [ManageOwnerController::class, 'list'])->name('manageowners.list');
-        Route::middleware('remove_empty_query')->get('/franchiserlist', [ManageOwnerController::class, 'franchiserlist'])->name('manageowners.franchiserlist');
         Route::post('/store', [ManageOwnerController::class, 'store'])->name('manageowners.store');
         Route::middleware(['permission:edit-owner'])->get('/edit/{owner}', [ManageOwnerController::class, 'edit'])->name('manageowners.edit');
         Route::post('/update/{owner}', [ManageOwnerController::class, 'update'])->name('manageowners.update');

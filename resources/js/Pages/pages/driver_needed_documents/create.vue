@@ -27,10 +27,6 @@ export default {
     countries: Array,
     timeZones: Array,
     driverNeededDocument: Object,
-    serviceLocations: {
-      type: Array,
-      default: () => [],
-    },
     validate: Function, // Define the prop to receive the method
   },
   setup(props) {
@@ -39,7 +35,6 @@ export default {
     const form = useForm({
       name: props.driverNeededDocument?.name || "",
       account_type: props.driverNeededDocument?.account_type || "",
-      service_location_id: props.driverNeededDocument?.service_location_id || "",
       has_expiry_date: props.driverNeededDocument?.has_expiry_date?.toString() || "",
       has_identify_number: props.driverNeededDocument?.has_identify_number?.toString() || "",
       identify_number_locale_key: props.driverNeededDocument?.identify_number_locale_key || "",
@@ -53,14 +48,13 @@ export default {
     const validationRules = ref({
       name: { required: true },
       account_type: { required: true },
-      service_location_id: { required: true },
       has_expiry_date: { required: true },
       has_identify_number: { required: true },
       identify_number_locale_key: { required: (form.has_identify_number === 'yes') },
       image_type: { required: true }, // validation rule for image_type
     });
 
-
+  
     const validationRef = ref(null);
     const errors = ref({});
     const successMessage = ref(props.successMessage || '');
@@ -128,8 +122,7 @@ export default {
       validationRules,
       validationRef,
       errors,
-      has_identify_number,
-      serviceLocations: props.serviceLocations
+      has_identify_number
     };
   }
 };
@@ -173,20 +166,6 @@ export default {
                   </div>
                   <div class="col-sm-6">
                     <div class="mb-3">
-                      <label for="service_location_id" class="form-label">{{$t("country")}}
-                        <span class="text-danger">*</span>
-                      </label>
-                      <select id="service_location_id" class="form-select" v-model="form.service_location_id">
-                        <option disabled value="">{{$t("select")}}</option>
-                        <option v-for="location in serviceLocations" :key="location.id" :value="location.id">
-                          {{ location.name || 'N/A' }}
-                        </option>
-                      </select>
-                      <span v-for="(error, index) in errors.service_location_id" :key="index" class="text-danger">{{ error }}</span>
-                    </div>
-                  </div>
-                  <div class="col-sm-6">
-                    <div class="mb-3">
                       <label for="has_expiry_date" class="form-label">{{$t("has_expiry_date")}}
                         <span class="text-danger">*</span>
                       </label>
@@ -210,7 +189,7 @@ export default {
                       </select>
                       <span v-for="(error, index) in errors.image_type" :key="index" class="text-danger">{{ error }}</span>
                     </div>
-                  </div>
+                  </div>                  
                   <div class="col-sm-6" v-if="form.image_type == 'front_and_back'">
                     <div class="mb-3">
                       <label for="document_name_front" class="form-label">{{$t("document_name_front")}}

@@ -27,9 +27,7 @@ export default {
   },
   setup(props) {
     const enableOpenAI = ref(props.settings);
-    console.log("enableOpenAI",enableOpenAI.value);
     const { t } = useI18n();
-    console.log(props.packageType);
     const form = useForm({
       name: props.packageType ? props.packageType.name || "" : "",
       transport_type: props.packageType ? props.packageType.transport_type || "" : "",
@@ -120,7 +118,6 @@ export default {
       ai_text.value[field] = 'Genarating...'
 
       let response = await axios.post('/generate-ai-text', payload);
-      console.log("response",response);
 
       if (request === 'short') {
           form.short_description = response.data.text;
@@ -133,7 +130,6 @@ export default {
   } catch (error) {
     
       ai_text.value[field] = 'Gengerate'
-      console.log(error);
   }
 
 

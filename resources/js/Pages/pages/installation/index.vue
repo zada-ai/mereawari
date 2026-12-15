@@ -104,7 +104,6 @@ export default {
 
       if (Object.keys(errors.value).length == 0) {
 
-        console.log("validation-cleared")
         try {
           // If no validation errors, proceed with form submission
           const formData = new FormData();
@@ -116,7 +115,6 @@ export default {
 
           let response = await axios.post("verfication-submit", formData);
 
-          console.log(response.data.success);
 
           if (response.data.success == true) {
             successMessage.value = response.data.message;
@@ -199,7 +197,7 @@ export default {
 <div class="text-center">
 <div class="row justify-content-center">
     <div class="col-lg-12">
-        <h4 class="mt-3 fw-semibold">Restart Purchase verfication</h4>
+        <h4 class="mt-3 fw-semibold">Rebytes Purchase Verification</h4>
         <p class="text-muted mt-3">Please complete the form</p>
     </div>
 </div>

@@ -74,6 +74,17 @@ this.showToast = false;
 }, 3000);
 },
 getFullImageUrl(filename) {
+  // Case: it's already a base64, blob, or absolute/relative URL
+  if (typeof filename === 'string' && (
+    filename.startsWith('blob:') || 
+    filename.startsWith('data:') || 
+    filename.startsWith('http://') || 
+    filename.startsWith('https://') ||
+    filename.startsWith('/storage/')
+  )) {
+    return filename;
+  }
+
   switch (this.imageType) {
     case 'onboarding':
       return `/storage/uploads/onboarding/${filename}`;  

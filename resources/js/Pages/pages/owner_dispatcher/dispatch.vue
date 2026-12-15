@@ -98,8 +98,7 @@ export default {
         default_location:Object,        
         preference: Array,
         app_modules: Array,
-        owner:  Object,
-        owner_driver_ids: Array,
+        owner:  String,
     },
 
     methods: {
@@ -125,7 +124,6 @@ export default {
                     /* Read more about handling dismissals below */
                     result.dismiss === Swal.DismissReason.timer
                 ) {
-                    console.log("I was closed by the timer"); // eslint-disable-line
                 }
             });
         },
@@ -150,7 +148,6 @@ export default {
                 ":" +
                 "00"; // Always set seconds to 00
 
-            console.log("Formatted Time:", formattedTime);
             return formattedTime;
             // return now;
         },
@@ -238,7 +235,6 @@ export default {
                 form.transport_type = selected.transport_type;  
                 form.rental_package_id = "" 
                 form.is_later = 0; 
-                console.log("form.ride_type",form.ride_type); 
             } else {
                 form.is_out_station = 0;
                 form.is_rental = 0;           
@@ -417,7 +413,6 @@ export default {
         };
         const bookValidate = async () => {
             errors.value = validationRef.value.validate();
-            console.log("errors.value",errors.value);
 
             if (etaParam.pick_lat) {
                 serviceVerify();
@@ -525,7 +520,6 @@ export default {
 
 
             if (Object.keys(errors.value).length > 0) {
-                console.log("errors.value",errors.value);
                 enableBooking.value = false;
                 if (scrollContainer.value) {
                     scrollContainer.value.scrollTop = 0;
@@ -929,7 +923,7 @@ export default {
 
               fetchNearbyDrivers(pickupMarker.value);
             }catch(error){
-                console.error(error);
+                console.error(errors);
             }
         };
     
@@ -942,7 +936,6 @@ export default {
                 }
             );
                 
-            console.log("response", response);
                 
             // ADD THIS: If promo apply is successful, fetch the ETA again!
             if (response.data && response.data.success) {
@@ -954,7 +947,7 @@ export default {
             }
                 
             } catch(error) {
-                console.error(error);
+                console.error(errors);
             }
         };
 
@@ -1084,7 +1077,7 @@ export default {
             const drivers = [];
             snapshot.forEach((childSnapshot) => {
               const driver = childSnapshot.val();
-              if(!props.owner_driver_ids || props.owner_driver_ids.some(id => id == driver.id)){
+              if(driver.ownerid == props.owner.id){   
                 const driverGeoHash = driver.g;
                 const driverLocation = decodeGeohash(driverGeoHash);
 
@@ -1107,14 +1100,20 @@ export default {
                         return type.zone_type_id === form.vehicle_type;
                     })?.type_id;
                     
-                    if (type_id && driver.vehicle_types) {
-                        const vtArr = Array.isArray(driver.vehicle_types) ? driver.vehicle_types : Object.values(driver.vehicle_types);
-                        if (vtArr.includes(type_id)) flag = true;
+                    if (
+                        type_id &&
+                        driver.vehicle_types &&
+                        driver.vehicle_types.includes(type_id)
+                    ) {
+                        flag = true;
                     }
 
-                    if (rental_type_id && driver.vehicle_types) {
-                        const vtArr = Array.isArray(driver.vehicle_types) ? driver.vehicle_types : Object.values(driver.vehicle_types);
-                        if (vtArr.includes(rental_type_id)) flag = true;
+                    if (
+                        rental_type_id &&
+                        driver.vehicle_types &&
+                        driver.vehicle_types.includes(rental_type_id)
+                    ) {
+                        flag = true;
                     }
                     }
 
@@ -1160,7 +1159,6 @@ export default {
             () => form.vehicle_type,
             async (value) => {
                 if (value) {
-                    console.log("value",value);
                     fetchNearbyDrivers(pickupMarker.value);
                     // if (bookValidate()) {
                     //     enableBooking.value = true;
@@ -1324,10 +1322,9 @@ export default {
         const setEtaTime = (driver, distance) => {
             const time = calculateTime(distance);
             vehicleTypes.value.forEach((vehicleType) => {
-                const _vtArr = driver.vehicle_types ? (Array.isArray(driver.vehicle_types) ? driver.vehicle_types : Object.values(driver.vehicle_types)) : [];
                 if (
                     driver.vehicle_types &&
-                    _vtArr.includes(vehicleType.type_id) &&
+                    driver.vehicle_types.includes(vehicleType.type_id) &&
                     (!vehicleType.driver_distance ||
                         vehicleType.driver_distance > distance)
                 ) {
@@ -1460,7 +1457,6 @@ export default {
                         },
                     }).then((result) => {
                         if ( result.dismiss === Swal.DismissReason.timer ) {
-                            console.log("I was closed by the timer");
                         }
                         enableBooking.value = true;
                     });
@@ -1495,7 +1491,6 @@ export default {
 
         onMounted(() => {
             fetchPromoList();
-            console.log("owner",props.owner);
             var firebaseConfig = {
                 apiKey: props.firebaseSettings["firebase_api_key"],
                 authDomain: props.firebaseSettings["firebase_auth_domain"],
@@ -1516,7 +1511,6 @@ export default {
 
 
             if(props.owner){
-                console.log("appModules.value",appModules.value);
                 if(props.owner.transport_type){
                     if(props.owner.transport_type !='both'){
                         const matchedModule = appModules.value.filter(
@@ -1579,7 +1573,6 @@ export default {
             try {
                 const response = await axios.get(`/owner/promocode-list`);
                 results.value = response.data.data;
-                console.log("results.value",results.value);
                 modalFilter.value = false;
             } catch (error) {
                 console.error(t('error_fetching_owner_promo'), error);

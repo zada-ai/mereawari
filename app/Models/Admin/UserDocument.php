@@ -130,28 +130,48 @@ class UserDocument extends Model
     */
     public function getConvertedCreatedAtAttribute()
     {
-        if ($this->created_at == null || !auth()->user()) {
+        if ($this->created_at==null||!auth()->user()) {
             return null;
         }
-        $timezone = auth()->user()->timezone ?: env('SYSTEM_DEFAULT_TIMEZONE') ?: config('app.timezone');
+        if(auth()->user()){
+            $timezone = auth()->user()->timezone?:config('app.timezone');
+        }else{
+            $timezone = config('app.timezone');
+        }
         return Carbon::parse($this->created_at)->setTimezone($timezone)->format('jS M h:i A');
     }
-
+    /**
+    * Get formated and converted timezone of user's created at.
+    *
+    * @param string $value
+    * @return string
+    */
     public function getConvertedUpdatedAtAttribute()
     {
-        if ($this->updated_at == null || !auth()->user()) {
+        if ($this->updated_at==null||!auth()->user()) {
             return null;
         }
-        $timezone = auth()->user()->timezone ?: env('SYSTEM_DEFAULT_TIMEZONE') ?: config('app.timezone');
+       if(auth()->user()){
+            $timezone = auth()->user()->timezone?:config('app.timezone');
+        }else{
+            $timezone = config('app.timezone');
+        }
         return Carbon::parse($this->updated_at)->setTimezone($timezone)->format('jS M h:i A');
     }
 
     public function getExpiryDateAttribute($value)
     {
-        if ($value == null) {
+        if ($value==null) {
             return null;
         }
-        $timezone = env('SYSTEM_DEFAULT_TIMEZONE') ?: config('app.timezone');
+        // if(auth()->user()){
+        //     $timezone = auth()->user()->timezone?:config('app.timezone');
+        // }else{
+        //     $timezone = config('app.timezone');
+        // }
+
+        $timezone = config('app.timezone');
+
         return Carbon::parse($value)->setTimezone($timezone)->format('Y-m-d');
     }
 }

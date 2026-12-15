@@ -287,7 +287,6 @@ export default {
         });
         const handleSubmit = async () => {
             const status = 5;
-            console.log(form);
             try {
                 const response = await axios.post(`/manage-fleet/document-toggle/${document_id.value}/${props.fleetId}/${status}`,{
                 reason: form.reason

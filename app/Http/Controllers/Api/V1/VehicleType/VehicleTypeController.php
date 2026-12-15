@@ -54,12 +54,37 @@ class VehicleTypeController extends BaseController
     */
     public function getVehicleTypesByServiceLocation(ServiceLocation $service_location)
     {
-        
+        $taxiEnabled = (int) get_settings('taxi-delivery-addon') === 1;
+        $foodEligibleVehicleTypeIds = $this->foodDeliveryEligibleVehicleTypeIds();
+
+        // Taxi disabled + nothing marked food-eligible yet = nothing to offer. Short-circuit
+        // rather than let an empty inner where() fall through to an unintended "match all".
+        if (! $taxiEnabled && empty($foodEligibleVehicleTypeIds)) {
+            return $this->respondSuccess(collect());
+        }
 
     $response = $this->vehicle_type
     ->where('active', true)
-    ->whereHas('zoneType.zone', function ($query) use ($service_location) {
-        $query->where('service_location_id', $service_location->id);
+    ->where(function ($query) use ($service_location, $foodEligibleVehicleTypeIds, $taxiEnabled) {
+        if ($taxiEnabled) {
+            // A vehicle type is selectable either because it has ride pricing set up in
+            // this service location's zones, or because it's on Food Delivery's own
+            // eligibility list. Food's delivery fee is store-level (flat/per-store), not
+            // zone/vehicle-type priced, so a food-only vehicle type should never require
+            // a taxi price to appear.
+            $query->whereHas('zoneType.zone', function ($q) use ($service_location) {
+                $q->where('service_location_id', $service_location->id);
+            });
+
+            if (! empty($foodEligibleVehicleTypeIds)) {
+                $query->orWhereIn('id', $foodEligibleVehicleTypeIds);
+            }
+        } else {
+            // Taxi & Delivery is off: a taxi-priced ZoneType shouldn't make a vehicle type
+            // selectable — a driver could sign up for it and never receive a single job.
+            // Only the food-eligible list counts here.
+            $query->whereIn('id', $foodEligibleVehicleTypeIds);
+        }
     })
     ->where(function ($query) {
         $query->where('is_taxi', request()->transport_type)
@@ -68,6 +93,27 @@ class VehicleTypeController extends BaseController
     ->get();
 
         return $this->respondSuccess($response);
+    }
+
+    /**
+     * Vehicle type ids on Food Delivery's driver-eligibility allowlist, when the module
+     * is installed and enabled. Returns [] otherwise (no-op for the caller's OR clause).
+     *
+     * @return array<int, string>
+     */
+    private function foodDeliveryEligibleVehicleTypeIds(): array
+    {
+        if (! class_exists(\Modules\FoodDelivery\Models\FoodDeliveryVehicleType::class)) {
+            return [];
+        }
+
+        if ((int) get_settings('food-delivery-addon') !== 1) {
+            return [];
+        }
+
+        return \Modules\FoodDelivery\Models\FoodDeliveryVehicleType::query()
+            ->pluck('vehicle_type_id')
+            ->all();
     }
 
     public function getSubVehicleTypesByServiceLocation(ServiceLocation $service_location)

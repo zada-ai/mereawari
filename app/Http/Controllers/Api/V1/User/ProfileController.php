@@ -115,15 +115,6 @@ class ProfileController extends ApiController
 
         }
 
-           $email = $request->email;
-
-        if ($email) {
-            $validate_exists_email = $this->user->belongsTorole(Role::USER)->where('email', $email)->where('id', '!=', $user->id)->exists();
-            if ($validate_exists_email) {
-                $this->throwCustomException('Provided email has already been taken');
-            }
-        }
-
 
         $user->update($data);
         $user = fractal($user->fresh(), new UserTransformer);
@@ -193,6 +184,10 @@ class ProfileController extends ApiController
             }
         );
 
+        if (isset($driver_params['transport_type'])) {
+            $driver_params['transport_type'] = strtolower(trim((string) $driver_params['transport_type']));
+        }
+
 
         if (!$owner) {
             $driver_params['reason'] = null;
@@ -234,8 +229,15 @@ class ProfileController extends ApiController
             // Delete old vehicle types and add new ones
             $driver_details->driverVehicleTypeDetail()->delete();
 
-            $driver_details->driverVehicleTypeDetail()->create(['vehicle_type' => $request->vehicle_type]);
-            $driver_details->update(['driver_level_up_id'=>null,'is_subscribed'=>0]);
+            $driver_details->driverVehicleTypeDetail()->create([
+                'vehicle_type' => $request->vehicle_type,
+                'signed_vehicle' => true,
+            ]);
+            $driver_details->update([
+                'vehicle_type' => $request->vehicle_type,
+                'driver_level_up_id' => null,
+                'is_subscribed' => 0,
+            ]);
         
         }
         if ($request->has('sub_vehicle_type')) {  /// [vt1,vt2]
@@ -272,11 +274,6 @@ class ProfileController extends ApiController
 
 
         }
-
-        $driver_params = array_merge(
-            $driver_params,
-            \App\Models\Admin\Driver::pickPickerFields($request)
-        );
         // dd($driver_params);
         // Update driver or owner details
         if (!$owner) {
@@ -313,6 +310,9 @@ class ProfileController extends ApiController
             $owner_params = $request->only(['name','service_location_id','company_name','address','postal_code','city','tax_number','no_of_vehicles','email','transport_type']);
             if($request->name){
                 $owner_params['owner_name'] = $request->name;
+            }
+            if (isset($owner_params['transport_type'])) {
+                $owner_params['transport_type'] = strtolower(trim((string) $owner_params['transport_type']));
             }
 
             $user->owner()->update($owner_params);

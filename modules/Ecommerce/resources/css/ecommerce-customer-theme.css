@@ -1,0 +1,285 @@
+/* Marketplace customer web — design tokens (mirrors EcommerceTheme in the customer app) */
+
+.ecommerce-customer-layout {
+  --ec-primary: #5038ed;
+  /* The admin theme paints .btn-primary with !important from this variable: point it at the marketplace colour. */
+  --admin-primary: var(--ec-primary);
+  --ec-primary-dark: #3d29c4;
+  --ec-primary-soft: #eef2ff;
+  --ec-success: #16a34a;
+  --ec-warning: #b45309;
+  --ec-warning-soft: #fdecd1;
+  --ec-danger: #dc2626;
+  --ec-danger-soft: #fee2e2;
+  --ec-star: #f59e0b;
+  --ec-sale: #e11d48;
+  --ec-sale-soft: #ffe4e9;
+  --ec-deal: #15803d;
+  --ec-deal-soft: #dcfce7;
+  --ec-bg: #f8f9fc;
+  --ec-surface: #ffffff;
+  --ec-text: #111827;
+  --ec-text-muted: #686b78;
+  --ec-border: rgba(15, 23, 42, 0.08);
+  --ec-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ec-shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --ec-shadow-lg: 0 12px 40px rgba(15, 23, 42, 0.1), 0 4px 12px rgba(15, 23, 42, 0.06);
+  --ec-radius-sm: 10px;
+  --ec-radius-md: 14px;
+  --ec-radius-lg: 18px;
+  --ec-radius-xl: 24px;
+  --ec-radius-pill: 999px;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--ec-text);
+  -webkit-font-smoothing: antialiased;
+
+  /* Generic aliases consumed by the shared StorefrontLayout component. */
+  --storefront-primary: var(--ec-primary);
+  --storefront-primary-dark: var(--ec-primary-dark);
+  --storefront-primary-soft: var(--ec-primary-soft);
+  --storefront-accent: var(--ec-primary);
+  --storefront-bg: var(--ec-bg);
+  --storefront-surface: var(--ec-surface);
+  --storefront-text: var(--ec-text);
+  --storefront-text-muted: var(--ec-text-muted);
+  --storefront-border: var(--ec-border);
+  --storefront-shadow-sm: var(--ec-shadow-sm);
+  --storefront-shadow-md: var(--ec-shadow-md);
+  --storefront-shadow-lg: var(--ec-shadow-lg);
+  --storefront-radius-sm: var(--ec-radius-sm);
+  --storefront-radius-md: var(--ec-radius-md);
+  --storefront-radius-lg: var(--ec-radius-lg);
+  --storefront-radius-pill: var(--ec-radius-pill);
+}
+
+.ecommerce-customer-layout .btn-primary {
+  --bs-btn-bg: var(--ec-primary);
+  --bs-btn-border-color: var(--ec-primary);
+  --bs-btn-hover-bg: var(--ec-primary-dark);
+  --bs-btn-hover-border-color: var(--ec-primary-dark);
+  --bs-btn-active-bg: var(--ec-primary-dark);
+  --bs-btn-active-border-color: var(--ec-primary-dark);
+  --bs-btn-disabled-bg: var(--ec-primary);
+  --bs-btn-disabled-border-color: var(--ec-primary);
+}
+
+/* The admin theme paints .btn-primary directly (navy), ignoring Bootstrap's variables: set the marketplace colour outright. */
+.ecommerce-customer-layout .btn-primary {
+  background-color: var(--ec-primary);
+  border-color: var(--ec-primary);
+  color: #fff;
+}
+
+.ecommerce-customer-layout .btn-primary:hover:not(:disabled),
+.ecommerce-customer-layout .btn-primary:active:not(:disabled) {
+  background-color: var(--ec-primary-dark);
+  border-color: var(--ec-primary-dark);
+}
+
+.ecommerce-customer-layout .btn-primary:disabled {
+  background-color: var(--ec-primary);
+  border-color: var(--ec-primary);
+  opacity: 0.55;
+}
+
+.ecommerce-customer-layout .btn-outline-primary {
+  --bs-btn-color: var(--ec-primary);
+  --bs-btn-border-color: var(--ec-primary);
+  --bs-btn-hover-bg: var(--ec-primary);
+  --bs-btn-hover-border-color: var(--ec-primary);
+}
+
+.ecommerce-customer-layout a {
+  color: var(--ec-primary);
+}
+
+.ec-page-hero {
+  margin-bottom: 1.5rem;
+}
+
+.ec-page-hero__title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 0 0 0.25rem;
+}
+
+.ec-page-hero__subtitle {
+  margin: 0;
+  color: var(--ec-text-muted);
+}
+
+.ec-card {
+  background: var(--ec-surface);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-lg);
+  box-shadow: var(--ec-shadow-sm);
+  padding: 1.25rem;
+}
+
+.ec-empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--ec-text-muted);
+}
+
+.ec-empty-state__icon {
+  font-size: 2.5rem;
+  color: var(--ec-primary);
+}
+
+.ec-empty-state__title {
+  font-weight: 800;
+  color: var(--ec-text);
+  margin: 0.5rem 0 0.25rem;
+}
+
+/* Section sub-navigation (Home / Categories / Orders / Wishlist), mirrors the app's bottom bar. */
+.ec-subnav {
+  background: var(--ec-surface);
+  border-bottom: 1px solid var(--ec-border);
+  position: sticky;
+  top: var(--sf-header-h, 0px);
+  z-index: 20;
+}
+
+.ec-subnav__inner {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ec-subnav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.95rem;
+  color: var(--ec-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+
+.ec-subnav__link.is-active {
+  color: var(--ec-primary);
+  border-bottom-color: var(--ec-primary);
+}
+
+.ec-badge {
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: var(--ec-radius-pill);
+  background: var(--ec-primary);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.15rem;
+  text-align: center;
+}
+
+/* Phones: the same four tabs as a bottom bar, as in the app. */
+.ec-bottomnav {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .ec-subnav {
+    display: none;
+  }
+
+  .ec-bottomnav {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 1030;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--ec-surface);
+    border-top: 1px solid var(--ec-border);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .ec-bottomnav__link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    padding: 0.5rem 0.25rem;
+    color: var(--ec-text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .ec-bottomnav__link i {
+    font-size: 1.3rem;
+  }
+
+  .ec-bottomnav__link.is-active {
+    color: var(--ec-primary);
+  }
+
+  .ec-bottomnav__link .ec-badge {
+    position: absolute;
+    top: 0.2rem;
+    left: calc(50% + 0.35rem);
+  }
+
+  .ecommerce-customer-layout {
+    padding-bottom: 4.2rem;
+  }
+}
+
+.ec-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 5.2rem;
+  transform: translateX(-50%);
+  z-index: 1080;
+  background: var(--ec-text);
+  color: #fff;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--ec-radius-pill);
+  font-weight: 600;
+  box-shadow: var(--ec-shadow-lg);
+  max-width: calc(100vw - 2rem);
+}
+
+.ec-toast__action {
+  margin-inline-start: 0.9rem;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.ec-toast--error {
+  background: var(--ec-danger);
+}
+
+.ec-toast--success {
+  background: var(--ec-deal);
+}
+
+@media (min-width: 768px) {
+  .ec-toast {
+    bottom: 2rem;
+  }
+}
+
+/* Direction-aware chevrons: if the site is ever shown right-to-left, "next" and "back" arrows turn with it. */
+[dir='rtl'] .ecommerce-customer-layout .ri-arrow-right-s-line,
+[dir='rtl'] .ecommerce-customer-layout .ri-arrow-left-s-line,
+[dir='rtl'] .ecommerce-customer-layout .ri-arrow-right-line {
+  transform: scaleX(-1);
+}
+
+/* The shared sign-in form uses Bootstrap's green success button; on the marketplace it is the brand colour. */
+.ec-login-page .btn-success {
+  background-color: var(--ec-primary) !important;
+  border-color: var(--ec-primary) !important;
+  color: #fff !important;
+}

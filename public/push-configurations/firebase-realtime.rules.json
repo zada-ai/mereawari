@@ -1,0 +1,184 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "drivers": {
+      ".read": "auth != null && (auth.token.rider_id != null || auth.token.driver_id != null || auth.token.owner_id != null || auth.token.staff === true)",
+      ".indexOn": [
+        "is_active",
+        "g",
+        "service_location_id",
+        "vehicle_type",
+        "l",
+        "ownerid"
+      ],
+      "$driverKey": {
+        ".write": "(auth != null && auth.token.staff === true) || (auth != null && auth.token.driver_key != null && auth.token.driver_key === $driverKey)"
+      }
+    },
+    "requests": {
+      ".indexOn": [
+        "service_location_id"
+      ],
+      "$requestId": {
+        ".read": "(auth != null && auth.token.staff === true) || (auth != null && ((auth.token.rider_id != null && data.child('user_id').val() === auth.token.rider_id) || (auth.token.driver_id != null && data.child('driver_id').val() === auth.token.driver_id) || (auth.token.owner_id != null && data.child('owner_id').val() === auth.token.owner_id)))",
+        ".write": "(auth != null && auth.token.staff === true) || (auth != null && ((auth.token.rider_id != null && data.child('user_id').val() === auth.token.rider_id) || (auth.token.driver_id != null && data.child('driver_id').val() === auth.token.driver_id) || (auth.token.owner_id != null && data.child('owner_id').val() === auth.token.owner_id)))",
+        "user_id": {
+          ".validate": false
+        },
+        "driver_id": {
+          ".validate": false
+        },
+        "owner_id": {
+          ".validate": false
+        }
+      },
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "request-meta": {
+      ".read": "(auth != null && auth.token.staff === true) || (auth != null && auth.token.driver_id != null && query.orderByChild === 'driver_id' && query.equalTo === auth.token.driver_id) || (auth != null && auth.token.rider_id != null && query.orderByChild === 'user_id' && query.equalTo === auth.token.rider_id)",
+      ".indexOn": [
+        "driver_id",
+        "user_id"
+      ],
+      "$requestId": {
+        ".read": "(auth != null && auth.token.staff === true) || (auth != null && ((auth.token.rider_id != null && data.child('user_id').val() === auth.token.rider_id) || (auth.token.driver_id != null && data.child('driver_id').val() === auth.token.driver_id)))"
+      }
+    },
+    "bid-meta": {
+      ".read": "(auth != null && auth.token.staff === true) || (auth != null && auth.token.driver_id != null)",
+      ".indexOn": [
+        "g"
+      ],
+      "$requestId": {
+        ".read": "(auth != null && auth.token.staff === true) || (auth != null && auth.token.rider_id != null && root.child('requests').child($requestId).child('user_id').val() === auth.token.rider_id)",
+        ".write": "(auth != null && auth.token.staff === true) || (auth != null && auth.token.rider_id != null && root.child('requests').child($requestId).child('user_id').val() === auth.token.rider_id)",
+        "drivers": {
+          "$driverKey": {
+            ".write": "auth != null && auth.token.driver_key != null && auth.token.driver_key === $driverKey"
+          }
+        }
+      }
+    },
+    "SOS": {
+      ".read": "auth != null && auth.token.staff === true",
+      "$requestId": {
+        ".write": "(auth != null && auth.token.staff === true) || (auth != null && auth.token.rider_id != null && root.child('requests').child($requestId).child('user_id').val() === auth.token.rider_id) || (auth != null && auth.token.driver_id != null && root.child('requests').child($requestId).child('driver_id').val() === auth.token.driver_id)"
+      }
+    },
+    "conversation": {
+      "$conversationId": {
+        ".read": "(auth != null && auth.token.staff === true) || (auth != null && auth.token.account_id != null && data.child('account_id').val() === auth.token.account_id)"
+      },
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "peak-zones": {
+      ".read": "auth != null && (auth.token.rider_id != null || auth.token.driver_id != null || auth.token.owner_id != null || auth.token.staff === true)"
+    },
+    "admin-notification": {
+      ".read": "auth != null && auth.token.staff === true",
+      ".write": "auth != null && auth.token.staff === true"
+    },
+    "users": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "owners": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "franchise_owners": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "call_FB_OTP": {
+      ".read": true
+    },
+    "driver_android_version": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "driver_ios_version": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "driver_package_name": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "driver_bundle_id": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "user_android_version": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "user_ios_version": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "user_package_name": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "user_bundle_id": {
+      ".read": "auth != null && auth.token.staff === true"
+    },
+    "food-store-notifications": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "food-store-orders": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "food-store-stats": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "grocery-store-notifications": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "grocery-store-orders": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "grocery-store-stats": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "pharmacy-store-notifications": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "pharmacy-store-orders": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "pharmacy-store-stats": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "ecommerce-store-notifications": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "ecommerce-store-orders": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "ecommerce-store-stats": {
+      "$storeId": {
+        ".read": "auth != null && auth.token.store_id != null && ('' + auth.token.store_id) === $storeId"
+      }
+    },
+    "ecommerce-customer-orders": {
+      "$userId": {
+        ".read": "auth != null && auth.token.rider_id != null && ('' + auth.token.rider_id) === $userId"
+      }
+    }
+  }
+}

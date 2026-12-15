@@ -53,6 +53,7 @@ use App\Http\Controllers\Api\V1\Payment\Stripe\StripeController;
 use App\Helpers\Payment\PaymentReferenceHelper;
 use App\Helpers\Referral\ReferralHelper;
 use App\Models\Admin\FranchisePromo;
+use Modules\FoodDelivery\Models\FoodOrder;
 
 /**
  * @group Driver-trips-apis
@@ -103,6 +104,20 @@ class DriverEndRequestController extends StripeController
             $this->throwCustomException('request cancelled');
         }
 
+        if ($request_detail->transport_type === 'food' && (int) get_settings('food_order_otp_enabled') === 1) {
+            $foodOrder = $request_detail->food_order_id
+                ? FoodOrder::query()->find($request_detail->food_order_id)
+                : null;
+
+            if ($foodOrder && filled($foodOrder->otp)) {
+                $providedOtp = trim((string) ($request->input('ride_otp') ?? $request->input('otp') ?? ''));
+                $expectedOtp = trim((string) $foodOrder->otp);
+                if ($providedOtp === '' || $providedOtp !== $expectedOtp) {
+                    // Return JSON (do not throw) so clients never get an HTML error page.
+                    return $this->respondBadRequest('provided otp is invalid');
+                }
+            }
+        }
 
         // Collecting drop location detail & update to request_place table
         $firebase_request_detail = $this->database->getReference('requests/'.$request_detail->id)->getValue();
@@ -227,13 +242,16 @@ class DriverEndRequestController extends StripeController
 
         $airport_surge_fee = 0;
 
-        if($airport_surge){
-
+        if ($airport_surge && $request_detail->transport_type !== 'food') {
             $airport_surge_fee =  $zone_type->airport_surge ?? 0;
-
         }
-        // Calculate Bill of a Ride
-        $calculated_bill = $this->calculateBillForARide($pick_lat,$pick_lng,$drop_lat,$drop_lng,$distance, $duration, $zone_type, $zone_type_price, $promo_detail,$timezone,null,$waiting_time,$request_detail,$driver,$airport_surge_fee);
+        // Calculate Bill of a Ride (food uses settled order amounts, not taxi zone pricing)
+        if ($request_detail->transport_type === 'food') {
+            $calculated_bill = app(\Modules\FoodDelivery\Services\FoodRequestBillBuilder::class)
+                ->build($request_detail, $driver, (float) $distance, (float) $duration);
+        } else {
+            $calculated_bill = $this->calculateBillForARide($pick_lat,$pick_lng,$drop_lat,$drop_lng,$distance, $duration, $zone_type, $zone_type_price, $promo_detail,$timezone,null,$waiting_time,$request_detail,$driver,$airport_surge_fee);
+        }
 
 
          if($request_detail->is_rental && $request_detail->rental_package_id){
@@ -259,35 +277,37 @@ class DriverEndRequestController extends StripeController
                          Log::info($calculated_bill['agent_commision']);
 
         // Store Bill detail
-        unset($calculated_bill['is_surge_applied']);
         $bill = $request_detail->requestBill()->create($calculated_bill);
-
-        \App\Services\Rides\RidePricingAuditWriter::write(
-            $request_detail->fresh(['zoneType.zone', 'requestEtaDetail', 'requestBill']),
-            'final',
-            $calculated_bill,
-            [
-                'waiting_time' => $waiting_time,
-                'waiting_charge_per_min' => $zone_type_price->waiting_charge ?? 0,
-                'eta_rates_locked' => (bool) $request_detail->requestEtaDetail,
-            ]
-        );
-
-        \App\Services\Rides\RideEventLogger::log(
-            $request_detail->id,
-            'completed',
-            'driver',
-            $request_detail->driver_id,
-            [
-                'total_amount' => $bill->total_amount ?? null,
-                'total_distance' => $distance,
-                'total_time' => $duration,
-            ]
-        );
 
         $bill->agent_commision = $calculated_bill['agent_commision'];
         $bill->franchise_owner_commision = $calculated_bill['franchise_owner_commision'];
 $bill->save();
+
+        try {
+            \App\Services\Rides\RidePricingAuditWriter::write(
+                $request_detail->fresh(['zoneType.zone', 'requestEtaDetail', 'requestBill']),
+                'final',
+                $calculated_bill,
+                [
+                    'waiting_time' => $waiting_time,
+                    'airport_surge_fee' => $airport_surge_fee,
+                    'eta_rates_locked' => (bool) $request_detail->requestEtaDetail,
+                ]
+            );
+            \App\Services\Rides\RideEventLogger::log(
+                $request_detail->id,
+                'completed',
+                'driver',
+                $request_detail->driver_id,
+                [
+                    'bill_id' => $bill->id,
+                    'total_amount' => $calculated_bill['total_amount'] ?? null,
+                ]
+            );
+        } catch (\Throwable $e) {
+            Log::warning('end-ride audit/event failed: '.$e->getMessage());
+        }
+
 
         if ($request_detail->promo_id) {
             $promo_available_balance = $this->validatePromoAvailableBalance($request_detail->promo_id,$bill);
@@ -300,10 +320,10 @@ $bill->save();
              
         }
 
-        // Incentives & Driver Rewards/Level
+        // Incentives & Driver Rewards/Level (taxi-only — food uses delivery earnings, not ride targets)
         $incentive_feature = get_settings('show_incentive_feature_for_driver');
        
-        if($incentive_feature==1)
+        if($incentive_feature==1 && $request_detail->transport_type !== 'food')
         {
             if($driver->owner_id==null)
             {
@@ -314,7 +334,7 @@ $bill->save();
 
         $driver_level_feature = get_settings('show_driver_level_feature');
        
-        if($driver_level_feature==1 && !$driver->owner_id)
+        if($driver_level_feature==1 && !$driver->owner_id && $request_detail->transport_type !== 'food')
         {
             dispatch(new ValidateAndUpdateDriverLoyaltyJob($request_detail));
         }
@@ -471,6 +491,17 @@ $bill->save();
                 }
         }
 
+        if (class_exists(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class)) {
+            $waRide = $request_detail->fresh(['driverDetail', 'userDetail', 'requestBill', 'requestPlace', 'zoneType.vehicleType']);
+            $notifier = app(\Modules\WhatsApp\Services\WhatsAppRideNotifier::class);
+
+            if ($waRide->is_paid) {
+                $notifier->notify($waRide, 'payment_received');
+            }
+
+            $notifier->notify($waRide, 'completed');
+        }
+
         
         $driver = $request_detail->driverDetail;
 
@@ -524,7 +555,7 @@ $bill->save();
 
 
             $transport_type = request()->transport_type;
-         if(get_settings('franchise-addons') == 1 && false){
+            if(get_settings('franchise-addons') == 1){            
                 $franchise_promo = FranchisePromo::where('id', $promo_code_id)->where('service_location_id',$request_detail->service_location_id)->exists();
                 if($franchise_promo == true){
                     $expired = FranchisePromo::where('id', $promo_code_id)->where('service_location_id',$request_detail->service_location_id)->where(function($query)use($request_detail){
@@ -553,7 +584,7 @@ $bill->save();
                     return null;
                 }
             }
-         if(get_settings('franchise-addons') == 1 && false){
+            if(get_settings('franchise-addons') == 1){
                 
                 $franchise_promo = FranchisePromo::where('id', $promo_code_id)->where('service_location_id',$request_detail->service_location_id)->exists();
                 if($franchise_promo == true){
@@ -634,14 +665,12 @@ $bill->save();
             $this->throwAuthorizationException();
         }
 
-         if($request_detail->transport_type=='delivery' && $request_detail->paid_at=="Sender" && $request_detail->payment_opt==1){
-
+        if ($request_detail->transport_type == 'delivery' && in_array(strtolower($request_detail->paid_at ?? ''), ['sender', 'receiver'], true) && $request_detail->payment_opt == 1) {
             $request_detail->update([
-                'is_paid'=>true,
+                'is_paid' => true,
             ]);
 
-        return $this->respondSuccess();
-            
+            return $this->respondSuccess();
         }
 
         if($request_detail->is_paid){

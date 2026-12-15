@@ -41,7 +41,7 @@ class PreferenceController extends BaseController
      *          {
      *              "id": 4,
      *              "name": "Pet",
-     *              "icon": "https://restart.ondemandappz.com/storage/uploads/preference/images/9mme6ouhQmZjpWrRKLvn3RX2MUFrxryagl7Misyy.png",
+     *              "icon": "https://rebytes.local/storage/uploads/preference/images/9mme6ouhQmZjpWrRKLvn3RX2MUFrxryagl7Misyy.png",
      *              "created_at": "2025-08-21T14:04:46.000000Z",
      *              "updated_at": "2025-08-21T14:04:46.000000Z",
      *              "driver_selected": false

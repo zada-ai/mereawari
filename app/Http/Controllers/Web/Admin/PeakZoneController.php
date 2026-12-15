@@ -108,10 +108,6 @@ class PeakZoneController extends BaseController
 
         $zones = json_encode($multi_polygon);
 
-        if(get_map_settings('map_type') == "open_street_map"){
-            dd('open');
-        }
-        
         return Inertia::render('pages/peak_zone/map',[
             'zone' => $zones,
             'peakzone' => $peak_zone,

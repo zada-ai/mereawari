@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 use App\Models\Setting;
+use App\Support\FoodDeliveryAuthRedirect;
 
 class RedirectIfAuthenticated
 {
@@ -18,6 +19,9 @@ class RedirectIfAuthenticated
      */
     public function handle(Request $request, Closure $next, string ...$guards): Response
     {
+        if (FoodDeliveryAuthRedirect::isFoodDeliveryRequest($request)) {
+            return $next($request);
+        }
 
         $guards = empty($guards) ? [null] : $guards;
 

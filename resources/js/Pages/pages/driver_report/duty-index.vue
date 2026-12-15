@@ -124,8 +124,6 @@ export default {
       
       // Check if select_date_option is 'date'
       if (form.select_date_option === 'date') {
-        console.log("date update");
-        console.log(form.date); // e.g., "01 Oct, 2024 to 07 Oct, 2024"
 
         // Split the string into start and end dates
         const dateRange = form.date.split(" to ");
@@ -143,8 +141,6 @@ export default {
           fromDate.value = fromDateObj.toISOString().split('T')[0]; // Convert to Y-m-d
           toDate.value = toDateObj.toISOString().split('T')[0];     // Convert to Y-m-d
 
-          console.log('Formatted fromDate:', fromDate.value);
-          console.log('Formatted toDate:', toDate.value);
         } else {
           console.error('Invalid date range format');
           return; // Exit if the format is invalid
@@ -163,7 +159,6 @@ export default {
           to_date: toDate.value,     // Use the formatted to date
           file_format: form.file_format,
         };
-        console.log('API params:', params); // Log the parameters for debugging
         const response = await axios.post('/report/driver-duty-report-download', params, {
           responseType: 'blob',
         });

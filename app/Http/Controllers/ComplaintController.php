@@ -40,14 +40,13 @@ class ComplaintController extends Controller
     }
     public function requestList()
     {
-        // Get complaints where user_id is not null and order by created_at in descending order
-        $results = Complaint::whereNotNull('user_id')->whereNotNull('request_id')
-                    ->orderBy('created_at', 'desc')  // Order by created_at in descending order
-                    ->paginate();
-    
+        $results = $this->paginateRequestComplaints(
+            Complaint::whereNotNull('user_id')->whereNotNull('request_id')
+        );
+
         return response()->json([
-            'results' => $results->items(),  // Paginated items
-            'paginator' => $results,         // Full pagination details (current page, total pages, etc.)
+            'results' => $results->items(),
+            'paginator' => $results,
         ]);
     }  
 
@@ -77,14 +76,13 @@ class ComplaintController extends Controller
 //driverRequestList
     public function driverRequestList()
     {
-        // Get complaints where user_id is not null and order by created_at in descending order
-        $results = Complaint::whereNotNull('driver_id')->whereNotNull('request_id')
-                    ->orderBy('created_at', 'desc')  // Order by created_at in descending order
-                    ->paginate();
+        $results = $this->paginateRequestComplaints(
+            Complaint::whereNotNull('driver_id')->whereNotNull('request_id')
+        );
 
         return response()->json([
-            'results' => $results->items(),  // Paginated items
-            'paginator' => $results,         // Full pagination details (current page, total pages, etc.)
+            'results' => $results->items(),
+            'paginator' => $results,
         ]);
     }  
     public function ownerGeneralComplaint() {
@@ -111,14 +109,58 @@ class ComplaintController extends Controller
     // /OwnerRequestList
     public function OwnerRequestList()
     {
-        // Get complaints where user_id is not null and order by created_at in descending order
-        $results = Complaint::whereNotNull('owner_id')->whereNotNull('request_id')
-                    ->orderBy('created_at', 'desc')  // Order by created_at in descending order
-                    ->paginate();
+        $results = $this->paginateRequestComplaints(
+            Complaint::whereNotNull('owner_id')->whereNotNull('request_id')
+        );
 
         return response()->json([
-            'results' => $results->items(),  // Paginated items
-            'paginator' => $results,         // Full pagination details (current page, total pages, etc.)
+            'results' => $results->items(),
+            'paginator' => $results,
         ]);
-    }      
+    }
+
+    /**
+     * Request-linked complaints with optional transport_type / food filters.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<\App\Models\Admin\Complaint>  $query
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+     */
+    private function paginateRequestComplaints($query)
+    {
+        $transportType = request()->string('transport_type')->toString();
+        $foodOnly = request()->boolean('food_only');
+
+        $query = $query
+            ->with(['requestDetail:id,request_number,transport_type,food_order_id'])
+            ->when($transportType !== '', function ($q) use ($transportType) {
+                $q->where(function ($inner) use ($transportType) {
+                    $inner->where('transport_type', $transportType)
+                        ->orWhereHas('requestDetail', function ($req) use ($transportType) {
+                            $req->where('transport_type', $transportType);
+                        });
+                });
+            })
+            ->when($foodOnly, function ($q) {
+                $q->where(function ($inner) {
+                    $inner->where('transport_type', 'food')
+                        ->orWhereHas('requestDetail', function ($req) {
+                            $req->where('transport_type', 'food')
+                                ->orWhereNotNull('food_order_id');
+                        });
+                });
+            })
+            ->orderBy('created_at', 'desc');
+
+        $paginator = $query->paginate();
+
+        $paginator->getCollection()->transform(function (Complaint $complaint) {
+            $request = $complaint->requestDetail;
+            $complaint->setAttribute('request_transport_type', $request?->transport_type ?? $complaint->transport_type);
+            $complaint->setAttribute('food_order_id', $request?->food_order_id);
+
+            return $complaint;
+        });
+
+        return $paginator;
+    }
 }

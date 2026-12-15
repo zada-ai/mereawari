@@ -50,16 +50,15 @@ class Driver extends Model
      * @var array
      */
     protected $fillable = [
-        'user_id','owner_id','service_location_id','zone_id', 'name','mobile',
+        'user_id','owner_id','commission_group_id','service_location_id', 'name','mobile',
         'email','address','state','city','country','postal_code','gender',
         'vehicle_type','car_make','car_model','car_color','car_number',
         'today_trip_count','total_accept','total_reject','acceptance_ratio',
         'last_trip_date','active','approve','available','reason','uuid','fleet_id',
-        'vehicle_year','transport_type','custom_make','custom_model','my_route_lat',
+        'vehicle_year','transport_type','accepts_food_delivery','accepts_grocery_delivery','accepts_pharmacy_delivery','accepts_courier_delivery','custom_make','custom_model','my_route_lat',
         'my_route_lng','my_route_address','is_subscribed','is_on_commission','subscription_detail_id',
         'enable_my_route_booking','route_coordinates',
-        'price_per_distance','driver_level_up_id','occupied_seats','franchise_owner_id',
-        'driver_owner_id','banner_promotion_plan'
+        'price_per_distance','driver_level_up_id','occupied_seats','franchise_owner_id'
         ];
     /**
     * The accessors to append to the model's array form.
@@ -117,7 +116,7 @@ class Driver extends Model
     } 
     public function routeNotificationForFcm()
     {
-        return $this->user?->fcm_token;
+        return $this->user->fcm_token;
     }
 
     public function serviceLocation()
@@ -141,7 +140,7 @@ class Driver extends Model
     }
     public function getTimezoneAttribute()
     {
-        return $this->user?->timezone ?? config('app.timezone');
+        return $this->user?$this->user->timezone:config('app.timezone');
     }
 
     public function getVehicleTypeNameAttribute()
@@ -150,9 +149,8 @@ class Driver extends Model
             return $this->vehicleType->name;
         }
 
-        return $this->driverVehicleTypeDetail()
-            ->where('signed_vehicle', true)
-            ->first()
+        return $this->driverVehicleTypeDetail
+            ->firstWhere('signed_vehicle', true)
             ?->vehicleType
             ?->name;
     }
@@ -162,15 +160,14 @@ class Driver extends Model
             return $this->vehicleType->icon;
         }
 
-        return $this->driverVehicleTypeDetail()
-            ->where('signed_vehicle', true)
-            ->first()
+        return $this->driverVehicleTypeDetail
+            ->firstWhere('signed_vehicle', true)
             ?->vehicleType
             ?->icon;
     }
      public function getVehicleTypeIconForAttribute()
     {
-        return $this->vehicleType?->icon_types_for ?? 'taxi';
+        return $this->vehicleType?$this->vehicleType->icon_types_for:'taxi';
     }
     public function getCarMakeNameAttribute()
     {
@@ -182,11 +179,11 @@ class Driver extends Model
     }
     public function getRatingAttribute()
     {
-        return $this->user?->rating;
+        return $this->user?$this->user->rating:null;
     }
     public function getNoOfRatingsAttribute()
     {
-        return $this->user?->no_of_ratings;
+        return $this->user?$this->user->no_of_ratings:null;
     }
     public function requestDetail()
     {
@@ -229,10 +226,31 @@ class Driver extends Model
     {
         return $this->belongsTo(Owner::class, 'owner_id', 'id')->withTrashed();
     }
-    public function driverOwner()
+    public function commissionGroup()
     {
-        return $this->belongsTo(Owner::class, 'driver_owner_id');
+        return $this->belongsTo(DriverCommissionGroup::class, 'commission_group_id', 'id');
     }
+
+    /**
+     * Commission override for individual drivers placed in a commission group.
+     * Returns [type, value] (type 1 = percent, 2 = fixed) or null when the zone-type rate applies.
+     * Fleet/owner drivers are never overridden; they keep the owner rate.
+     */
+    public function commissionGroupOverride(): ?array
+    {
+        if ($this->owner_id !== null || $this->commission_group_id === null) {
+            return null;
+        }
+
+        $group = $this->commissionGroup;
+
+        if (!$group || !$group->active) {
+            return null;
+        }
+
+        return [(int) $group->commission_type, (float) $group->commission_value];
+    }
+
     public function franchiseOwner()
     {
         return $this->belongsTo(Franchise::class, 'franchise_owner_id', 'id')->withTrashed();
@@ -429,32 +447,4 @@ class Driver extends Model
 {
     return $this->hasOne(Referral::class, 'referred_user_id');
 }
-
-    public static function applyZoneFilter($builder, $zoneId)
-    {
-        $builder->where(driver_zone_filter_column(), $zoneId);
-    }
-
-    public static function normalizeGenderForMatching($gender)
-    {
-        if ($gender === null) {
-            return null;
-        }
-        $needle = strtolower(trim((string) $gender));
-        if (in_array($needle, \App\Models\User::GENDER_ANY_TOKENS, true)) {
-            return null;
-        }
-        return \App\Models\User::GENDER_ALIASES[$needle] ?? $needle;
-    }
-
-    public static function pickPickerFields($request): array
-    {
-        $picked = [];
-        foreach ([\App\Models\Admin\ServiceLocation::registrationFieldName(), \App\Models\Admin\Zone::registrationFieldName()] as $field) {
-            if ($request->filled($field)) {
-                $picked[$field] = $request->input($field);
-            }
-        }
-        return $picked;
-    }
 }
