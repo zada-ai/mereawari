@@ -593,6 +593,7 @@ const DISPATHCER_CHAT = 'dispatcher-chat';
     const WHATSAPP_TEMPLATES = 'whatsapp_templates';
     const WHATSAPP_REPORTS = 'whatsapp_reports';
     const WHATSAPP_FLOW_EDITOR = 'whatsapp_flow_editor';
+    const WHATSAPP_ADDONS = 'whatsapp_addons';
 
     //popular cities
     const VIEW_POPULAR_CITIES = 'view-popular-cities';
