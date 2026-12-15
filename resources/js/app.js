@@ -1,4 +1,5 @@
 import './bootstrap';
+import './zonewise'; // ZONEWISE
 import '../scss/config/default/app.scss';
 import '@vueform/slider/themes/default.css';
 import '../scss/mermaid.min.css';

@@ -800,6 +800,41 @@ export default {
                 </Link>
               </li>
               <li class="nav-item" v-if="permissions.includes('manage-owner')">
+                <Link href="/manage-franchiser" class="nav-link" data-key="t-manage-franchiser">
+                  {{ $t("manage-franchiser") || "Manage Franchiser" }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('owner-management')">
+                <Link href="/recharge-request-drivers" class="nav-link" data-key="t-recharge-request-drivers">
+                  {{ $t("recharge-request-drivers") || "Recharge Requests (Drivers)" }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('owner-management')">
+                <Link href="/recharge-request-drivers?type=customers" class="nav-link" data-key="t-recharge-request-customers">
+                  {{ $t("recharge-request-customers") || "Recharge Requests (Customers)" }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('owner-management')">
+                <Link href="/recharge-request-drivers?type=owners" class="nav-link" data-key="t-recharge-request-owners">
+                  {{ $t("recharge-request-owners") || "Recharge Requests (Owners)" }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('owner-management')">
+                <Link href="/driver-banner-promotion" class="nav-link" data-key="t-driver-banner-promotion">
+                  {{ $t("driver-banner-promotion") || "Driver Banner Promotion" }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('view-approval-pending-drivers')">
+                <Link href="/mock-location-detections" class="nav-link" data-key="t-mock-location-detections">
+                  {{ $t("mock-location-detections") || "Mock Location Detections" }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('view-approved-drivers')">
+                <Link href="/franchises-wallet-requests" class="nav-link" data-key="t-franchises-wallet-requests">
+                  {{ $t("franchises-wallet-requests") || "Franchise Wallet Requests" }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('manage-owner')">
 
                 <Link href="/withdrawal-request-owners" class="nav-link" data-key="t-owner-wallet">
                   {{ $t("owner-wallet") }}
@@ -1070,7 +1105,7 @@ export default {
             </ul>
           </div>
         </li>
-        <li class="nav-item" v-if="false && showWhatsAppMenu">
+        <li class="nav-item" v-if="showWhatsAppMenu">
           <a class="nav-link menu-link" href="#whatsapp" data-bs-toggle="collapse" role="button"
             aria-expanded="false" aria-controls="whatsapp">
             <i class="ri-whatsapp-line"></i>

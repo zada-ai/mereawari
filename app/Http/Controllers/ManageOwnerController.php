@@ -1291,4 +1291,40 @@ class ManageOwnerController extends BaseController
     
         return response()->json(['message' => 'User restored successfully']);
     }
+
+    public function franchiserlist(QueryFilterContract $queryFilter, Request $request)
+    {
+        $query = Owner::whereIn('owner_type', ['1', 'franchiser'])
+            ->orderBy('created_at', 'DESC')
+            ->withCount([
+                'drivers as total_registered_drivers',
+                'driverOwners as total_driver_owners'
+            ])
+            ->addSelect([
+                DB::raw("DATE_FORMAT(created_at, '%d-%m-%Y %H:%i:%s') as formatted_created_at"),
+                DB::raw("CAST((no_of_vehicle -
+                    COALESCE((SELECT COUNT(*) FROM drivers WHERE owners.id = drivers.owner_id AND drivers.deleted_at IS NULL), 0) -
+                    COALESCE((SELECT COUNT(*) FROM drivers WHERE owners.id = drivers.driver_owner_id AND drivers.deleted_at IS NULL), 0)
+                ) AS UNSIGNED) AS left_driver_count")
+            ]);
+
+        $results = $queryFilter->builder($query)->customFilter(new OwnerFilter)->paginate();
+
+        return response()->json([
+            'results' => $results->map(function ($owner) {
+                return array_merge($owner->toArray(), [
+                    'total_registered_drivers' => (int) $owner->total_registered_drivers,
+                    'total_driver_owners' => (int) $owner->total_driver_owners,
+                    'left_driver_count' => (int) $owner->left_driver_count,
+                    'formatted_created_at' => $owner->formatted_created_at,
+                ]);
+            }),
+            'paginator' => $results,
+        ]);
+    }
+
+    public function franchiser() {
+        $location = ServiceLocation::active()->get();
+        return Inertia::render('pages/manage_owners/franchiser',['serviceLocations' => $location,'app_for'=>env("APP_FOR"),]);
+    }
 }

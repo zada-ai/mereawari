@@ -3,6 +3,7 @@
 return [
     App\Providers\AppServiceProvider::class,
     App\Providers\RouteServiceProvider::class,
+    App\Providers\ZoneWiseServiceProvider::class,
     Modules\Courier\CourierServiceProvider::class,
     Modules\Ecommerce\EcommerceServiceProvider::class,
     Modules\FoodDelivery\FoodDeliveryServiceProvider::class,

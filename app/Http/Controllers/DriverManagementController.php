@@ -1986,4 +1986,932 @@ class DriverManagementController extends BaseController
             }
         });
     }
+
+    public function zonesForFilter($serviceLocationId)
+    {
+        return response()->json([
+            'zones' => get_active_zones_for_location($serviceLocationId),
+        ]);
+    }
+
+    public function frachiselist(QueryFilterContract $queryFilter)
+    {
+        $columns = Schema::getColumnListing('drivers'); // Get all columns
+        $filteredColumns = array_diff($columns, ['route_coordinates']); // Exclude route_coordinates
+
+        if (auth()->user()->hasRole('owner')) {
+            $owner = auth()->user()->owner->id;
+            $query = Driver::where('driver_owner_id', $owner)
+                ->whereHas('user', function ($user_query) {
+                    $user_query->whereNull('is_deleted_at');
+                })
+                ->select($filteredColumns)
+                ->with('driverOwner');
+        } else {
+            $query = Driver::whereNull('owner_id')
+                ->whereNotNull('driver_owner_id')
+                ->whereHas('user', function ($user_query) {
+                    $user_query->whereNull('is_deleted_at');
+                })
+                ->select($filteredColumns)
+                ->orderBy('created_at', 'DESC')
+                ->with('driverOwner');
+        }
+
+        $results = $queryFilter->builder($query)->customFilter(new DriverFilter())->paginate();
+
+        $drivers = $results->items();
+
+        // Manually attach referred_by_name and converted_created_at
+        foreach ($drivers as $driver) {
+            $driverUser = $driver->user;
+            if ($driverUser && $driverUser->referred_by) {
+                $refUser = User::find($driverUser->referred_by);
+                $driverUser->referred_by_name = $refUser ? $refUser->name : null;
+            } else {
+                if ($driverUser) {
+                    $driverUser->referred_by_name = null;
+                }
+            }
+
+            // Surface franchiser/company name for the frontend
+            $driver->onwer = $driver->driverOwner ? $driver->driverOwner->company_name : null;
+            $driver->converted_created_at = $driver->converted_created_at;
+        }
+
+        return response()->json([
+            'results' => $results->items(),
+            'paginator' => $results,
+        ]);
+    }
+
+    public function storedriver(Request $request)
+    {
+        // Validate the incoming request
+        $created_params = $request->validate([
+            'name' => 'required',
+            'service_location_id' => 'required',
+            'vehicle_type' => 'required',
+            'car_color' => 'required',
+            'car_number' => 'required',
+            'transport_type' => 'required',
+            'country' => 'required',
+            'mobile'=>'required|mobile_number|min:8',
+            'email' => 'required',
+            'gender' => 'required',
+            // 'profile_picture' => 'required'
+        ]);
+
+        $ownerId = $request->driver_owner_id;
+        if (!Owner::where('id', $ownerId)->exists()) {
+            return redirect()->back()->with('error', 'Something Went Wrong');
+
+        }
+        $owner = Owner::where('id', $ownerId)->first();
+
+        $totalDrivers = Driver::where('driver_owner_id', $owner->id)->count();
+
+        $totalDriversUnderOwnerId = Driver::where('owner_id', $owner->id)->count();
+        $totalDriversOverall = $totalDrivers + $totalDriversUnderOwnerId;
+
+
+        if ($totalDriversOverall >= $owner->no_of_vehicle) {
+            return redirect()->back()->with('error', 'You have reached the maximum number of drivers allowed.');
+        }
+
+        $created_params['driver_owner_id'] = $owner->id;
+
+        $created_params['custom_make'] = $request->vehicle_make;
+        $created_params['custom_model'] = $request->vehicle_model;
+
+        // Hash the password
+        $created_params['password'] = bcrypt($request->input('password'));
+
+        // Set other parameters
+        $created_params['active'] = true;
+
+        // Handle the profile picture upload
+        if ($uploadedFile = $request->file('profile_picture')) {
+            $profile_picture = $this->imageUploader->file($uploadedFile)
+                ->saveProfilePicture();
+        }
+
+            // Create the User
+            $user = User::create([
+                'name' => $request->input('name'),
+                'email' => $request->input('email'),
+                'mobile' => $request->input('mobile'),
+                'mobile_confirmed' => true,
+                'password' => bcrypt($request->input('password')),
+                'refferal_code' => str_random(6),
+                'country' => $request->input('country'),
+                'profile_picture' => $profile_picture,
+
+            ]);
+
+        // Set the user_id in created_params
+        $created_params['user_id'] = $user->id;
+
+        // Create a new Driver (don't manually set the 'id' field)
+        $driver = Driver::create($created_params);
+
+        $driver->driverWallet()->create(['amount_added'=>0]);
+        $driver->user->rewardPoint()->create(['amount'=>0]);
+
+
+       // Create drivers vehicle data
+       if($request->has('vehicle_type'))
+       {
+               $driver->driverVehicleTypeDetail()->create(['vehicle_type'=>$request->vehicle_type]);
+       }
+        // Assign the role
+        $user->attachRole('driver');
+
+        // Optionally, return a response
+        return redirect()->back()->with('success', 'Driver added successfully!');
+
+    }
+
+    public function franchiseapprovedDriverIndex()
+    {
+        $types = VehicleType::active()->get();
+        $serviceLocations = ServiceLocation::active()->get();
+
+        $firebaseKeys = [
+            'firebase_api_key', 'firebase_auth_domain', 'firebase_database_url',
+            'firebase_project_id', 'firebase_storage_bucket',
+            'firebase_messaging_sender_id', 'firebase_app_id'
+        ];
+        $firebaseSettings = [];
+        foreach ($firebaseKeys as $key) {
+            $firebaseSettings[$key] = get_firebase_settings($key);
+        }
+
+        return Inertia::render('pages/approved_drivers/franchise',[
+            'types' => $types,
+            'app_for'=>env("APP_FOR"),
+            'serviceLocations'=>$serviceLocations,
+            'firebaseSettings'=>$firebaseSettings,
+        ]);
+    }
+
+
+    public function myRequests()
+    {
+        $owner = null;
+        $walletRequests = collect();
+        $isOwner = auth()->user()->hasRole('owner');
+
+        if ($isOwner) {
+            $owner = auth()->user()->owner;
+            if ($owner) {
+                $walletRequests = WalletRequest::where('franchise_id', $owner->id)
+                    ->latest()
+                    ->get();
+            }
+        } else {
+            $walletRequests = WalletRequest::with('franchiser')->latest()->get();
+        }
+
+        $view = $isOwner ? 'pages/approved_drivers/request' : 'pages/approved_drivers/requests';
+
+        return Inertia::render($view, [
+            'walletRequests' => $walletRequests,
+            'owner' => $owner,
+        ]);
+    }
+
+
+    public function updateRequestStatus(Request $request, $id)
+    {
+        $walletRequest = WalletRequest::findOrFail($id);
+
+        if ($request->status == 'approved' && $walletRequest->franchiser) {
+            $walletRequest->franchiser->owner_wallet -= $walletRequest->amount;
+            $walletRequest->franchiser->total_withdraw_amount += $walletRequest->amount;
+            $walletRequest->franchiser->save();
+        }
+
+        $walletRequest->status = $request->status;
+        $walletRequest->save();
+
+        return redirect()->back()->with('successMessage', 'Wallet request updated successfully.');
+    }
+
+    public function storeWalletRequest(Request $request)
+    {
+        $request->validate(['amount' => 'required|numeric|min:500']);
+
+        $owner = auth()->user()->owner;
+        if (!$owner) {
+            return response()->json(['message' => 'Not an owner account.'], 403);
+        }
+
+        WalletRequest::create([
+            'franchise_id' => $owner->id,
+            'amount' => $request->amount,
+            'status' => 'pending',
+        ]);
+
+        return response()->json(['message' => 'Wallet request submitted successfully.']);
+    }
+
+    public function driverRechargeRequest(Request $request){
+        $type=$request->type ? $request->type : 'drivers';
+        return Inertia::render('pages/driver_recharge_request/index',['app_for'=>env("APP_FOR"),'user_type'=>$type]);
+    }
+
+    public function driverBannerPromotionView(Request $request){
+         $type=$request->type ? $request->type : 'drivers';
+        return Inertia::render('pages/driver_banner_promotion/index',['app_for'=>env("APP_FOR"),'user_type'=>$type]);
+    }
+
+    public function driverBannerPromotionList(Request $request){
+    $limit     = $request->input('limit', 10);
+    $search    = $request->input('search');
+    $type      = $request->input('user_type');
+    $driverId  = $request->input('driver_id');
+    $userId    = $request->input('user_id');
+
+    $query = DB::table('driver_banner_promotions as dbp')
+        ->join('users as u', 'u.id', '=', 'dbp.user_id')
+        ->leftJoin('drivers as dr', 'dr.user_id', '=', 'dbp.user_id')
+        ->leftJoin('owners as ow', 'ow.user_id', '=', 'dbp.user_id')
+        ->select(
+            'dbp.id',
+            'dbp.user_id',
+            'dbp.banner_promotion_plan',
+            'dbp.status',
+            'dbp.bonus_amount',
+            'dbp.admin_remarks',
+            'dbp.created_at',
+            'u.name as name',
+            'u.mobile as mobile',
+            'dr.id as driver_id',
+            'ow.id as owner_id',
+            DB::raw("CONCAT('storage/', dbp.image) as image_url")
+        )
+        ->orderBy('dbp.id', 'desc');
+
+    // ZW5: zone filter
+    if ($zwZone = $request->input('zone_id')) {
+        $query->where(function ($w) use ($zwZone) { $w->where('dr.zone_id', $zwZone)->orWhere('u.zone_id', $zwZone); });
+    }
+
+    // Search filter
+    if (!empty($search)) {
+        $query->where(function ($q) use ($search) {
+            $q->where('u.name', 'like', "%{$search}%")
+              ->orWhere('u.mobile', 'like', "%{$search}%");
+        });
+    }
+
+    // Filter by driver or user
+    if (!empty($driverId)) {
+        $query->where('dr.id', $driverId);
+    }
+
+    if (!empty($userId)) {
+        $query->where('dbp.user_id', $userId);
+    }
+
+    // Paginate results
+    $results = $query->paginate($limit);
+
+    // Attach detailed records (child table) with status
+    $promotions = $results->items();
+
+    foreach ($promotions as $promo) {
+        $promo->details = DB::table('driver_banner_promotions_detail as dbpd')
+            ->where('dbpd.driver_banner_promotion_id', $promo->id)
+            ->select(
+                'dbpd.id',
+                'dbpd.image',
+                DB::raw("CONCAT('/', dbpd.image) as image_url"),
+                'dbpd.status',
+                'dbpd.admin_remarks',
+                'dbpd.submission_date',
+                'dbpd.created_at'
+            )
+            ->orderBy('dbpd.submission_date', 'asc')
+            ->get();
+
+        // Calculate statistics
+        $totalSubmissions = count($promo->details);
+        $approvedCount = collect($promo->details)->where('status', 'approved')->count();
+        $pendingCount = collect($promo->details)->where('status', 'pending')->count();
+        $rejectedCount = collect($promo->details)->where('status', 'rejected')->count();
+        $maxDays = $promo->banner_promotion_plan === 'weekly' ? 7 : 30;
+
+        $promo->statistics = [
+            'total_submissions' => $totalSubmissions,
+            'approved_count' => $approvedCount,
+            'pending_count' => $pendingCount,
+            'rejected_count' => $rejectedCount,
+            'required_days' => $maxDays,
+            'progress_percentage' => $maxDays > 0 ? round(($approvedCount / $maxDays) * 100, 2) : 0,
+        ];
+    }
+
+    // Response
+    return response()->json([
+        'results' => $promotions,
+        'paginator' => [
+            'total'        => $results->total(),
+            'per_page'     => $results->perPage(),
+            'current_page' => $results->currentPage(),
+            'last_page'    => $results->lastPage(),
+        ],
+    ]);
+}
+
+    // Update daily banner submission status
+    public function updateDailyBannerStatus(Request $request)
+    {
+        $request->validate([
+            'detail_id' => 'required|integer|exists:driver_banner_promotions_detail,id',
+            'status' => 'required|string|in:pending,approved,rejected',
+            'admin_remarks' => 'nullable|string',
+        ]);
+
+        $detail = DB::table('driver_banner_promotions_detail')
+            ->where('id', $request->detail_id)
+            ->first();
+
+        if (!$detail) {
+            return response()->json(['success' => false, 'message' => 'Banner submission not found'], 404);
+        }
+
+        // Update the daily submission status
+        DB::table('driver_banner_promotions_detail')
+            ->where('id', $request->detail_id)
+            ->update([
+                'status' => $request->status,
+                'admin_remarks' => $request->admin_remarks,
+                'updated_at' => now(),
+            ]);
+
+        // Check if the entire promotion period is complete
+        $promotion = DB::table('driver_banner_promotions')
+            ->where('id', $detail->driver_banner_promotion_id)
+            ->first();
+
+        if ($promotion) {
+            $this->checkAndCompletePromotion($promotion->id);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Daily banner status updated successfully.',
+        ]);
+    }
+
+    // Edit submission date for testing purposes (Admin only)
+    public function editBannerSubmissionDate(Request $request)
+    {
+        $request->validate([
+            'detail_id' => 'required|integer|exists:driver_banner_promotions_detail,id',
+            'submission_date' => 'required|date',
+        ]);
+
+        $detail = DB::table('driver_banner_promotions_detail')
+            ->where('id', $request->detail_id)
+            ->first();
+
+        if (!$detail) {
+            return response()->json(['success' => false, 'message' => 'Banner submission not found'], 404);
+        }
+
+        // Check if the new date already exists for this promotion
+        $existingDate = DB::table('driver_banner_promotions_detail')
+            ->where('driver_banner_promotion_id', $detail->driver_banner_promotion_id)
+            ->where('submission_date', $request->submission_date)
+            ->where('id', '!=', $request->detail_id)
+            ->first();
+
+        if ($existingDate) {
+            return response()->json([
+                'success' => false,
+                'message' => 'A banner already exists for this date. Please choose a different date.'
+            ], 422);
+        }
+
+        // Update the submission date
+        DB::table('driver_banner_promotions_detail')
+            ->where('id', $request->detail_id)
+            ->update([
+                'submission_date' => $request->submission_date,
+                'updated_at' => now(),
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Submission date updated successfully.',
+        ]);
+    }
+
+    // Helper method to check if promotion is complete and award bonus
+    private function checkAndCompletePromotion($promotionId)
+    {
+        $promotion = DB::table('driver_banner_promotions')->where('id', $promotionId)->first();
+
+        if (!$promotion || $promotion->status !== 'pending') {
+            return;
+        }
+
+        $maxDays = $promotion->banner_promotion_plan === 'weekly' ? 7 : 30;
+
+        // Count approved submissions
+        $approvedCount = DB::table('driver_banner_promotions_detail')
+            ->where('driver_banner_promotion_id', $promotionId)
+            ->where('status', 'approved')
+            ->count();
+
+        // Check if all required days are approved
+        if ($approvedCount >= $maxDays) {
+            // Mark promotion as approved
+            DB::table('driver_banner_promotions')
+                ->where('id', $promotionId)
+                ->update([
+                    'status' => 'approved',
+                    'admin_remarks' => 'All required banners approved. Bonus awarded.',
+                    'updated_at' => now(),
+                ]);
+
+            // Award bonus to driver wallet
+            $user = User::where('id', $promotion->user_id)->first();
+
+            if ($user && $user->driver) {
+                $driver_wallet = $user->driver->driverWallet;
+
+                if (!$driver_wallet) {
+                    $driver_wallet = $user->driver->driverWallet()->create([
+                        'amount_added' => 0,
+                        'amount_balance' => 0,
+                        'amount_spent' => 0,
+                    ]);
+                }
+
+                // Credit wallet
+                $driver_wallet->amount_added += $promotion->bonus_amount;
+                $driver_wallet->amount_balance += $promotion->bonus_amount;
+                $driver_wallet->save();
+
+                // Create wallet history
+                $transaction_id = str_pad(mt_rand(1, 999999), 6, '0', STR_PAD_LEFT);
+
+                DriverWalletHistory::create([
+                    'user_id' => $user->driver->id,
+                    'amount' => $promotion->bonus_amount,
+                    'transaction_id' => $transaction_id,
+                    'banner_promotion_transaction_id' => $promotionId,
+                    'remarks' => ucfirst($promotion->banner_promotion_plan) . ' Banner Promotion Completed - Bonus Awarded',
+                    'is_credit' => true,
+                ]);
+
+                // Send notification email
+                $currency = $user->countryDetail()->pluck('currency_symbol')->first();
+                if (!empty($user->email)) {
+                    SendDriverWalletAmountMailNotification::dispatch(
+                        $user->driver,
+                        $transaction_id,
+                        $currency,
+                        $promotion->bonus_amount,
+                        $driver_wallet
+                    );
+                }
+            }
+        }
+    }
+
+    // Legacy method for approving/rejecting entire promotion (kept for backward compatibility)
+    public function bannerPromotionupdateStatus(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|integer|exists:driver_banner_promotions,id',
+            'status' => 'required|string|in:pending,approved,rejected',
+            'bonus_amount' => 'nullable|numeric|min:0',
+        ]);
+
+        $data = [
+            'status' => $request->status,
+            'admin_remarks' => $request->admin_remarks,
+            'updated_at' => now(),
+        ];
+
+        $checkBannerPromotion = DB::table('driver_banner_promotions')
+            ->where('id', $request->id)
+            ->first();
+
+        if ($request->status === 'approved' && $request->filled('bonus_amount')) {
+            $data['bonus_amount'] = $request->bonus_amount;
+        }
+
+        $status = $request->status;
+        $previousStatus = $checkBannerPromotion->status;
+        $amount = $checkBannerPromotion->bonus_amount;
+        $id = $request->id;
+
+        // DRIVER RECHARGE
+        $user = User::where('id', $checkBannerPromotion->user_id)->first();
+        if (!$user || !$user->driver) {
+            return response()->json(['message' => 'Driver not found'], 404);
+        }
+
+        $driver_wallet = $user->driver->driverWallet;
+        if (!$driver_wallet) {
+            $driver_wallet = $user->driver->driverWallet()->create([
+                'amount_added' => 0,
+                'amount_balance' => 0,
+                'amount_spent' => 0,
+            ]);
+        }
+
+        $transaction_id = str_pad(mt_rand(1, 999999), 6, '0', STR_PAD_LEFT);
+
+        // Find existing wallet history for this request
+        $wallet_history = DriverWalletHistory::where('banner_promotion_transaction_id', $id)->first();
+
+        // Handle transitions
+        if ($status === 'approved' && in_array($previousStatus, ['pending', 'rejected'])) {
+            // credit wallet
+            $driver_wallet->amount_added += $amount;
+            $driver_wallet->amount_balance += $amount;
+            $driver_wallet->save();
+
+            if ($wallet_history) {
+                // update existing history
+                $wallet_history->update([
+                    'is_credit' => true,
+                    'remarks' => 'Banner Promotion Re-Approved by Admin',
+                ]);
+            } else {
+                // create new history
+                DriverWalletHistory::create([
+                    'user_id' => $user->driver->id,
+                    'amount' => $amount,
+                    'transaction_id' => $transaction_id,
+                    'banner_promotion_transaction_id' => $id,
+                    'remarks' => 'Banner Promotion Approved by Admin',
+                    'is_credit' => true,
+                ]);
+            }
+        } elseif ($status === 'rejected' && $previousStatus === 'approved') {
+            // debit wallet (deduct)
+            $driver_wallet->amount_added -= $amount;
+            $driver_wallet->amount_balance -= $amount;
+            $driver_wallet->save();
+
+            if ($wallet_history) {
+                // update existing history instead of delete
+                $wallet_history->update([
+                    'is_credit' => false,
+                    'remarks' => 'Banner Promotion Disapproved by Admin (Amount Deducted)',
+                ]);
+            } else {
+                DriverWalletHistory::create([
+                    'user_id' => $user->driver->id,
+                    'amount' => $amount,
+                    'transaction_id' => $transaction_id,
+                    'banner_promotion_transaction_id' => $id,
+                    'remarks' => 'Banner Promotion Disapproved by Admin (Amount Deducted)',
+                    'is_credit' => false,
+                ]);
+            }
+        }
+
+        // Send notification mail only on approval
+        if ($status === 'approved') {
+            $currency = $user->countryDetail()->pluck('currency_symbol')->first();
+            if (!empty($user->email)) {
+                SendDriverWalletAmountMailNotification::dispatch(
+                    $user->driver,
+                    $transaction_id,
+                    $currency,
+                    $amount,
+                    $driver_wallet
+                );
+            }
+        }
+
+        DB::table('driver_banner_promotions')
+            ->where('id', $request->id)
+            ->update($data);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Banner promotion status updated successfully.',
+            'data' => $data,
+        ]);
+    }
+
+    public function index(Request $request){
+        $limit = $request->input('limit', 10);
+        $search = $request->input('search');
+        $type = $request->input('user_type');
+
+        if ($type === 'drivers') {
+            $type = rtrim($type, 's'); // becomes "driver"
+        }
+
+        // Map 'customers' to 'user' since that's how it's stored in the database
+        if ($type === 'customers') {
+            $type = 'user';
+        }
+
+        $driverId = $request->input('driver_id');
+        $userId = $request->input('user_id');
+        if($type=='owners'){
+            $userId =Owner::where('id',$userId)->value('user_id');
+        }
+
+        $query = DB::table('recharge_requests as rr')
+            ->join('users as d', 'd.id', '=', 'rr.requested_by')
+            ->leftjoin('drivers as dr', 'dr.user_id', '=', 'rr.requested_by')
+            ->leftjoin('owners as ow', 'ow.user_id', '=', 'rr.requested_by')
+            ->select(
+                'rr.id',
+                'rr.amount',
+                'dr.id as driver_id',
+                'ow.id as owner_id',
+                'd.id as customer_id',
+                'rr.requested_by as requested_user_id',
+                'rr.type',
+                DB::raw("CONCAT('/', rr.payment_receipt) as payment_receipt"),
+                'rr.status',
+                'rr.additional_comment',
+                'rr.created_at',
+                'd.name as name',
+                'rr.reason_for_approve_disapprove',
+                'd.mobile as mobile'
+            )
+            ->orderBy('rr.id', 'desc');
+
+        // Apply search filter
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('d.name', 'like', "%$search%")
+                ->orWhere('d.mobile', 'like', "%$search%");
+            });
+        }
+
+        // Apply driver filter if driver_id is provided
+        if (!empty($driverId)) {
+            $query->where('dr.id', $driverId);
+        }
+        if (!empty($userId)) {
+            $query->where('rr.requested_by', $userId);
+        }
+         if (!empty($type)) {
+            $query->where('rr.type', $type);
+        }
+
+        $results = $query->paginate($limit);
+
+        return response()->json([
+            'results' => $results->items(),
+            'paginator' => [
+                'total' => $results->total(),
+                'per_page' => $results->perPage(),
+                'current_page' => $results->currentPage(),
+                'last_page' => $results->lastPage(),
+            ]
+        ]);
+    }
+
+    public function updateStatus(Request $request){
+        $status = $request->input('status');
+        $reason = $request->input('reason');
+        $id     = $request->input('id');
+
+        if (!in_array($status, ['approved', 'rejected'])) {
+            return response()->json(['message' => 'Invalid status'], 400);
+        }
+
+        $recharge = DB::table('recharge_requests')->where('id', $id)->first();
+        if (!$recharge) {
+            return response()->json(['message' => 'Recharge request not found'], 404);
+        }
+
+        $previousStatus = $recharge->status;
+
+        // Update recharge request record
+        DB::table('recharge_requests')
+            ->where('id', $id)
+            ->update([
+                'status'  => $status,
+                'reason_for_approve_disapprove' => $reason,
+                'updated_at' => now()
+            ]);
+
+        $amount = $recharge->amount;
+        $transaction_id = str_pad(mt_rand(1, 999999), 6, '0', STR_PAD_LEFT);
+
+        // DRIVER RECHARGE
+        if ($recharge->type == "drivers" || $recharge->type == "driver") {
+
+                $user = User::with('driver.driverWallet')->find($recharge->requested_by);
+                if (!$user || !$user->driver) {
+                    return response()->json(['message' => 'Driver not found'], 404);
+                }
+
+                $driver_wallet = $user->driver->driverWallet;
+                if (!$driver_wallet) {
+                    $driver_wallet = $user->driver->driverWallet()->create([
+                        'amount_added'   => 0,
+                        'amount_balance' => 0,
+                        'amount_spent'   => 0,
+                    ]);
+                }
+
+                $amount = $recharge->amount;
+                $transaction_id = str_pad(mt_rand(1, 999999), 6, '0', STR_PAD_LEFT);
+
+                // Find existing wallet history for this request
+                $wallet_history = DriverWalletHistory::where('request_transaction_id', $id)->first();
+
+                // Handle transitions
+                if ($status === 'approved' && in_array($previousStatus, ['pending','rejected'])) {
+                    // credit wallet
+                    $driver_wallet->amount_added   += $amount;
+                    $driver_wallet->amount_balance += $amount;
+                    $driver_wallet->save();
+
+                    if ($wallet_history) {
+                        // update existing history
+                        $wallet_history->update([
+                            'is_credit' => true,
+                            'remarks'   => 'Recharge Re-Approved by Admin',
+                        ]);
+                    } else {
+                        // create new history
+                        DriverWalletHistory::create([
+                            'user_id'       => $user->driver->id,
+                            'amount'        => $amount,
+                            'transaction_id'=> $transaction_id,
+                            'request_transaction_id'=> $id,
+                            'remarks'       => 'Recharge Approved by Admin',
+                            'is_credit'     => true,
+                        ]);
+                    }
+
+                } elseif ($status === 'rejected' && $previousStatus === 'approved') {
+                    // debit wallet (deduct)
+                        $driver_wallet->amount_added   -= $amount;
+                        $driver_wallet->amount_balance -= $amount;
+                        $driver_wallet->save();
+
+                        if ($wallet_history) {
+                            // update existing history instead of delete
+                            $wallet_history->update([
+                                'is_credit' => false,
+                                'remarks'   => 'Recharge Disapproved by Admin (Amount Deducted)',
+                            ]);
+                        } else {
+                            DriverWalletHistory::create([
+                                'user_id'       => $user->driver->id,
+                                'amount'        => $amount,
+                                'transaction_id'=> $transaction_id,
+                                'request_transaction_id'=> $id,
+                                'remarks'       => 'Recharge Disapproved by Admin (Amount Deducted)',
+                                'is_credit'     => false,
+                            ]);
+                        }
+
+                }
+
+                // Send notification mail only on approval
+                if ($status === 'approved') {
+                    $currency = $user->countryDetail()->pluck('currency_symbol')->first();
+                    if (!empty($user->email)) {
+                        SendDriverWalletAmountMailNotification::dispatch(
+                            $user->driver,
+                            $transaction_id,
+                            $currency,
+                            $amount,
+                            $driver_wallet
+                        );
+                    }
+                }
+        }
+
+        // OWNER RECHARGE
+        if ($recharge->type == "owners" || $recharge->type == "owner") {
+            $owner = Owner::with('ownerWalletDetail')->where('user_id',$recharge->requested_by)->first();
+            if (!$owner) {
+                return response()->json(['message' => 'Owner not found'], 404);
+            }
+
+            $owner_wallet = $owner->ownerWalletDetail;
+
+            if (!$owner_wallet) {
+                $owner_wallet = $owner->ownerWalletDetail()->create([
+                    'amount_added'   => 0,
+                    'amount_balance' => 0,
+                    'amount_spent'   => 0,
+                ]);
+            }
+
+            $wallet_history = OwnerWalletHistory::where('request_transaction_id', $id)->first();
+
+            if ($status === 'approved' && in_array($previousStatus, ['pending','rejected'])) {
+                $owner_wallet->amount_added   += $amount;
+                $owner_wallet->amount_balance += $amount;
+                $owner_wallet->save();
+
+                if ($wallet_history) {
+                    $wallet_history->update([
+                        'is_credit' => true,
+                        'remarks'   => 'Recharge Re-Approved by Admin',
+                    ]);
+                } else {
+
+                    OwnerWalletHistory::create([
+                        'user_id'       => $owner->id,
+                        'amount'        => $amount,
+                        'transaction_id'=> $transaction_id,
+                        'request_transaction_id'=> $id,
+                        'remarks'       => 'Recharge Approved by Admin',
+                        'is_credit'     => true,
+                    ]);
+                }
+
+            } elseif ($status === 'rejected' && $previousStatus === 'approved') {
+                $owner_wallet->amount_added   -= $amount;
+                $owner_wallet->amount_balance -= $amount;
+                $owner_wallet->save();
+
+                if ($wallet_history) {
+                    $wallet_history->update([
+                        'is_credit' => false,
+                        'remarks'   => 'Recharge Disapproved by Admin (Amount Deducted)',
+                    ]);
+                } else {
+                    OwnerWalletHistory::create([
+                        'user_id'       => $owner->id,
+                        'amount'        => $amount,
+                        'transaction_id'=> $transaction_id,
+                        'request_transaction_id'=> $id,
+                        'remarks'       => 'Recharge Disapproved by Admin (Amount Deducted)',
+                        'is_credit'     => false,
+                    ]);
+                }
+            }
+        }
+
+         // CUSTOMER (USER) RECHARGE
+        if ($recharge->type == "customers" || $recharge->type == "user") {
+            $user = User::with('userWallet')->find($recharge->requested_by);
+            if (!$user) {
+                return response()->json(['message' => 'Customer not found'], 404);
+            }
+
+            $user_wallet = $user->userWallet ?? $user->userWallet()->create([
+                'amount_added'   => 0,
+                'amount_balance' => 0,
+                'amount_spent'   => 0,
+            ]);
+
+            $wallet_history = UserWalletHistory::where('request_transaction_id', $id)->first();
+
+            if ($status === 'approved' && in_array($previousStatus, ['pending','rejected'])) {
+                $user_wallet->amount_added   += $amount;
+                $user_wallet->amount_balance += $amount;
+                $user_wallet->save();
+
+                $wallet_history
+                    ? $wallet_history->update(['is_credit' => true, 'remarks' => 'Recharge Re-Approved by Admin'])
+                    : UserWalletHistory::create([
+                        'user_id'       => $user->id,
+                        'amount'        => $amount,
+                        'transaction_id'=> $transaction_id,
+                        'request_transaction_id'=> $id,
+                        'remarks'       => 'Recharge Approved by Admin',
+                        'is_credit'     => true,
+                    ]);
+
+                // send notification mail
+                $currency = $user->countryDetail()->pluck('currency_symbol')->first();
+                SendWalletAmountMailNotification::dispatch($user, $transaction_id, $currency, $amount, $user_wallet);
+
+            } elseif ($status === 'rejected' && $previousStatus === 'approved') {
+                $user_wallet->amount_added   -= $amount;
+                $user_wallet->amount_balance -= $amount;
+                $user_wallet->save();
+
+                $wallet_history
+                    ? $wallet_history->update(['is_credit' => false, 'remarks' => 'Recharge Disapproved by Admin (Amount Deducted)'])
+                    : UserWalletHistory::create([
+                        'user_id'       => $user->id,
+                        'amount'        => $amount,
+                        'transaction_id'=> $transaction_id,
+                        'request_transaction_id'=> $id,
+                        'remarks'       => 'Recharge Disapproved by Admin (Amount Deducted)',
+                        'is_credit'     => false,
+                    ]);
+            }
+        }
+
+        return response()->json(['message' => 'Status updated successfully']);
+    }
 }
