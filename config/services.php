@@ -76,4 +76,15 @@ return [
         'redirect' => env('APP_URL').'/social/apple/callback',
     ],
 
+    'ocrspace' => [
+        'key'     => env('OCR_SPACE_API_KEY'),
+        'engine'  => env('OCR_SPACE_ENGINE', 3),
+        'timeout' => env('OCR_SPACE_TIMEOUT', 120),
+    ],
+
+    'facepp' => [
+        'key' => env('FACEPP_API_KEY'),
+        'secret' => env('FACEPP_API_SECRET'),
+    ],
+
 ];
