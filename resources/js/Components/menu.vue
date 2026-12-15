@@ -618,6 +618,16 @@ export default {
                   {{ $t("driver-referral-settings") }}
                 </Link>
               </li>
+              <li class="nav-item" v-if="permissions.includes('franchiser-referral-settings-view')">
+                <Link href="/franchiser-referral-settings" class="nav-link">
+                  {{ $t("franchiser-referral-settings") }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('franchiser-referral-tracking-view')">
+                <Link href="/franchiser-referral-tracking" class="nav-link">
+                  {{ $t("franchiser-referral-tracking") }}
+                </Link>
+              </li>
               <li class="nav-item" v-if="permissions.includes('referral-transaltion-view')">
                 <Link href="/referral-translation" class="nav-link">
                   {{ $t("referral-translation") }}

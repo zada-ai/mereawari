@@ -46,6 +46,14 @@ export default {
         const serviceLocations = ref([]);
         let polygons = [];
 
+        // City search / auto-draw state
+        let mapRef = null;
+        let drawnItemsRef = null;
+        const citySearch = ref('');
+        const citySuggestions = ref([]);
+        const isSearchingCity = ref(false);
+        let citySearchDebounce = null;
+
         const fetchServiceLocations = async () => {
             const response = await axios.get('list');
             serviceLocations.value = response.data.results;
@@ -53,12 +61,14 @@ export default {
 
         const initializeMap = () => {
             const map = L.map('map').setView({lat: currentLat.value, lng: currentLng.value}, 10);
+            mapRef = map;
 
             L.tileLayer(window.osmTileUrlTemplate, {
                 attribution: window.osmTileAttribution,
             }).addTo(map);
 
             const drawnItems = new L.FeatureGroup();
+            drawnItemsRef = drawnItems;
             map.addLayer(drawnItems);
 
             props.existingZones.forEach((polygon) => {
@@ -102,11 +112,85 @@ export default {
             map.on(L.Draw.Event.DELETED, function (event) {
                 const layers = event.layers;
                 layers.eachLayer(function (layer) {
+                    console.log('Deleted layer:', layer);
                     // Remove layer from your polygons array
                     polygons = polygons.filter(p => p !== layer);
                 });
             });
 
+        };
+
+        // --- City search & auto-draw (OpenStreetMap / Nominatim) ---
+        const searchCity = () => {
+            clearTimeout(citySearchDebounce);
+            const q = citySearch.value.trim();
+            if (q.length < 2) {
+                citySuggestions.value = [];
+                return;
+            }
+            citySearchDebounce = setTimeout(async () => {
+                isSearchingCity.value = true;
+                try {
+                    const url = 'https://nominatim.openstreetmap.org/search'
+                        + '?format=json&polygon_geojson=1&addressdetails=1&limit=8&q='
+                        + encodeURIComponent(q);
+                    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    // Keep results that have a usable geometry (polygon) or at least a bounding box we can rectangle-ify.
+                    citySuggestions.value = (data || []).filter(
+                        r => (r.geojson && (r.geojson.type === 'Polygon' || r.geojson.type === 'MultiPolygon'))
+                            || (Array.isArray(r.boundingbox) && r.boundingbox.length === 4)
+                    );
+                } catch (err) {
+                    console.error('City search failed', err);
+                    citySuggestions.value = [];
+                } finally {
+                    isSearchingCity.value = false;
+                }
+            }, 400);
+        };
+
+        const selectCity = (item) => {
+            if (!mapRef || !drawnItemsRef || !item) return;
+
+            // Remove any previously drawn (editable) polygons; keep existing red ones
+            drawnItemsRef.eachLayer(l => drawnItemsRef.removeLayer(l));
+            polygons = [];
+            citySearch.value = item.display_name;
+            citySuggestions.value = [];
+
+            const addRingAsPolygon = (ring) => {
+                // GeoJSON ring is array of [lng, lat]; Leaflet wants [lat, lng]
+                const latlngs = ring.map(([lng, lat]) => [lat, lng]);
+                const layer = L.polygon(latlngs, { color: '#3388ff' });
+                drawnItemsRef.addLayer(layer);
+                polygons.push(layer);
+            };
+
+            const geo = item.geojson;
+            if (geo && geo.type === 'Polygon') {
+                addRingAsPolygon(geo.coordinates[0]);
+            } else if (geo && geo.type === 'MultiPolygon') {
+                geo.coordinates.forEach(poly => addRingAsPolygon(poly[0]));
+            } else if (Array.isArray(item.boundingbox) && item.boundingbox.length === 4) {
+                // Fallback: build a rectangle from Nominatim boundingbox = [south, north, west, east]
+                const [south, north, west, east] = item.boundingbox.map(parseFloat);
+                addRingAsPolygon([
+                    [west, south], [east, south], [east, north], [west, north], [west, south],
+                ]);
+            }
+
+            if (polygons.length) {
+                const group = L.featureGroup(polygons);
+                mapRef.fitBounds(group.getBounds(), { padding: [20, 20] });
+            }
+        };
+
+        const clearDrawn = () => {
+            if (drawnItemsRef) drawnItemsRef.eachLayer(l => drawnItemsRef.removeLayer(l));
+            polygons = [];
+            citySearch.value = '';
+            citySuggestions.value = [];
         };
 
         const handleSubmit = async () => {
@@ -210,6 +294,12 @@ export default {
             activeTab,
             languages,
             enable_peak_zone_feature,
+            citySearch,
+            citySuggestions,
+            isSearchingCity,
+            searchCity,
+            selectCity,
+            clearDrawn,
         };
     },
 };
@@ -371,13 +461,38 @@ export default {
             <div class="col-lg-6">
                 <div class="card">
                     <div class="card-body">
-                        <input
-                            id="pac-input"
-                            class="form-control"
-                            type="text"
-                            :placeholder="$t('search_for_a_city')"
-                            ref="autocompleteInput"
-                        />
+                        <div class="mb-2 position-relative">
+                            <input
+                                id="pac-input"
+                                class="form-control"
+                                type="text"
+                                :placeholder="$t('search_for_a_city')"
+                                v-model="citySearch"
+                                @input="searchCity"
+                                autocomplete="off"
+                            />
+                            <ul
+                                v-if="citySuggestions.length"
+                                class="list-group position-absolute w-100"
+                                style="z-index: 1000; top: 100%; max-height: 260px; overflow-y: auto;"
+                            >
+                                <li
+                                    v-for="s in citySuggestions"
+                                    :key="s.place_id"
+                                    class="list-group-item list-group-item-action"
+                                    style="cursor: pointer;"
+                                    @click="selectCity(s)"
+                                >
+                                    {{ s.display_name }}
+                                </li>
+                            </ul>
+                            <small v-if="isSearchingCity" class="text-muted">Searching…</small>
+                        </div>
+                        <div class="d-flex justify-content-end mb-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @click="clearDrawn">
+                                Clear drawing
+                            </button>
+                        </div>
                         <div id="map" style="height: 400px;"></div>
                     </div>
                 </div>

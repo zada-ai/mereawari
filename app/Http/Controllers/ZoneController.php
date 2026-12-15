@@ -53,40 +53,13 @@ class ZoneController extends Controller
     }
     public function create()
     {
+        bump_memory_for_maps();
+
         $googleMapKey =  get_map_settings('google_map_key'); // Retrieve the Google Map API key
         $settings = Setting::where('category', 'peak_zone_settings')->get()->pluck('value', 'name')->toArray();
 
-        // dd($requestData);
         $map_type = get_map_settings('map_type');
-
-        $existingZones = Zone::companyKey()->get();
-        $existing_coordinates = [];
-
-        foreach ($existingZones as $zone) {
-
-            $multiPolygon = $zone->coordinates;
-
-            if (! $multiPolygon instanceof MultiPolygon) {
-                continue;
-            }
-
-            foreach ($multiPolygon->getCoordinates() as $polygon) {
-
-                foreach ($polygon as $ring) {
-
-                    $polygonPoints = [];
-
-                    foreach ($ring as $point) {
-                        $polygonPoints[] = [
-                            'lat' => $point[1], // latitude
-                            'lng' => $point[0], // longitude
-                        ];
-                    }
-
-                    $existing_coordinates[] = $polygonPoints;
-                }
-            }
-        }
+        $existing_coordinates = Zone::flattenExistingCoordinates();
 
         // dd($existingZones,$existing_coordinates);
         if ($map_type == "open_street_map") {
@@ -194,6 +167,20 @@ class ZoneController extends Controller
 
         $created_params['name'] = $validated['languageFields']['en'];
 
+        // ZONE-DUP-FIX: same naam (same service location) ya bilkul same nakhsha ho to mana
+        $zwName = mb_strtolower(trim((string) $validated['languageFields']['en']));
+        $zwDup = Zone::companyKey()->where('service_location_id', $request->service_location_id)
+            ->whereRaw('LOWER(TRIM(name)) = ?', [$zwName])->exists();
+        if (!$zwDup) {
+            try {
+                $zwDup = Zone::companyKey()->whereRaw('ST_Equals(coordinates, ST_GeomFromText(?))', [$multi_polygon->toWkt()])->exists();
+            } catch (\Throwable $e) {
+                $zwDup = false;
+            }
+        }
+        if ($zwDup) {
+            throw ValidationException::withMessages(['zone_name' => __('This zone already exists. Please edit the existing zone instead.')]);
+        }
         $zone = Zone::create($created_params);
         foreach ($validated['languageFields'] as $code => $language) {
             $translationData[] = ['name' => $language, 'locale' => $code, 'zone_id' => $zone->id];
@@ -209,9 +196,40 @@ class ZoneController extends Controller
     }
 
 
+    // Zones under a given service location. Used by the driver create/edit page
+    // to populate the Zone dropdown after a Country/Service-Location is picked.
+    public function byServiceLocation($serviceLocationId)
+    {
+        $allowed = collect(get_user_location_ids(auth()->user()));
+        if (!$allowed->contains($serviceLocationId)) {
+            return response()->json(['zones' => []]);
+        }
+        $zones = Zone::where('service_location_id', $serviceLocationId)
+            ->where('active', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+        return response()->json(['zones' => $zones]);
+    }
+
+    // Countries that have at least one service location the current user can access.
+    // Used to populate the country filter on the zone list page.
+    public function countries()
+    {
+        $locationIds = get_user_location_ids(auth()->user());
+        $countryIds = \App\Models\Admin\ServiceLocation::whereIn('id', $locationIds)->distinct()->pluck('country');
+        $countries = \App\Models\Country::whereIn('id', $countryIds)->orderBy('name')->get(['id', 'name', 'code']);
+        return response()->json(['countries' => $countries]);
+    }
+
     public function list()
     {
         $results = get_user_locations(auth()->user());
+        // Attach country ISO code so the Zone Create page can populate a per-country city dropdown.
+        $countryCodes = \App\Models\Country::whereIn('id', collect($results)->pluck('country'))->pluck('code', 'id');
+        $results = collect($results)->map(function ($location) use ($countryCodes) {
+            $location->country_code = $countryCodes[$location->country] ?? null;
+            return $location;
+        });
         return response()->json(['results' => $results]);
     }
     public function edit($id)

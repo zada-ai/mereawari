@@ -17,9 +17,24 @@ class ZoneFilter implements FilterContract {
 	 */
 	public function filters() {
         return [
-            'status','search','service_location_id',
+            'status','search','service_location_id','country_id',
         ];
 	}
+
+    public static function forMobileApi($serviceLocationId)
+    {
+        return \App\Models\Admin\Zone::forMobileServiceLocation($serviceLocationId);
+    }
+
+    public static function composeDriverZoneConstraint($zoneId): ?\Closure
+    {
+        if ($zoneId === null || $zoneId === '' || $zoneId === 'all') {
+            return null;
+        }
+        return function ($builder) use ($zoneId) {
+            \App\Models\Admin\Zone::filterDriverBuilder($builder, $zoneId);
+        };
+    }
     /**
     * Default column to sort.
     *
@@ -41,6 +56,14 @@ class ZoneFilter implements FilterContract {
         if($value !== "all"){
             $builder->where('service_location_id',$value);
         }
+    }
+
+    public function country_id($builder, $value = null) {
+        if ($value === null || $value === '' || $value === 'all') {
+            return;
+        }
+        $ids = \App\Models\Admin\ServiceLocation::where('country', $value)->pluck('id');
+        $builder->whereIn('service_location_id', $ids);
     }
 
 }

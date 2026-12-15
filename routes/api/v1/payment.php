@@ -55,6 +55,7 @@ Route::prefix('payment')
             Route::post('request-for-withdrawal', [PaymentController::class, 'requestForWithdrawal']);
             Route::post('transfer-money-from-wallet', [PaymentController::class, 'transferMoneyFromWallet']);
             Route::post('convert-point-to-wallet', [PaymentController::class, 'transferCreditFromPoints']);
+            Route::post('recharge_balnce_request', [PaymentController::class, 'rechargeRequest']);
         });
 
         /*

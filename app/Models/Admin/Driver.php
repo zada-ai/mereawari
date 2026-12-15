@@ -50,7 +50,7 @@ class Driver extends Model
      * @var array
      */
     protected $fillable = [
-        'user_id','owner_id','commission_group_id','service_location_id', 'name','mobile',
+        'user_id','owner_id','commission_group_id','service_location_id','zone_id', 'name','mobile',
         'email','address','state','city','country','postal_code','gender',
         'vehicle_type','car_make','car_model','car_color','car_number',
         'today_trip_count','total_accept','total_reject','acceptance_ratio',
@@ -447,4 +447,9 @@ class Driver extends Model
 {
     return $this->hasOne(Referral::class, 'referred_user_id');
 }
+
+    public static function applyZoneFilter($builder, $zoneId)
+    {
+        $builder->where(driver_zone_filter_column(), $zoneId);
+    }
 }

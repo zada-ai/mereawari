@@ -80,6 +80,47 @@ class Zone extends Model
         return $this->belongsTo(User::class, 'admin_id', 'id')->withTrashed();
     }
 
+    public function scopeForMobileServiceLocation($query, $serviceLocationId)
+    {
+        return $query->companyKey()
+            ->where('service_location_id', $serviceLocationId)
+            ->where('active', true)
+            ->orderBy('name');
+    }
+
+    public static function filterDriverBuilder($builder, $zoneId): void
+    {
+        \App\Models\Admin\Driver::applyZoneFilter($builder, $zoneId);
+    }
+
+    public static function registrationFieldName(): string
+    {
+        return 'zone_id';
+    }
+
+    public static function flattenExistingCoordinates(): array
+    {
+        $existing_coordinates = [];
+        self::companyKey()->select(['id', 'coordinates'])->chunk(50, function ($chunk) use (&$existing_coordinates) {
+            foreach ($chunk as $zone) {
+                $multiPolygon = $zone->coordinates;
+                if (! $multiPolygon instanceof \MatanYadaev\EloquentSpatial\Objects\MultiPolygon) {
+                    continue;
+                }
+                foreach ($multiPolygon->getCoordinates() as $polygon) {
+                    foreach ($polygon as $ring) {
+                        $polygonPoints = [];
+                        foreach ($ring as $point) {
+                            $polygonPoints[] = ['lat' => $point[1], 'lng' => $point[0]];
+                        }
+                        $existing_coordinates[] = $polygonPoints;
+                    }
+                }
+            }
+        });
+        return $existing_coordinates;
+    }
+
     /**
      * The Zone has many bounds.
      * @tested

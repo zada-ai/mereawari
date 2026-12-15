@@ -1437,4 +1437,198 @@ class SettingController extends BaseController
         );
         }    
     }
+
+    // Franchiser Referral Settings Methods
+    public function FranchiserReferralSettings() {
+        $enable_franchiser_referral_earnings = Setting::where('category', 'franchiser_referral')
+            ->where('name', 'enable_franchiser_referral_earnings')
+            ->first();
+        $franchiser_referral_type = Setting::where('category', 'franchiser_referral')
+            ->where('name', 'franchiser_referral_type')
+            ->first();
+
+        $enable_franchiser_referral_condition_by_ride_count = Setting::where('category', 'franchiser_referral')
+            ->where('name', 'enable_franchiser_referral_condition_by_ride_count')
+            ->first();
+
+        $enable_franchiser_referral_condition_by_earning = Setting::where('category', 'franchiser_referral')
+            ->where('name', 'enable_franchiser_referral_condition_by_earning')
+            ->first();
+
+        $franchiser_referral_condition_driver_ride_count = Setting::where('category', 'franchiser_referral')
+            ->where('name', 'franchiser_referral_condition_driver_ride_count')
+            ->first();
+
+        $franchiser_referral_condition_driver_earning_amount = Setting::where('category', 'franchiser_referral')
+            ->where('name', 'franchiser_referral_condition_driver_earning_amount')
+            ->first();
+
+        $referral_commission_amount_for_franchiser = Setting::where('category', 'franchiser_referral')
+            ->where('name', 'referral_commission_amount_for_franchiser')
+            ->first();
+
+        $franchiser_referral_minimum_drivers = Setting::where('category', 'franchiser_referral')
+            ->where('name', 'franchiser_referral_minimum_drivers')
+            ->first();
+
+        $enable_franchiser_referral_condition_by_ride_count_value = $enable_franchiser_referral_condition_by_ride_count && $enable_franchiser_referral_condition_by_ride_count->value === "1";
+        $enable_franchiser_referral_condition_by_earning_value = $enable_franchiser_referral_condition_by_earning && $enable_franchiser_referral_condition_by_earning->value === "1";
+        $enable_franchiser_referral_earnings_value = $enable_franchiser_referral_earnings && $enable_franchiser_referral_earnings->value === "1";
+
+        // Get currency settings
+        $currency_code = get_settings('currency_code');
+        $currency_symbol = get_settings('currency_symbol');
+
+        return Inertia::render('pages/referral_settings/franchiserIndex', [
+            'enable_franchiser_referral_earnings' => $enable_franchiser_referral_earnings_value,
+            'franchiser_referral_type' => $franchiser_referral_type,
+            'enable_franchiser_referral_condition_by_earning' => $enable_franchiser_referral_condition_by_earning_value,
+            'enable_franchiser_referral_condition_by_ride_count' => $enable_franchiser_referral_condition_by_ride_count_value,
+            'franchiser_referral_condition_driver_ride_count' => $franchiser_referral_condition_driver_ride_count,
+            'franchiser_referral_condition_driver_earning_amount' => $franchiser_referral_condition_driver_earning_amount,
+            'referral_commission_amount_for_franchiser' => $referral_commission_amount_for_franchiser,
+            'franchiser_referral_minimum_drivers' => $franchiser_referral_minimum_drivers,
+            'currency_code' => $currency_code,
+            'currency_symbol' => $currency_symbol,
+        ]);
+    }
+
+    public function updateFranchiserReferralSettings(Request $request)
+    {
+        $settings = $request->only([
+            'franchiser_referral_type',
+            'enable_franchiser_referral_condition_by_earning',
+            'enable_franchiser_referral_condition_by_ride_count',
+            'franchiser_referral_condition_driver_ride_count',
+            'franchiser_referral_condition_driver_earning_amount',
+            'enable_franchiser_referral_earnings',
+            'referral_commission_amount_for_franchiser',
+        ]);
+        Setting::where('category', 'franchiser_referral')->delete();
+
+        // Insert new franchiser referral settings
+        foreach ($settings as $key => $setting) {
+            Setting::create([
+                'name' => $key,
+                'field' => 'text',
+                'value' => $setting,
+                'category' => 'franchiser_referral'
+            ]);
+        }
+
+        return response()->json([
+            'successMessage' => 'Franchiser Referral Settings updated successfully.',
+        ], 200);
+    }
+
+    public function updateFranchiserReferralToggle(Request $request)
+    {
+        $settings = Setting::where('category', 'franchiser_referral')->where('name', $request->key)->first();
+
+        if($settings)
+        {
+            $settings->update(['value'=>$request->enabled]);
+
+        }else{
+           $settings =  Setting::create(['category'=> 'franchiser_referral', 'name'=> $request->key,'value'=>$request->enabled]);
+        }
+        return response()->json([
+            'successMessage' => 'Settings updated successfully.',
+        ], 200);
+    }
+
+    public function franchiserReferralTracking(){
+        // ZW5: ?zone_id= shows only that zone's drivers and uses that zone's referral settings
+        $zwZone = (string) request()->query('zone_id', '');
+        if ($zwZone !== '' && class_exists(\App\ZoneWise\ZoneContext::class)) {
+            \App\ZoneWise\ZoneContext::get()->setExplicit($zwZone);
+        }
+        // Get all franchisers (owner_type = 1 or 'franchiser')
+        $franchisers = \App\Models\Admin\Owner::where(function($query) {
+            $query->where('owner_type', '1')
+                  ->orWhere('owner_type', 'franchiser');
+        })->when($zwZone !== '', function ($q) use ($zwZone) { $q->whereHas('driverOwners', function ($d) use ($zwZone) { $d->where('zone_id', $zwZone); }); }) // ZW5
+        ->with(['driverOwners' => function($query) use ($zwZone) {
+            $query->when($zwZone !== '', function ($d) use ($zwZone) { $d->where('zone_id', $zwZone); }); // ZW5
+            $query->with(['user', 'driverDetail']);
+        }])->get();
+
+        // Calculate statistics for each franchiser
+        $franchiserStats = $franchisers->map(function($franchiser) {
+            $drivers = $franchiser->driverOwners;
+            $totalDrivers = $drivers->count();
+
+            // Get completed rides for all drivers under this franchiser
+            $completedRides = \App\Models\Request\Request::whereIn('driver_id', $drivers->pluck('id'))
+                ->where('is_completed', 1)
+                ->count();
+
+            // Check referral settings to determine reward eligibility
+            $referralSettings = Setting::where('category', 'franchiser_referral')->pluck('value', 'name');
+            $isEligible = false;
+            $rewardAmount = 0;
+            $eligibleDriversCount = 0;
+            $rewardPerDriver = $referralSettings['referral_commission_amount_for_franchiser'] ?? 0;
+
+            if (isset($referralSettings['enable_franchiser_referral_earnings']) && $referralSettings['enable_franchiser_referral_earnings'] == '1') {
+                // Count how many drivers have completed required rides
+                $requiredRidesPerDriver = $referralSettings['franchiser_referral_condition_driver_ride_count'] ?? 0;
+
+                $eligibleDriversCount = 0;
+                foreach ($drivers as $driver) {
+                    $driverRides = \App\Models\Request\Request::where('driver_id', $driver->id)
+                        ->where('is_completed', 1)
+                        ->count();
+
+                    if ($driverRides >= $requiredRidesPerDriver) {
+                        $eligibleDriversCount++;
+                    }
+                }
+
+                // Reward = reward_per_driver x number of eligible drivers
+                $rewardAmount = $eligibleDriversCount * $rewardPerDriver;
+                $isEligible = $eligibleDriversCount > 0;
+            }
+
+            return [
+                'id' => $franchiser->id,
+                'name' => $franchiser->name ?? $franchiser->owner_name,
+                'mobile' => $franchiser->mobile,
+                'total_drivers' => $totalDrivers,
+                'eligible_drivers_count' => $eligibleDriversCount,
+                'completed_rides' => $completedRides,
+                'is_eligible' => $isEligible,
+                'reward_amount' => $rewardAmount,
+                'reward_per_driver' => $rewardPerDriver,
+                'drivers' => $drivers->map(function($driver) use ($referralSettings) {
+                    $completedRides = \App\Models\Request\Request::where('driver_id', $driver->id)
+                        ->where('is_completed', 1)
+                        ->count();
+
+                    $requiredRidesPerDriver = $referralSettings['franchiser_referral_condition_driver_ride_count'] ?? 0;
+                    $isDriverEligible = $completedRides >= $requiredRidesPerDriver;
+
+                    return [
+                        'id' => $driver->id,
+                        'name' => $driver->user->name ?? 'N/A',
+                        'mobile' => $driver->user->mobile ?? 'N/A',
+                        'completed_rides' => $completedRides,
+                        'is_eligible' => $isDriverEligible,
+                        'required_rides' => $requiredRidesPerDriver,
+                    ];
+                })
+            ];
+        });
+
+        // Get currency settings
+        $currency_code = get_settings('currency_code');
+        $currency_symbol = get_settings('currency_symbol');
+
+        return Inertia::render('pages/referral_settings/franchiserTracking', [
+            'franchisers' => $franchiserStats,
+            'app_for' => env('APP_FOR'),
+            'currency_code' => $currency_code,
+            'currency_symbol' => $currency_symbol,
+        ]);
+    }
 }

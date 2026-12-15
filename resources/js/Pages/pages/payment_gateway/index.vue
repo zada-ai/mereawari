@@ -163,6 +163,21 @@ export default {
         pawapay_correspondent: props.settings.pawapay_correspondent ?? '',
         pawapay_webhook_secret: props.settings.pawapay_webhook_secret ?? '',
 
+        enable_jazzcash: props.settings.enable_jazzcash ?? false,
+        jazzcash_name: props.settings.jazzcash_name ?? '',
+        jazzcash_acc_no: props.settings.jazzcash_acc_no ?? '',
+
+        enable_easypaisa: props.settings.enable_easypaisa ?? false,
+        easypaisa_name: props.settings.easypaisa_name ?? '',
+        easypaisa_acc_no: props.settings.easypaisa_acc_no ?? '',
+
+        enable_manual_bank_transfer: props.settings.enable_manual_bank_transfer ?? false,
+        manual_bank_transfer_name: props.settings.manual_bank_transfer_name ?? '',
+        manual_bank_transfer_acc_no: props.settings.manual_bank_transfer_acc_no ?? '',
+
+        enable_other_bank: props.settings.enable_other_bank ?? false,
+        other_bank_name: props.settings.other_bank_name ?? '',
+        other_bank_acc_no: props.settings.other_bank_acc_no ?? '',
 
     });
 
@@ -1125,6 +1140,142 @@ export default {
                                         <div class="col-lg-12">
                                             <div class="text-end">
                                             <button type="submit" class="btn btn-primary"> {{ serviceLocation ? $t('update') : $t('save') }}</button>
+                                            </div>
+                                        </div>
+                                    </BCardBody>
+                                </BCard>
+                            </BCol>
+                            <BCol lg="6">
+                                <BCard no-body id="tasksList" class="border">
+                                    <BCardHeader class="border-0">
+                                        <div class="row border-bottom p-2">
+                                            <div class="col-6">
+                                                <h5 class="mt-1">JazzCash</h5>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="form-check form-switch form-switch-lg float-end me-3">
+                                                    <input v-model="form.enable_jazzcash" class="form-check-input" type="checkbox" role="switch" id="enable_jazzcash" @change="handleCheckboxChange('enable_jazzcash')" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </BCardHeader>
+                                    <BCardBody>
+                                        <div class="mb-3 text-center">
+                                            <img src="@assets/images/jazzcash.jpg" style="width: 200px;" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="jazzcash_name" class="form-label">Account Name</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter JazzCash Account Name" id="jazzcash_name" v-model="form.jazzcash_name" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="jazzcash_acc_no" class="form-label">Account Number</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter JazzCash Account Number" id="jazzcash_acc_no" v-model="form.jazzcash_acc_no" />
+                                        </div>
+                                        <div class="col-lg-12">
+                                            <div class="text-end">
+                                                <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
+                                            </div>
+                                        </div>
+                                    </BCardBody>
+                                </BCard>
+                            </BCol>
+                            <BCol lg="6">
+                                <BCard no-body id="tasksList" class="border">
+                                    <BCardHeader class="border-0">
+                                        <div class="row border-bottom p-2">
+                                            <div class="col-6">
+                                                <h5 class="mt-1">EasyPaisa</h5>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="form-check form-switch form-switch-lg float-end me-3">
+                                                    <input v-model="form.enable_easypaisa" class="form-check-input" type="checkbox" role="switch" id="enable_easypaisa" @change="handleCheckboxChange('enable_easypaisa')" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </BCardHeader>
+                                    <BCardBody>
+                                        <div class="mb-3 text-center">
+                                            <img src="@assets/images/easypaisa.jpg" style="width: 200px;" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="easypaisa_name" class="form-label">Account Name</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter EasyPaisa Account Name" id="easypaisa_name" v-model="form.easypaisa_name" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="easypaisa_acc_no" class="form-label">Account Number</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter EasyPaisa Account Number" id="easypaisa_acc_no" v-model="form.easypaisa_acc_no" />
+                                        </div>
+                                        <div class="col-lg-12">
+                                            <div class="text-end">
+                                                <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
+                                            </div>
+                                        </div>
+                                    </BCardBody>
+                                </BCard>
+                            </BCol>
+                            <BCol lg="6">
+                                <BCard no-body id="tasksList" class="border">
+                                    <BCardHeader class="border-0">
+                                        <div class="row border-bottom p-2">
+                                            <div class="col-6">
+                                                <h5 class="mt-1">Manual Bank Transfer</h5>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="form-check form-switch form-switch-lg float-end me-3">
+                                                    <input v-model="form.enable_manual_bank_transfer" class="form-check-input" type="checkbox" role="switch" id="enable_manual_bank_transfer" @change="handleCheckboxChange('enable_manual_bank_transfer')" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </BCardHeader>
+                                    <BCardBody>
+                                        <div class="mb-3 text-center">
+                                            <img src="@assets/images/manual_bank.jpg" style="width: 200px;" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="manual_bank_transfer_name" class="form-label">Bank Name</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Bank Name" id="manual_bank_transfer_name" v-model="form.manual_bank_transfer_name" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="manual_bank_transfer_acc_no" class="form-label">Account Number</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Account Number" id="manual_bank_transfer_acc_no" v-model="form.manual_bank_transfer_acc_no" />
+                                        </div>
+                                        <div class="col-lg-12">
+                                            <div class="text-end">
+                                                <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
+                                            </div>
+                                        </div>
+                                    </BCardBody>
+                                </BCard>
+                            </BCol>
+                            <BCol lg="6">
+                                <BCard no-body id="tasksList" class="border">
+                                    <BCardHeader class="border-0">
+                                        <div class="row border-bottom p-2">
+                                            <div class="col-6">
+                                                <h5 class="mt-1">Other Bank</h5>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="form-check form-switch form-switch-lg float-end me-3">
+                                                    <input v-model="form.enable_other_bank" class="form-check-input" type="checkbox" role="switch" id="enable_other_bank" @change="handleCheckboxChange('enable_other_bank')" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </BCardHeader>
+                                    <BCardBody>
+                                        <div class="mb-3 text-center">
+                                            <img src="@assets/images/other_bank.jpg" style="width: 200px;" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="other_bank_name" class="form-label">Bank Name</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Bank Name" id="other_bank_name" v-model="form.other_bank_name" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="other_bank_acc_no" class="form-label">Account Number</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" placeholder="Enter Account Number" id="other_bank_acc_no" v-model="form.other_bank_acc_no" />
+                                        </div>
+                                        <div class="col-lg-12">
+                                            <div class="text-end">
+                                                <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
                                             </div>
                                         </div>
                                     </BCardBody>

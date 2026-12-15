@@ -50,6 +50,7 @@ export default {
         limit: 10
     });
 
+console.log(props.zoneTypePrice.id);
 
     const results = ref([]);
     const paginator = ref({});

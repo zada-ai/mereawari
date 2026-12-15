@@ -216,6 +216,8 @@ export default {
                     params.search = searchTerm.value;
                 }
                 const response = await axios.get(`/set-prices/list`, { params });
+                console.log("list-data");
+                console.log(response.data.results);
 
                 results.value = response.data.results;
                 paginator.value = response.data.paginator;
@@ -410,6 +412,11 @@ export default {
                                                     data-bs-toggle="tooltip" v-b-tooltip.hover
                                                     :title="$t('farefix')">
                                                     <i class='bx bxs-traffic-cone bx-xs'></i>
+                                                </BButton>
+                                                <BButton class="btn btn-soft-danger btn-sm m-2" @click.prevent="deleteModal(result.id)" v-if="permissions.includes('delete-price')"
+                                                    data-bs-toggle="tooltip" v-b-tooltip.hover
+                                                    :title="$t('delete')">
+                                                    <i class='bx bx-trash bx-xs'></i>
                                                 </BButton>
                                             </div>
                                         </td>

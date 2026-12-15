@@ -1021,4 +1021,67 @@ class PaymentController extends BaseController
             'Payment_gateways_listed'
         );
     }
+
+    public function rechargeRequest(Request $request){
+
+        Log::info('Recharge Request Initiated', ['request' => $request->all()]);
+        // Validate input
+        $request->validate([
+            'payment_receipt'    => 'required|file|mimes:jpg,jpeg,png,pdf', // allow image/pdf
+            'amount'             => 'required|numeric|min:1',
+            'type'             => 'nullable',
+            'user_id'             => 'required',
+        ]);
+
+        $minimum_amount_added_to_wallet = minimum_wallet_amount_for_recharge();
+        if ($minimum_amount_added_to_wallet && $request->amount < $minimum_amount_added_to_wallet) {
+            $this->throwCustomException('Minimum recharge amount is ' . $minimum_amount_added_to_wallet);
+        }
+
+        // if empty type then check from the role
+        if (empty($request->type)) {
+            if (access()->hasRole(Role::USER)) {
+                $request->type = 'user';
+            } elseif (access()->hasRole(Role::DRIVER)) {
+                $request->type = 'driver';
+            } else {
+                $request->type = 'owners';
+            }
+
+            Log::info('Recharge Request Type Determined', ['type' => $request->type]);
+        }
+
+        // Handle file upload
+        $uploadPath = public_path('assets/payment_request_receipt');
+
+        // Create folder if it doesn't exist
+        if (!file_exists($uploadPath)) {
+            mkdir($uploadPath, 0777, true);
+        }
+
+        // Generate file name
+        $fileName = time() . '_' . $request->file('payment_receipt')->getClientOriginalName();
+
+        // Move file
+        $request->file('payment_receipt')->move($uploadPath, $fileName);
+
+        // Insert into table
+        $id = DB::table('recharge_requests')->insertGetId([
+            'payment_receipt'    => 'assets/payment_request_receipt/' . $fileName, // relative path
+            'amount'             => $request->amount,
+            'type'             => $request->type,
+            'requested_by'       => $request->user_id,
+            'additional_comment' => $request->additional_comment,
+            'status'             => 'pending',
+            'created_at'         => now(),
+            'updated_at'         => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Recharge request submitted successfully.',
+            'id'      => $id,
+            'receipt' => url('assets/payment_request_receipt/' . $fileName), // full URL for API response
+        ], 201);
+    }
 }

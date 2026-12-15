@@ -627,11 +627,24 @@ public function mobileOtp(Request $request)
         } else {
            return $this->respondSuccess();
         }
-        
+    }
 
+//pingzaar  PINGZAAR: OTP by SIM SMS and/or WhatsApp
+    public function enable_pingzaar($mobile, $otp, $country_code)
+    {
+        $message = \App\Models\MobileOtp::composeOtpMessage((string) $otp);
+        [$ok, $err] = \App\Services\PingZaar\PingZaarOtp::send((string) $country_code, (string) $mobile, $message);
+        return $ok ? $this->respondSuccess() : $this->respondFailed('OTP could not be sent. Please try again.');
+    }
 
-
-
+//h3techs
+    public function enable_h3($mobile, $otp, $country_code)
+    {
+        $fullMobile = \App\Models\MobileOtp::formatFullMobile($country_code, $mobile);
+        $message    = \App\Models\MobileOtp::composeOtpMessage($otp);
+        $response   = send_h3_sms($fullMobile, $message);
+        Log::info("H3Techs SMS sent to $fullMobile", ['response' => $response]);
+        return $this->respondSuccess();
     }
 
 //smsala
@@ -773,6 +786,69 @@ public function enable_infobip($mobile, $otp, $country_code)
     ]);
 
     return $this->respondSuccess();
+}
+
+public function enable_msgowl($mobile, $otp, $country_code)
+{
+    try {
+        $apiUrl = trim((string) get_sms_settings('msgowl_api_url'));
+        $apiKey = trim((string) get_sms_settings('msgowl_api_key'));
+        $sender = trim((string) get_sms_settings('msgowl_sender_id'));
+
+        if (empty($apiUrl) || empty($apiKey)) {
+            \Log::error('Msgowl Config Missing', [
+                'api_url' => $apiUrl,
+                'api_key_length' => strlen($apiKey),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Msgowl configuration is incomplete.',
+            ], 400);
+        }
+
+        $mobile = preg_replace('/\D/', '', trim($mobile));
+        $country_code = preg_replace('/\D/', '', trim($country_code));
+        $fullMobile = str_starts_with($mobile, $country_code) ? $mobile : $country_code . $mobile;
+
+        $payload = [
+            'recipients' => $fullMobile,
+            'sender_id'  => $sender,
+            'body'       => "Dear User, your OTP is {$otp}.",
+        ];
+
+        $response = Http::withHeaders([
+            'Authorization' => 'AccessKey ' . $apiKey,
+            'Accept'        => 'application/json',
+            'Content-Type'  => 'application/json',
+        ])->post($apiUrl, $payload);
+
+        if (!$response->successful()) {
+            \Log::error('Msgowl SMS Failed', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'SMS sending failed',
+                'error' => $response->body(),
+            ], 400);
+        }
+
+        return $this->respondSuccess();
+    } catch (\Exception $e) {
+        \Log::error('Msgowl Exception', [
+            'message' => $e->getMessage(),
+            'line' => $e->getLine(),
+            'file' => $e->getFile(),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => $e->getMessage(),
+        ], 500);
+    }
 }
 
 // termii

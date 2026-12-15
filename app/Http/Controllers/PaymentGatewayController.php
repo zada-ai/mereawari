@@ -148,6 +148,22 @@ class PaymentGatewayController extends Controller
             'pawapay_correspondent' => $settings['pawapay_correspondent'] ?? '',
             'pawapay_webhook_secret' => $settings['pawapay_webhook_secret'] ?? '',
 
+            'enable_jazzcash' => filter_var($settings['enable_jazzcash'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'jazzcash_name' => $settings['jazzcash_name'] ?? '',
+            'jazzcash_acc_no' => $settings['jazzcash_acc_no'] ?? '',
+
+            'enable_easypaisa' => filter_var($settings['enable_easypaisa'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'easypaisa_name' => $settings['easypaisa_name'] ?? '',
+            'easypaisa_acc_no' => $settings['easypaisa_acc_no'] ?? '',
+
+            'enable_manual_bank_transfer' => filter_var($settings['enable_manual_bank_transfer'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'manual_bank_transfer_name' => $settings['manual_bank_transfer_name'] ?? '',
+            'manual_bank_transfer_acc_no' => $settings['manual_bank_transfer_acc_no'] ?? '',
+
+            'enable_other_bank' => filter_var($settings['enable_other_bank'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'other_bank_name' => $settings['other_bank_name'] ?? '',
+            'other_bank_acc_no' => $settings['other_bank_acc_no'] ?? '',
+
         ];
 
         return Inertia::render('pages/payment_gateway/index', [
@@ -280,6 +296,22 @@ class PaymentGatewayController extends Controller
             'pawapay_correspondent' => [Rule::requiredIf(fn () => (string) $request->enable_pawapay === '1')],
             'pawapay_webhook_secret' => "sometimes",
 
+            'enable_jazzcash' => "sometimes",
+            'jazzcash_name' => "sometimes",
+            'jazzcash_acc_no' => "sometimes",
+
+            'enable_easypaisa' => "sometimes",
+            'easypaisa_name' => "sometimes",
+            'easypaisa_acc_no' => "sometimes",
+
+            'enable_manual_bank_transfer' => "sometimes",
+            'manual_bank_transfer_name' => "sometimes",
+            'manual_bank_transfer_acc_no' => "sometimes",
+
+            'enable_other_bank' => "sometimes",
+            'other_bank_name' => "sometimes",
+            'other_bank_acc_no' => "sometimes",
+
         ]);
 
         // dd($settings);
@@ -301,9 +333,7 @@ class PaymentGatewayController extends Controller
 
 
         foreach ($settings as $key => $setting) {
-            // dd($setting);
-
-            ThirdPartySetting::create(['name' => $key, 'value' => $setting, 'module' => 'payment']);
+            save_payment_gateway_setting($key, $setting);
         }
 
         return response()->json(['message' => 'Sms  Destails updated successfully'], 201);
