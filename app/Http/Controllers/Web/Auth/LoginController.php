@@ -144,14 +144,29 @@ class LoginController extends ApiController
         $owner = Franchise::where('email', $request->email)
             ->select('approve')
             ->first();
-    
+
         if (!$owner) {
+            $ownerFranchiser = Owner::where('email', $request->email)
+                ->whereIn('owner_type', ['1', 'franchiser'])
+                ->select('approve')
+                ->first();
+
+            if ($ownerFranchiser) {
+                if ($ownerFranchiser->approve != 1) {
+                    return response()->json([
+                        'status' => 'failed',
+                        'errors' => ['email' => ['Owner is not approved by Admin.']]
+                    ], 422);
+                }
+                return $this->loginUserAccountSPA($request, Role::OWNER);
+            }
+
             return response()->json([
                 'status' => 'failed',
                 'errors' => ['email' => ['These credentials do not match our records.']]
             ], 422);
         }
-    
+
         if ($owner->approve != 1) {
             return response()->json([
                 'status' => 'failed',
