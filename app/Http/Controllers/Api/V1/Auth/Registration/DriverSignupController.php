@@ -202,7 +202,7 @@ class DriverSignupController extends LoginController
     $url = route('approveddriver.viewProfile', ['driver' => $driver->id]);
 
 
-    $uuid = uniqid();
+    $uuid = 'driver_reg_' . $driver->id;
     
     $notificationData = [
         'id' => $uuid, // Use the same UUID for both Firebase and MySQL

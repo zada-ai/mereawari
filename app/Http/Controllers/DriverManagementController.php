@@ -1254,6 +1254,7 @@ class DriverManagementController extends BaseController
 
 
 
+            $wasApproved = (bool) $driver->approve;
             $driver->update([
                 'approve'=>1,
                 'reason' =>Null
@@ -1262,28 +1263,18 @@ class DriverManagementController extends BaseController
             $this->database->getReference('drivers/driver_' . $driver->id)
             ->update(['approve' => 1, 'updated_at' => Database::SERVER_TIMESTAMP]);
 
-            // $title = custom_trans('driver_approved', [], $driver->user->lang);
-            // $body = custom_trans('driver_approved_body', [], $driver->user->lang);
-
-
-
+            if (!$wasApproved) {
             $notification = DB::table('notification_channels')
             ->where('topics', 'Driver Account Approval') // Match the correct topic
             ->first();
 
             // send push notification
             if ($notification && $notification->push_notification == 1) {
-                // Determine the user's language or default to 'en'
                 $userLang = $driver->user->lang ?? 'en';
-                // dd($userLang);
-
-                // Fetch the translation based on user language or fall back to 'en'
                 $translation = DB::table('notification_channels_translations')
                     ->where('notification_channel_id', $notification->id)
                     ->where('locale', $userLang)
                     ->first();
-
-                // If no translation exists, fetch the default language (English)
                 if (!$translation) {
                     $translation = DB::table('notification_channels_translations')
                         ->where('notification_channel_id', $notification->id)
@@ -1291,15 +1282,15 @@ class DriverManagementController extends BaseController
                         ->first();
                 }
 
-
                 $title =  $translation->push_title ?? $notification->push_title;
                 $body = strip_tags($translation->push_body ?? $notification->push_body);
                 dispatch(new SendPushNotification($driver->user, $title, $body));
             }
 
-            //   send email account approved
+            // send email account approved
             if (!empty($driver->email)) {
-            SendAccountApprovedMailNotification::dispatch($driver);
+                SendAccountApprovedMailNotification::dispatch($driver);
+            }
             }
 
             return response()->json([
@@ -1353,8 +1344,12 @@ class DriverManagementController extends BaseController
             }
         })->count();
 
-        if( $neededDoc != $uploadedDoc){
-            return redirect('approved-drivers/document/'.$driver->id);
+        if ($neededDoc == 0 || $neededDoc != $uploadedDoc) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Document status updated.',
+                'allDocumentsApproved' => false,
+            ]);
         }
 
         if($status==1)
@@ -1383,6 +1378,7 @@ class DriverManagementController extends BaseController
             });
             if ($allDocumentsApproved)
             {
+                $wasApproved = (bool) $driver->approve;
                 $driver->update([
                     'approve'=>1,
                     'reason' => null
@@ -1391,51 +1387,39 @@ class DriverManagementController extends BaseController
                 $this->database->getReference('drivers/driver_' . $driver->id)
                 ->update(['approve' => 1, 'updated_at' => Database::SERVER_TIMESTAMP]);
 
-                // $title = custom_trans('driver_approved', [], $driver->user->lang);
-                // $body = custom_trans('driver_approved_body', [], $driver->user->lang);
+                if (!$wasApproved) {
+                    $notification = DB::table('notification_channels')
+                    ->where('topics', 'Driver Account Approval') // Match the correct topic
+                    ->first();
 
-
-
-                $notification = DB::table('notification_channels')
-                ->where('topics', 'Driver Account Approval') // Match the correct topic
-                ->first();
-
-                // send push notification
-                if ($notification && $notification->push_notification == 1) {
-                    // Determine the user's language or default to 'en'
-                    $userLang = $driver->user->lang ?? 'en';
-                    // dd($userLang);
-
-                    // Fetch the translation based on user language or fall back to 'en'
-                    $translation = DB::table('notification_channels_translations')
-                        ->where('notification_channel_id', $notification->id)
-                        ->where('locale', $userLang)
-                        ->first();
-
-                    // If no translation exists, fetch the default language (English)
-                    if (!$translation) {
+                    // send push notification
+                    if ($notification && $notification->push_notification == 1) {
+                        $userLang = $driver->user->lang ?? 'en';
                         $translation = DB::table('notification_channels_translations')
                             ->where('notification_channel_id', $notification->id)
-                            ->where('locale', 'en')
+                            ->where('locale', $userLang)
                             ->first();
+                        if (!$translation) {
+                            $translation = DB::table('notification_channels_translations')
+                                ->where('notification_channel_id', $notification->id)
+                                ->where('locale', 'en')
+                                ->first();
+                        }
+
+                        $title =  $translation->push_title ?? $notification->push_title;
+                        $body = strip_tags($translation->push_body ?? $notification->push_body);
+                        dispatch(new SendPushNotification($driver->user, $title, $body));
                     }
 
-
-                    $title =  $translation->push_title ?? $notification->push_title;
-                    $body = strip_tags($translation->push_body ?? $notification->push_body);
-                    dispatch(new SendPushNotification($driver->user, $title, $body));
+                    // send email account approved
+                    if (!empty($driver->email)) {
+                        SendAccountApprovedMailNotification::dispatch($driver);
+                    }
                 }
 
-                //   send email account approved
-                if (!empty($driver->email)) {
-                SendAccountApprovedMailNotification::dispatch($driver);
-                }
-
-                // dispatch(new SendPushNotification($driver->user, $title, $body));
-                // return redirect()->route('approveddriver.Index');
                 return response()->json([
                     'status' => 'success',
-                    'message' => 'Driver document approved successfully.',
+                    'message' => 'Driver approved successfully.',
                     'allDocumentsApproved'=>$allDocumentsApproved,
                 ]);
            }

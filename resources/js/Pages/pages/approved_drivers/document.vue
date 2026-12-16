@@ -284,15 +284,28 @@ export default {
 
         const approveDocument = async (documentId) => {
             const status = 1;
-                const response = await axios.post(`/approved-drivers/document-toggle/${documentId}/${props.driverId}/${status}`);
-                if(response.data.allDocumentsApproved == true){
-                    successMessage.value = t('document_approved');
-                    router.get(getRedirectAfterApproval());
-                }
-                else{
-                    const query = returnToPending.value ? `?return_to=pending&page=${returnPage.value}` : '';
-                    router.get(`/approved-drivers/document/${props.driverId}${query}`);
-                }
+            const response = await axios.post(`/approved-drivers/document-toggle/${documentId}/${props.driverId}/${status}`);
+            if (response.data.allDocumentsApproved == true) {
+                successMessage.value = t('driver_approved_successfully') || 'Driver approved successfully.';
+                await Swal.fire({
+                    icon: 'success',
+                    title: t('success'),
+                    text: t('driver_approved_successfully') || 'Driver approved successfully.',
+                    timer: 1800,
+                    showConfirmButton: false,
+                });
+                router.get(getRedirectAfterApproval());
+            } else {
+                await Swal.fire({
+                    icon: 'success',
+                    title: t('success'),
+                    text: t('document_approved') || 'Document approved.',
+                    timer: 1200,
+                    showConfirmButton: false,
+                });
+                const query = returnToPending.value ? `?return_to=pending&page=${returnPage.value}` : '';
+                router.get(`/approved-drivers/document/${props.driverId}${query}`);
+            }
         };
 
 
@@ -328,7 +341,22 @@ export default {
 
 
         const updateDocuments = async () => {
-            await axios.get(`/approved-drivers/update-documents/${props.driverId}`);
+            const response = await axios.get(`/approved-drivers/update-documents/${props.driverId}`);
+            if (response.data?.failureMessage) {
+                await Swal.fire({
+                    icon: 'warning',
+                    title: t('warning') || 'Warning',
+                    text: response.data.failureMessage,
+                });
+                return;
+            }
+            await Swal.fire({
+                icon: 'success',
+                title: t('success'),
+                text: response.data?.successMessage || t('driver_approved_successfully') || 'Driver approved successfully.',
+                timer: 1800,
+                showConfirmButton: false,
+            });
             router.get(getRedirectAfterApproval());
         };
 

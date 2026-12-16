@@ -14,6 +14,8 @@ const state = reactive({
   permissions: [],
 });
 
+let firebaseListenersBound = false;
+
 export function useSharedState() {
   const fetchData = async () => {
     if (state.languages == null) {
@@ -107,6 +109,8 @@ export function useSharedState() {
   
   // Firebase notification fetching
   const fetchFirebaseSettings = async () => {
+    if (firebaseListenersBound) return;
+    firebaseListenersBound = true;
     try {
       // Fetch Firebase settings from your backend
       const response = await axios.get('/firebase/get');
