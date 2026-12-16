@@ -229,7 +229,8 @@ class ZoneController extends Controller
             return response()->json(['cities' => []]);
         }
 
-        $cities = \Illuminate\Support\Facades\Cache::remember("zone_cities_v2_{$iso}", now()->addDays(30), function () use ($iso) {
+        $cacheKey = "zone_cities_v3_{$iso}";
+        $cities = \Illuminate\Support\Facades\Cache::remember($cacheKey, now()->addDays(30), function () use ($iso) {
             $query = '[out:json][timeout:25];area["ISO3166-1"="' . $iso . '"]->.a;(node["place"="city"](area.a););out;';
             $endpoints = [
                 'https://overpass-api.de/api/interpreter',
@@ -287,6 +288,43 @@ class ZoneController extends Controller
                 }
             }
 
+            // Fallback 2: Nominatim worldwide city search by ISO code (returns lat/lng for every country)
+            try {
+                $resp = \Illuminate\Support\Facades\Http::timeout(15)
+                    ->withHeaders([
+                        'Accept' => 'application/json',
+                        'User-Agent' => 'MereswariAdmin/1.0 (https://business.mereswari.com)',
+                    ])
+                    ->get('https://nominatim.openstreetmap.org/search', [
+                        'format' => 'json',
+                        'countrycodes' => strtolower($iso),
+                        'featuretype' => 'city',
+                        'limit' => 50,
+                        'q' => \App\Models\Country::where('code', $iso)->value('name') ?: $iso,
+                    ]);
+                if ($resp->ok() && is_array($resp->json())) {
+                    $seen = [];
+                    $list = [];
+                    foreach ($resp->json() as $item) {
+                        $name = trim((string) ($item['name'] ?? explode(',', (string) ($item['display_name'] ?? ''))[0]));
+                        if ($name === '' || !isset($item['lat'], $item['lon'])) continue;
+                        $key = mb_strtolower($name);
+                        if (isset($seen[$key])) continue;
+                        $seen[$key] = true;
+                        $list[] = [
+                            'name' => $name,
+                            'lat' => (float) $item['lat'],
+                            'lng' => (float) $item['lon'],
+                            'population' => 0,
+                        ];
+                    }
+                    if (!empty($list)) {
+                        return $list;
+                    }
+                }
+            } catch (\Throwable $e) {
+            }
+
             // Static fallback for core operating countries if external APIs are blocked
             $fallbacks = [
                 'PK' => [
@@ -341,6 +379,10 @@ class ZoneController extends Controller
             return $fallbacks[$iso] ?? [];
         });
 
+        if (empty($cities)) {
+            \Illuminate\Support\Facades\Cache::forget($cacheKey);
+        }
+
         return response()->json(['cities' => $cities]);
     }
 
@@ -355,7 +397,7 @@ class ZoneController extends Controller
             return response()->json(['geojson' => null, 'lat' => null, 'lng' => null]);
         }
 
-        $cacheKey = 'zone_city_poly_v1_' . md5(strtolower($city) . '|' . $iso . '|' . $lat . '|' . $lng);
+        $cacheKey = 'zone_city_poly_v2_' . md5(strtolower($city) . '|' . $iso . '|' . $lat . '|' . $lng);
 
         $result = \Illuminate\Support\Facades\Cache::remember($cacheKey, now()->addDays(30), function () use ($city, $iso, $lat, $lng) {
             $headers = [
@@ -367,42 +409,53 @@ class ZoneController extends Controller
             $foundLng = is_numeric($lng) ? (float) $lng : null;
             $bboxFallback = null;
 
-            // 1. Forward search with polygon_geojson=1
+            // 1. Forward search with polygon_geojson=1 (try with countrycodes first, then city + country name)
             if ($city !== '') {
-                $params = [
-                    'format' => 'json',
-                    'polygon_geojson' => 1,
-                    'limit' => 5,
-                    'q' => $city,
+                $countryName = strlen($iso) === 2 ? \App\Models\Country::where('code', strtoupper($iso))->value('name') : null;
+                $queries = [
+                    array_filter([
+                        'format' => 'json',
+                        'polygon_geojson' => 1,
+                        'limit' => 5,
+                        'q' => $city,
+                        'countrycodes' => strlen($iso) === 2 ? $iso : null,
+                    ]),
                 ];
-                if (strlen($iso) === 2) {
-                    $params['countrycodes'] = $iso;
+                if ($countryName && stripos($city, $countryName) === false) {
+                    $queries[] = [
+                        'format' => 'json',
+                        'polygon_geojson' => 1,
+                        'limit' => 5,
+                        'q' => $city . ', ' . $countryName,
+                    ];
                 }
-                try {
-                    $resp = \Illuminate\Support\Facades\Http::timeout(15)
-                        ->withHeaders($headers)
-                        ->get('https://nominatim.openstreetmap.org/search', $params);
-                    if ($resp->ok() && is_array($resp->json())) {
-                        $items = $resp->json();
-                        foreach ($items as $item) {
-                            $geo = $item['geojson'] ?? null;
-                            if (is_array($geo) && in_array($geo['type'] ?? '', ['Polygon', 'MultiPolygon'], true)) {
-                                return [
-                                    'geojson' => $geo,
-                                    'lat' => isset($item['lat']) ? (float) $item['lat'] : $foundLat,
-                                    'lng' => isset($item['lon']) ? (float) $item['lon'] : $foundLng,
-                                ];
+                foreach ($queries as $params) {
+                    try {
+                        $resp = \Illuminate\Support\Facades\Http::timeout(15)
+                            ->withHeaders($headers)
+                            ->get('https://nominatim.openstreetmap.org/search', $params);
+                        if ($resp->ok() && is_array($resp->json())) {
+                            $items = $resp->json();
+                            foreach ($items as $item) {
+                                $geo = $item['geojson'] ?? null;
+                                if (is_array($geo) && in_array($geo['type'] ?? '', ['Polygon', 'MultiPolygon'], true)) {
+                                    return [
+                                        'geojson' => $geo,
+                                        'lat' => isset($item['lat']) ? (float) $item['lat'] : $foundLat,
+                                        'lng' => isset($item['lon']) ? (float) $item['lon'] : $foundLng,
+                                    ];
+                                }
+                            }
+                            if (!empty($items[0])) {
+                                if ($foundLat === null && isset($items[0]['lat'])) $foundLat = (float) $items[0]['lat'];
+                                if ($foundLng === null && isset($items[0]['lon'])) $foundLng = (float) $items[0]['lon'];
+                                if ($bboxFallback === null && !empty($items[0]['boundingbox']) && count($items[0]['boundingbox']) === 4) {
+                                    $bboxFallback = array_map('floatval', $items[0]['boundingbox']);
+                                }
                             }
                         }
-                        if (!empty($items[0])) {
-                            if ($foundLat === null && isset($items[0]['lat'])) $foundLat = (float) $items[0]['lat'];
-                            if ($foundLng === null && isset($items[0]['lon'])) $foundLng = (float) $items[0]['lon'];
-                            if (!empty($items[0]['boundingbox']) && count($items[0]['boundingbox']) === 4) {
-                                $bboxFallback = array_map('floatval', $items[0]['boundingbox']);
-                            }
-                        }
+                    } catch (\Throwable $e) {
                     }
-                } catch (\Throwable $e) {
                 }
             }
 

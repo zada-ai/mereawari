@@ -262,6 +262,7 @@ import PageHeader from "@/Components/page-header.vue";
 import { ref, onMounted, computed, watch } from "vue";
 import { useSharedState } from '@/composables/useSharedState'; // Import the composable
 import axios from "axios";
+import Swal from "sweetalert2";
 import { useI18n } from 'vue-i18n';
 import { polygon } from 'leaflet';
 
@@ -520,7 +521,7 @@ export default {
             if (!isoCode) { cities.value = []; return; }
             if (cityCache[isoCode]) { cities.value = cityCache[isoCode]; return; }
             // Check localStorage cache (7 days) so Overpass API rate limits don't block repeat zone creation.
-            const storageKey = 'zone_cities_v1_' + isoCode;
+            const storageKey = 'zone_cities_v3_' + isoCode;
             try {
                 const cached = JSON.parse(localStorage.getItem(storageKey) || 'null');
                 if (cached && Array.isArray(cached.list) && cached.list.length && (Date.now() - cached.ts) < 7 * 86400 * 1000) {
@@ -787,11 +788,18 @@ export default {
                         coordinates: JSON.stringify(coordinates)
                     };
 
-                    const response = await axios.post('store', formData);
+                    const response = await axios.post('/zones/store', formData);
                     if (response.status === 201) {
                         successMessage.value = t('zone_created_successfully');
+                        Swal.fire({
+                            icon: 'success',
+                            title: t('success'),
+                            text: t('zone_created_successfully'),
+                            timer: 1500,
+                            showConfirmButton: false,
+                        });
                         form.reset();
-                        setTimeout(() => router.get('/zones'), 1500); // ZONE-POPUP
+                        setTimeout(() => router.get('/zones'), 1500);
                     } else {
                         alertMessage.value = t('failed_to_create_zone');
                     }
@@ -814,6 +822,7 @@ export default {
                 }
             } else {
                 form.errors = errors;
+                alertMessage.value = Object.values(errors)[0] || t('please_fill_all_required_fields');
             }
         };
         const setActiveTab = (tab) => {
@@ -826,7 +835,7 @@ export default {
         });
 
         const validateForm = () => {
-            const { service_location_id, unit } = form;
+            const { service_location_id, unit, maximum_distance, maximum_outstation_distance } = form;
             const errors = {};
             if (!unit) {
                 errors.unit = t('unit_is_required');
