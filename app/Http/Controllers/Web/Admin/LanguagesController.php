@@ -546,24 +546,57 @@ foreach ($default_lang_data as $key => $current_value) {
     * Google Translate
     * 
     * */
-   public function googleTranslate($keyword,$target_lang){
+   public function googleTranslate($keyword, $target_lang)
+   {
+        $apiKey = get_map_settings('google_map_key_for_distance_matrix');
 
+        if (!empty($apiKey)) {
+            try {
+                $translate = new TranslateClient([
+                    'key' => $apiKey,
+                ]);
 
-    $apiKey = get_map_settings('google_map_key_for_distance_matrix');
-        $projectId='safargo-c6a84';
+                $result = $translate->translate($keyword, [
+                    'target' => $target_lang,
+                ]);
 
-        $translate = new TranslateClient([
-            'key' => $apiKey,
-            'projectId' => $projectId,
-         ]);
+                if (!empty($result['text'])) {
+                    return $result['text'];
+                }
+            } catch (\Throwable $e) {
+                // Fall back to public Google Translate endpoint below if Cloud Translate API is not enabled on the key
+            }
+        }
 
-        $result = $translate->translate($keyword, [
-                'target' => $target_lang,
-            ]); 
+        try {
+            $resp = \Illuminate\Support\Facades\Http::timeout(10)
+                ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                ->get('https://translate.googleapis.com/translate_a/single', [
+                    'client' => 'gtx',
+                    'sl' => 'auto',
+                    'tl' => $target_lang,
+                    'dt' => 't',
+                    'q' => $keyword,
+                ]);
 
+            if ($resp->ok()) {
+                $data = $resp->json();
+                if (is_array($data) && isset($data[0]) && is_array($data[0])) {
+                    $translated = '';
+                    foreach ($data[0] as $segment) {
+                        if (isset($segment[0]) && is_string($segment[0])) {
+                            $translated .= $segment[0];
+                        }
+                    }
+                    if ($translated !== '') {
+                        return $translated;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+        }
 
-        return $result['text'];
-
+        return $keyword;
    }
 
    function updateAppLocale(Languages $lang)
