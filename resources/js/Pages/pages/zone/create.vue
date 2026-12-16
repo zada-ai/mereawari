@@ -376,7 +376,26 @@ export default {
         // Ask OpenStreetMap Nominatim for the administrative boundary polygon of a place.
         // Tries in order: forward search on full query, forward search on the first token,
         // then reverse geocode at multiple zoom levels around the given point. Returns rings or null.
-        const fetchCityPolygonRings = async (query, lat, lng) => {
+        const fetchCityPolygonRings = async (query, lat, lng, countryCode = '') => {
+            // 1. Server-cached Nominatim proxy (avoids browser CORS/rate-limit & handles null lat/lng)
+            try {
+                const params = { city: query };
+                if (countryCode) params.country_code = countryCode;
+                if (lat != null && lng != null) {
+                    params.lat = lat;
+                    params.lng = lng;
+                }
+                const { data } = await axios.get('/zones/city-polygon', { params });
+                if (data && data.geojson) {
+                    const serverRings = ringsFromGeojson(data.geojson);
+                    if (serverRings && serverRings.length) return serverRings;
+                }
+                if (lat == null && data && data.lat != null) lat = data.lat;
+                if (lng == null && data && data.lng != null) lng = data.lng;
+            } catch (e) {
+                console.warn('Server city-polygon proxy failed, falling back to direct Nominatim', e);
+            }
+
             const tryForward = async (q) => {
                 try {
                     const url = 'https://nominatim.openstreetmap.org/search'
@@ -626,10 +645,14 @@ export default {
             // Mirror the picked city into the search box for visual feedback
             search.value = city.name;
             suggestions.value = [];
-            map.value.setCenter(new google.maps.LatLng(city.lat, city.lng));
+            if (city.lat != null && city.lng != null) {
+                map.value.setCenter(new google.maps.LatLng(city.lat, city.lng));
+            }
+            const loc = serviceLocations.value.find(l => l.id === form.service_location_id);
+            const countryCode = loc?.country_code || '';
             drawingCity.value = true;
             try {
-                const rings = await fetchCityPolygonRings(city.name, city.lat, city.lng);
+                const rings = await fetchCityPolygonRings(city.name, city.lat, city.lng, countryCode);
                 if (rings && rings.length) {
                     drawPolygonRings(rings);
                     const bounds = new google.maps.LatLngBounds();

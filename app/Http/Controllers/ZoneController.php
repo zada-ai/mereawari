@@ -344,6 +344,126 @@ class ZoneController extends Controller
         return response()->json(['cities' => $cities]);
     }
 
+    public function cityPolygon(Request $request)
+    {
+        $city = trim((string) $request->query('city', ''));
+        $iso = strtolower(preg_replace('/[^A-Za-z]/', '', (string) $request->query('country_code', '')));
+        $lat = $request->query('lat');
+        $lng = $request->query('lng');
+
+        if ($city === '' && ($lat === null || $lng === null)) {
+            return response()->json(['geojson' => null, 'lat' => null, 'lng' => null]);
+        }
+
+        $cacheKey = 'zone_city_poly_v1_' . md5(strtolower($city) . '|' . $iso . '|' . $lat . '|' . $lng);
+
+        $result = \Illuminate\Support\Facades\Cache::remember($cacheKey, now()->addDays(30), function () use ($city, $iso, $lat, $lng) {
+            $headers = [
+                'Accept' => 'application/json',
+                'User-Agent' => 'MereswariAdmin/1.0 (https://business.mereswari.com)',
+            ];
+
+            $foundLat = is_numeric($lat) ? (float) $lat : null;
+            $foundLng = is_numeric($lng) ? (float) $lng : null;
+            $bboxFallback = null;
+
+            // 1. Forward search with polygon_geojson=1
+            if ($city !== '') {
+                $params = [
+                    'format' => 'json',
+                    'polygon_geojson' => 1,
+                    'limit' => 5,
+                    'q' => $city,
+                ];
+                if (strlen($iso) === 2) {
+                    $params['countrycodes'] = $iso;
+                }
+                try {
+                    $resp = \Illuminate\Support\Facades\Http::timeout(15)
+                        ->withHeaders($headers)
+                        ->get('https://nominatim.openstreetmap.org/search', $params);
+                    if ($resp->ok() && is_array($resp->json())) {
+                        $items = $resp->json();
+                        foreach ($items as $item) {
+                            $geo = $item['geojson'] ?? null;
+                            if (is_array($geo) && in_array($geo['type'] ?? '', ['Polygon', 'MultiPolygon'], true)) {
+                                return [
+                                    'geojson' => $geo,
+                                    'lat' => isset($item['lat']) ? (float) $item['lat'] : $foundLat,
+                                    'lng' => isset($item['lon']) ? (float) $item['lon'] : $foundLng,
+                                ];
+                            }
+                        }
+                        if (!empty($items[0])) {
+                            if ($foundLat === null && isset($items[0]['lat'])) $foundLat = (float) $items[0]['lat'];
+                            if ($foundLng === null && isset($items[0]['lon'])) $foundLng = (float) $items[0]['lon'];
+                            if (!empty($items[0]['boundingbox']) && count($items[0]['boundingbox']) === 4) {
+                                $bboxFallback = array_map('floatval', $items[0]['boundingbox']);
+                            }
+                        }
+                    }
+                } catch (\Throwable $e) {
+                }
+            }
+
+            // 2. Reverse geocode at zoom 9 (district) then 8 (broader)
+            if ($foundLat !== null && $foundLng !== null) {
+                foreach ([9, 8] as $zoom) {
+                    try {
+                        $resp = \Illuminate\Support\Facades\Http::timeout(15)
+                            ->withHeaders($headers)
+                            ->get('https://nominatim.openstreetmap.org/reverse', [
+                                'format' => 'json',
+                                'polygon_geojson' => 1,
+                                'zoom' => $zoom,
+                                'lat' => $foundLat,
+                                'lon' => $foundLng,
+                            ]);
+                        if ($resp->ok()) {
+                            $geo = $resp->json('geojson');
+                            if (is_array($geo) && in_array($geo['type'] ?? '', ['Polygon', 'MultiPolygon'], true)) {
+                                return [
+                                    'geojson' => $geo,
+                                    'lat' => $foundLat,
+                                    'lng' => $foundLng,
+                                ];
+                            }
+                        }
+                    } catch (\Throwable $e) {
+                    }
+                }
+            }
+
+            // 3. Bounding-box fallback polygon if Nominatim only returned a point/bbox
+            if ($bboxFallback !== null) {
+                [$south, $north, $west, $east] = $bboxFallback;
+                return [
+                    'geojson' => [
+                        'type' => 'Polygon',
+                        'coordinates' => [[
+                            [$west, $south],
+                            [$east, $south],
+                            [$east, $north],
+                            [$west, $north],
+                            [$west, $south],
+                        ]],
+                    ],
+                    'lat' => $foundLat,
+                    'lng' => $foundLng,
+                ];
+            }
+
+            return ['geojson' => null, 'lat' => $foundLat, 'lng' => $foundLng];
+        });
+
+        // Do not keep empty geojson cached for 30 days
+        if (empty($result['geojson'])) {
+            \Illuminate\Support\Facades\Cache::forget($cacheKey);
+        }
+
+        return response()->json($result);
+    }
+
     public function list()
     {
         $results = get_user_locations(auth()->user());
