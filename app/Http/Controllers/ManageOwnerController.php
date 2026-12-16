@@ -1060,7 +1060,7 @@ class ManageOwnerController extends BaseController
         // dd($request->all());
         $owner = Owner::with('ownerDocument')->find($request->id);
         $neededDoc = OwnerNeededDocument::active()->where('service_location_id', $owner->service_location_id)->count();
-        $uploadedDoc = $owner->ownerDocument()->whereHas('driverNeededDocuments', function ($query) use ($owner) {
+        $uploadedDoc = $owner->ownerDocument()->whereHas('ownerNeededDocuments', function ($query) use ($owner) {
             $query->where('service_location_id', $owner->service_location_id);
         })
             ->whereIn('document_status', [1])
@@ -1068,11 +1068,11 @@ class ManageOwnerController extends BaseController
 
         $status = $request->status ? 1 : 0;
 
-        if($neededDoc != $uploadedDoc || $neededDoc = 0){
+        if ($status == 1 && $neededDoc > 0 && $neededDoc != $uploadedDoc) {
             return response()->json([
                 'status' => 'failure',
-                'message' => 'Driver document Disapproved.',
-                'data' =>'uploaddocument'
+                'message' => 'Owner documents not approved yet.',
+                'data' => 'uploaddocument'
             ]);
         }
 
@@ -1133,7 +1133,7 @@ class ManageOwnerController extends BaseController
 
         $ownerDoc->update(['document_status' => $status,"comment" => $request->reason]);
 
-        $documentStatuses = $owner->ownerDocument()->whereHas('driverNeededDocuments', function ($query) use ($owner) {
+        $documentStatuses = $owner->ownerDocument()->whereHas('ownerNeededDocuments', function ($query) use ($owner) {
             $query->where('service_location_id', $owner->service_location_id);
         })
             ->pluck('document_status');
