@@ -283,7 +283,7 @@ class OwnerDashBoardController extends BaseController
         )
         ->groupBy('drivers.id', 'drivers.name');
 
-        $fleetDriverEarnings = $fleetDriverEarnings->whereIn('service_location_id',get_user_location_ids(auth()->user()));                            
+        $fleetDriverEarnings = $fleetDriverEarnings->whereIn('drivers.service_location_id',get_user_location_ids(auth()->user()));                            
          if($service_location_id && $service_location_id !== 'all'){
             $fleetDriverEarnings = $fleetDriverEarnings->where('drivers.service_location_id',$service_location_id)->get();
         }

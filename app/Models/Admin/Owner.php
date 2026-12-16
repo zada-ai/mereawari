@@ -51,6 +51,11 @@ class Owner extends Model
     public function area(){
         return $this->belongsTo(ServiceLocation::class,'service_location_id','id')->withTrashed();
     }
+
+    public function serviceLocation()
+    {
+        return $this->belongsTo(ServiceLocation::class, 'service_location_id', 'id')->withTrashed();
+    }
     public function fleetDetail()
     {
         return $this->hasMany(Fleet::class, 'owner_id', 'user_id')->withTrashed();
