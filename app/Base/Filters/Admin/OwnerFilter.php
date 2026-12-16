@@ -31,13 +31,9 @@ class OwnerFilter implements FilterContract {
     }
 
 	public function service_location_id($builder, $value = null) {
-        $builder->whereHas('ownerDetail', function ($q) use ($value) {
-            $q->whereIn('service_location_id',get_user_location_ids(auth()->user()));
-        });
+        $builder->whereIn('service_location_id', get_user_location_ids(auth()->user()));
         if($value !== "all"){
-            $builder->whereHas('ownerDetail', function ($q) use ($value) {
-                $q->where('service_location_id',$value);
-            });
+            $builder->where('service_location_id', $value);
         }
     }
     public function owner_service_location($builder, $value = null) {

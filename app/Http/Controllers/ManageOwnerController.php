@@ -176,23 +176,27 @@ class ManageOwnerController extends BaseController
         if(count($errors)){
             return response()->json([ 'errors'=>$errors ], 422);
         }
-        $user = User::create($user_params);
-        $user->attachRole(Role::OWNER);
+        $owner = \Illuminate\Support\Facades\DB::transaction(function () use ($user_params, $validated, $request) {
+            $user = User::create($user_params);
+            $user->attachRole(Role::OWNER);
 
-        $owner_extra = $request->only(['referal_code', 'no_of_vehicle', 'package', 'share', 'tax_identification', 'can_edit_approve']);
-        $validated = array_merge($validated, $owner_extra);
+            $owner_extra = $request->only(['referal_code', 'no_of_vehicle', 'package', 'share', 'tax_identification', 'can_edit_approve']);
+            $validated = array_merge($validated, $owner_extra);
 
-        $owner = $user->owner()->create($validated);
+            $owner = $user->owner()->create($validated);
+            $owner->ownerWalletDetail()->create(['amount_added' => 0]);
+            return $owner;
+        });
+
         \Illuminate\Support\Facades\Log::channel('activity')->info('[ManageOwner.store] Created', [
             'owner_id' => $owner->id,
             'owner_type_saved' => $owner->fresh()->owner_type,
             'validated_owner_type' => $validated['owner_type'] ?? '<missing>',
         ]);
 
-        $owner_wallet = $owner->ownerWalletDetail()->create(['amount_added'=>0]);
         return response()->json([
             'results' => 'Owner Created Successfully',
-        ],201);
+        ], 201);
     }
 
     public function edit(Owner $owner)
