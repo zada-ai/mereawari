@@ -19,6 +19,7 @@ export default {
   },
   setup(props) {
     const errors = ref({});
+    const saving = ref(false);
     const imageFile = ref(null);
     const removeImage = ref(false);
     const basePath = computed(() => `/grocery-delivery/admin/stores/${props.store.id}/catalog`);
@@ -72,12 +73,14 @@ export default {
     };
 
     const handleSubmit = async () => {
+      if (saving.value) return;
       if (props.app_for === 'demo') {
         Swal.fire('Error', 'Not authorised in demo mode', 'error');
         return;
       }
 
       errors.value = {};
+      saving.value = true;
       try {
         const url = props.product?.id
           ? `${basePath.value}/products/update/${props.product.id}`
@@ -86,20 +89,28 @@ export default {
         const response = await axios.post(url, buildFormData(), {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
-        Swal.fire('Saved', response.data.successMessage, 'success');
+        await Swal.fire('Saved', response.data.successMessage, 'success');
         router.get(basePath.value);
       } catch (error) {
         if (error.response?.status === 422) {
           errors.value = error.response.data.errors || {};
+          const firstMsg = Object.values(errors.value).flat()[0]
+            || error.response.data.message
+            || 'Please check the required fields.';
+          Swal.fire('Validation Error', firstMsg, 'warning');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
-          Swal.fire('Error', error.response?.data?.alertMessage || 'Failed to save product', 'error');
+          Swal.fire('Error', error.response?.data?.alertMessage || error.response?.data?.message || 'Failed to save product', 'error');
         }
+      } finally {
+        saving.value = false;
       }
     };
 
     return {
       form,
       errors,
+      saving,
       basePath,
       handleSubmit,
       handleImageSelected,
@@ -145,7 +156,7 @@ export default {
               <div v-if="errors.name" class="invalid-feedback">{{ errors.name[0] }}</div>
             </div>
             <div class="col-md-4">
-              <label class="form-label">SKU <span class="text-danger">*</span></label>
+              <label class="form-label">SKU <small class="text-muted">(auto if blank)</small></label>
               <input v-model="form.sku" type="text" class="form-control" :class="{ 'is-invalid': errors.sku }" />
               <div v-if="errors.sku" class="invalid-feedback">{{ errors.sku[0] }}</div>
             </div>
@@ -209,11 +220,12 @@ export default {
                 @image-selected="handleImageSelected"
                 @image-removed="handleImageRemoved"
               />
+              <div v-if="errors.image" class="text-danger small mt-1">{{ errors.image[0] }}</div>
             </div>
           </div>
 
           <div class="d-flex flex-wrap gap-2 mt-4">
-            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="submit" class="btn btn-primary" :disabled="saving">{{ saving ? 'Saving...' : 'Save' }}</button>
             <button type="button" class="btn btn-light" @click="router.get(basePath)">Cancel</button>
           </div>
         </form>
