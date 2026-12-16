@@ -270,11 +270,32 @@ class ZoneController extends Controller
                 }
             }
 
-            // Fallback: countriesnow API using country name from DB
-            $countryName = \App\Models\Country::where('code', $iso)->value('name');
-            if ($countryName) {
+            // Fallback: countriesnow API using ISO2 -> exact countriesnow country name map (works worldwide for 240+ countries)
+            $isoToName = \Illuminate\Support\Facades\Cache::remember('countriesnow_iso_map_v1', now()->addDays(30), function () {
                 try {
-                    $resp = \Illuminate\Support\Facades\Http::timeout(10)
+                    $r = \Illuminate\Support\Facades\Http::timeout(10)->get('https://countriesnow.space/api/v0.1/countries/iso');
+                    if ($r->ok() && is_array($r->json('data'))) {
+                        $map = [];
+                        foreach ($r->json('data') as $row) {
+                            if (!empty($row['Iso2']) && !empty($row['name'])) {
+                                $map[strtoupper(trim($row['Iso2']))] = trim($row['name']);
+                            }
+                        }
+                        return $map;
+                    }
+                } catch (\Throwable $e) {
+                }
+                return [];
+            });
+
+            $candidateNames = array_values(array_unique(array_filter([
+                $isoToName[$iso] ?? null,
+                \App\Models\Country::where('code', $iso)->value('name'),
+            ])));
+
+            foreach ($candidateNames as $countryName) {
+                try {
+                    $resp = \Illuminate\Support\Facades\Http::timeout(12)
                         ->post('https://countriesnow.space/api/v0.1/countries/cities', ['country' => $countryName]);
                     if ($resp->ok() && is_array($resp->json('data')) && count($resp->json('data')) > 0) {
                         return collect($resp->json('data'))
@@ -286,43 +307,6 @@ class ZoneController extends Controller
                     }
                 } catch (\Throwable $e) {
                 }
-            }
-
-            // Fallback 2: Nominatim worldwide city search by ISO code (returns lat/lng for every country)
-            try {
-                $resp = \Illuminate\Support\Facades\Http::timeout(15)
-                    ->withHeaders([
-                        'Accept' => 'application/json',
-                        'User-Agent' => 'MereswariAdmin/1.0 (https://business.mereswari.com)',
-                    ])
-                    ->get('https://nominatim.openstreetmap.org/search', [
-                        'format' => 'json',
-                        'countrycodes' => strtolower($iso),
-                        'featuretype' => 'city',
-                        'limit' => 50,
-                        'q' => \App\Models\Country::where('code', $iso)->value('name') ?: $iso,
-                    ]);
-                if ($resp->ok() && is_array($resp->json())) {
-                    $seen = [];
-                    $list = [];
-                    foreach ($resp->json() as $item) {
-                        $name = trim((string) ($item['name'] ?? explode(',', (string) ($item['display_name'] ?? ''))[0]));
-                        if ($name === '' || !isset($item['lat'], $item['lon'])) continue;
-                        $key = mb_strtolower($name);
-                        if (isset($seen[$key])) continue;
-                        $seen[$key] = true;
-                        $list[] = [
-                            'name' => $name,
-                            'lat' => (float) $item['lat'],
-                            'lng' => (float) $item['lon'],
-                            'population' => 0,
-                        ];
-                    }
-                    if (!empty($list)) {
-                        return $list;
-                    }
-                }
-            } catch (\Throwable $e) {
             }
 
             // Static fallback for core operating countries if external APIs are blocked
