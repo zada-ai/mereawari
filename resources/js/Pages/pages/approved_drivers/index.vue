@@ -155,36 +155,70 @@ export default {
             });
         };
 
-        const subscribeToDriver = (id) => {
-            if(driverRefs[id]) return;
+        const STALE_THRESHOLD_MS = 7 * 60 * 1000; // 7 minutes (matches Bird's Eye dispatch freshness)
+
+        const parseTimestampMs = (raw) => {
+            if (raw == null || raw === '') return 0;
+            const num = Number(raw);
+            if (!Number.isNaN(num) && num > 0) {
+                return num < 1e12 ? num * 1000 : num;
+            }
+            const parsed = new Date(raw).getTime();
+            return Number.isNaN(parsed) ? 0 : parsed;
+        };
+
+        const subscribeToDriver = (row) => {
+            const id = row.id;
+            if (driverRefs[id]) return;
             const drRef = firebase.database().ref(`drivers/driver_${id}`);
             driverRefs[id] = drRef;
             drRef.on('value', (snapshot) => {
                 const driver = snapshot.val();
-                if(driver){
-                    let status = 'offline';
-                    if(driver.is_active == 1 && driver.is_available === true) status = 'online';
-                    else if(driver.is_active == 1 && driver.is_available === false) status = 'onride';
-                    if(status === 'online'){
-                        const startTime = driver.updated_at;
-                        if(durationIntervals[id]) clearInterval(durationIntervals[id]);
-                        driverStatuses.value[id] = {status, duration: formatDuration(startTime)()};
-                        durationIntervals[id] = setInterval(() => {
-                            if(driverStatuses.value[id]){
-                                driverStatuses.value[id].duration = formatDuration(startTime)();
-                            }
-                        }, 1000);
-                    } else {
-                        if(durationIntervals[id]){ clearInterval(durationIntervals[id]); delete durationIntervals[id]; }
-                        driverStatuses.value[id] = {status, last_seen: computeLastSeen(driver.updated_at)};
-                    }
+                if (!driver) {
+                    if (durationIntervals[id]) { clearInterval(durationIntervals[id]); delete durationIntervals[id]; }
+                    driverStatuses.value[id] = { status: 'offline', last_seen: '—' };
+                    return;
+                }
+
+                // Ignore mismatched Firebase node (e.g. shared staging/live Firebase ID collision)
+                const fbMobile = driver.mobile ? String(driver.mobile).replace(/\D/g, '').slice(-8) : '';
+                const dbMobile = row.mobile ? String(row.mobile).replace(/\D/g, '').slice(-8) : '';
+                if (fbMobile && dbMobile && fbMobile !== dbMobile) {
+                    if (durationIntervals[id]) { clearInterval(durationIntervals[id]); delete durationIntervals[id]; }
+                    driverStatuses.value[id] = { status: 'offline', last_seen: '—' };
+                    return;
+                }
+
+                const updatedAtMs = parseTimestampMs(driver.updated_at);
+                const isFresh = updatedAtMs > 0 && (Date.now() - updatedAtMs) <= STALE_THRESHOLD_MS;
+
+                let status = 'offline';
+                if (isFresh && driver.is_active == 1 && driver.is_available === true) status = 'online';
+                else if (isFresh && driver.is_active == 1 && driver.is_available === false) status = 'onride';
+
+                if (status === 'online') {
+                    if (durationIntervals[id]) clearInterval(durationIntervals[id]);
+                    driverStatuses.value[id] = { status, duration: formatDuration(updatedAtMs)() };
+                    durationIntervals[id] = setInterval(() => {
+                        if (!driverStatuses.value[id]) return;
+                        if ((Date.now() - updatedAtMs) > STALE_THRESHOLD_MS) {
+                            clearInterval(durationIntervals[id]);
+                            delete durationIntervals[id];
+                            driverStatuses.value[id] = { status: 'offline', last_seen: computeLastSeen(updatedAtMs) };
+                            return;
+                        }
+                        driverStatuses.value[id].duration = formatDuration(updatedAtMs)();
+                    }, 1000);
+                } else {
+                    if (durationIntervals[id]) { clearInterval(durationIntervals[id]); delete durationIntervals[id]; }
+                    driverStatuses.value[id] = { status, last_seen: updatedAtMs > 0 ? computeLastSeen(updatedAtMs) : '—' };
                 }
             });
         };
 
         const subscribeAll = () => {
             unsubscribeAll();
-            results.value.forEach(d => subscribeToDriver(d.id));
+            results.value.forEach(d => subscribeToDriver(d));
         };
 
         const successMessage = ref(props.successMessage || '');

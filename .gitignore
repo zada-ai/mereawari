@@ -4,8 +4,6 @@
 /public/build/
 /public/hot
 /public/storage
-.env
-.env.*
 public/push-configurations/firebase.json
 public/firebase-database.json
 *.bak
@@ -18,3 +16,4 @@ composer-setup.php
 *.zip
 .DS_Store
 googlec*.html
+config.bat
