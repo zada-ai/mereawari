@@ -1,6 +1,7 @@
 <script setup>
 import { Head } from '@inertiajs/vue3';
 import axios from 'axios';
+import Swal from 'sweetalert2';
 import { computed, reactive, ref } from 'vue';
 import LandingHeader from '@/Components/singlelandingheader.vue';
 import LandingFooter from '@/Components/singlelandingfooter.vue';
@@ -44,6 +45,13 @@ const submit = async () => {
     await axios.post(`/apply/${props.type}`, values);
     sent.value = true;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    Swal.fire({
+      icon: 'success',
+      title: label('success_title', 'Thank you!'),
+      text: label('success_text', 'Your application has been saved successfully. Our team will contact you soon.'),
+      timer: 2500,
+      showConfirmButton: false,
+    });
   } catch (error) {
     if (error.response?.status === 422) {
       errors.value = error.response.data.errors ?? {};
