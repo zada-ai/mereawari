@@ -221,8 +221,8 @@ class DriverManagementController extends BaseController
         // Hash the password
         $created_params['password'] = bcrypt($request->input('password'));
 
-        // Set other parameters
-        $created_params['active'] = true;
+        // New drivers start offline until they toggle online in the Driver app
+        $created_params['active'] = false;
 
         // Handle the profile picture upload
         // if ($uploadedFile = $this->getValidatedUpload('profile_picture', $request)) {
@@ -2664,8 +2664,8 @@ class DriverManagementController extends BaseController
         // Hash the password
         $created_params['password'] = bcrypt($request->input('password'));
 
-        // Set other parameters
-        $created_params['active'] = true;
+        // New drivers start offline until they toggle online in the Driver app
+        $created_params['active'] = false;
 
         // Handle the profile picture upload
         if ($uploadedFile = $request->file('profile_picture')) {

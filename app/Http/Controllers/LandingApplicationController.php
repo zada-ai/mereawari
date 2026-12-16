@@ -109,7 +109,7 @@ class LandingApplicationController extends BaseController
                     'country' => $countryId,
                     'car_model' => $application->business ?: null,
                     'uuid' => function_exists('driver_uuid') ? driver_uuid() : (string) \Illuminate\Support\Str::uuid(),
-                    'active' => true,
+                    'active' => false,
                     'approve' => false,
                 ]);
                 $driver->driverWallet()->create(['amount_added' => 0]);
