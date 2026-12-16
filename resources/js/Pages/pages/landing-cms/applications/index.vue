@@ -59,8 +59,8 @@ const save = async () => {
     Swal.fire({
       icon: 'success',
       title: t('success') || 'Saved',
-      text: 'Application updated successfully.',
-      timer: 1500,
+      text: data.sync_message || 'Application updated successfully.',
+      timer: 2500,
       showConfirmButton: false,
     });
   } catch (error) {
