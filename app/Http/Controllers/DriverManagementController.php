@@ -102,6 +102,7 @@ class DriverManagementController extends BaseController
             'app_for'          => env("APP_FOR"),
             'firebaseSettings' => $firebaseSettings,
             'serviceLocations' => ServiceLocation::active()->companyKey()->whereIn('id', get_user_location_ids(auth()->user()))->get(['id','name']),
+            'commissionGroups' => \App\Models\Admin\DriverCommissionGroup::orderBy('name')->get(['id', 'name', 'active']),
         ]);
     }
 
