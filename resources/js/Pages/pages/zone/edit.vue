@@ -199,6 +199,7 @@ export default {
                 });
 
                 // Draw existing zones
+                console.log("props.existingZones",props.existingZones);
                 props.existingZones.forEach((polygon) => {
                 new google.maps.Polygon({
                     paths: polygon,
@@ -215,6 +216,7 @@ export default {
                 // Draw current zone
                 const bounds = new google.maps.LatLngBounds();
                 zone.coordinates.coordinates.forEach((polygon) => {
+                    console.log("polygon",polygon);
                 const polygonCoordinates = polygon[0].map(point => ({
                     lat: point[1],
                     lng: point[0],
@@ -445,12 +447,16 @@ export default {
                     if (!mapInitialized) {
                         initializeMap();
                         // fetchServiceLocations();                        
+                        console.log('Maps Version:', google.maps.version);
+                        console.log('Drawing:', google.maps.drawing);
                         mapInitialized = true;
                     }
                 };
                 document.head.appendChild(script);
             } else if (!mapInitialized) {
                 initializeMap();                   
+                        console.log('Maps Version:', google.maps.version);
+                        console.log('Drawing:', google.maps.drawing);
                 // fetchServiceLocations();
                 mapInitialized = true;
             }

@@ -56,6 +56,13 @@ const save = async () => {
     if (index !== -1) rows.value[index] = data.application;
     await load(paginator.value.current_page);
     close();
+    Swal.fire({
+      icon: 'success',
+      title: t('success') || 'Saved',
+      text: data.sync_message || 'Application updated successfully.',
+      timer: 2500,
+      showConfirmButton: false,
+    });
   } catch (error) {
     Swal.fire(t('error'), t('lcms_save_failed'), 'error');
   } finally {

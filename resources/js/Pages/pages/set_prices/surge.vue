@@ -165,6 +165,7 @@ export default {
               Swal.fire(t('success'), t('surge_updated_successfully'), 'success');
             }
           } catch (error) {
+            console.log(error);
             Swal.fire(t('error'), t('surge_update_failed'), 'error');
           }
         }

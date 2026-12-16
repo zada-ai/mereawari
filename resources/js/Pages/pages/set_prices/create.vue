@@ -177,6 +177,7 @@ export default {
           const filtered = activeList.filter((mod) => !mod.transport_type || mod.transport_type === 'both' || mod.transport_type === transportType);
           appModules.value = filtered.length ? filtered : activeList;
         }
+        console.log('[set_prices] transport_type:', transportType, 'modules:', appModules.value);
       } catch (error) {
         console.error(t('error_fetching_app_modules'), error);
       }

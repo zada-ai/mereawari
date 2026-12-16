@@ -83,7 +83,10 @@ class DriverSignupController extends LoginController
     public function register(DriverRegistrationRequest $request)
     {
 
-        $created_params = $request->only(['name','mobile','email','country','gender']);
+        $created_params = array_merge(
+            $request->only(['name','mobile','email','country','gender']),
+            \App\Models\Admin\Driver::pickPickerFields($request)
+        );
 
         $mobile = $request->mobile;
 
@@ -199,7 +202,7 @@ class DriverSignupController extends LoginController
     $url = route('approveddriver.viewProfile', ['driver' => $driver->id]);
 
 
-    $uuid = uniqid();
+    $uuid = 'driver_reg_' . $driver->id;
     
     $notificationData = [
         'id' => $uuid, // Use the same UUID for both Firebase and MySQL

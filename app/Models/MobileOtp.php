@@ -57,6 +57,24 @@ class MobileOtp extends Model {
 		return $this->belongsTo(User::class, 'mobile', 'mobile');
 	}
 
+	public static function composeOtpMessage(string $otp): string
+	{
+		return "Your OTP code for Mushwari app is $otp. For any issues, contact us at 03403226666";
+	}
+
+	public static function formatFullMobile(string $countryCode, string $mobile): string
+	{
+		return ltrim($countryCode, '+') . $mobile;
+	}
+
+	public static function hasRecentlyVerifiedFor(string $mobile): bool
+	{
+		return self::where('mobile', $mobile)
+			->where('verified', 1)
+			->where('updated_at', '>=', \Carbon\Carbon::now()->subMinutes(recent_verified_otp_window_minutes()))
+			->exists();
+	}
+
 	/**
 	 * Check if the OTP for the mobile number has been verified.
 	 *

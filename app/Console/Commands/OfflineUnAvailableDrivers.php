@@ -42,6 +42,14 @@ class OfflineUnAvailableDrivers extends Command
     }
 
     /**
+     * Calculate a safe duration in minutes between two timestamps.
+     */
+    private function calculateDurationMinutes(Carbon $start, Carbon $end): float
+    {
+        return round(max(0, $end->getTimestamp() - $start->getTimestamp()) / 60, 2);
+    }
+
+    /**
      * Execute the console command.
      *
      * @return mixed
@@ -128,9 +136,9 @@ class OfflineUnAvailableDrivers extends Command
                     if ($availability) {
                         $last_online_date_time = Carbon::parse($availability->online_at);
                         $last_offline_date = Carbon::parse($updatable_offline_date_time);
-                        $duration = $last_offline_date->diffInMinutes($last_online_date_time);
-                        $created_params['duration'] = $availability->duration+$duration;
-                        $availability->update(['is_online'=>false,'offline_at'=>$updatable_offline_date_time,'duration'=>$availability->duration+$duration]);
+                        $duration = $this->calculateDurationMinutes($last_online_date_time, $last_offline_date);
+                        $created_params['duration'] = round($availability->duration + $duration, 2);
+                        $availability->update(['is_online'=>false,'offline_at'=>$updatable_offline_date_time,'duration'=>round($availability->duration + $duration, 2)]);
 
                     }else{
                         $created_params['duration'] = 0;  

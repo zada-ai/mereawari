@@ -41,7 +41,7 @@ class SetPriceController extends Controller
     public function list(Request $request, QueryFilterContract $queryFilter)
     {
         // dd("djbfshdf");
-        $query = ZoneType::orderBy('order_number','ASC')->whereNull('drop_zone');
+        $query = ZoneType::orderBy('zone_id','ASC')->orderBy('order_number','ASC')->whereNull('drop_zone');
         // dd($query->transport_type);
     
         $results = $queryFilter->builder($query)->customFilter(new PriceFilter)->paginate();
@@ -84,9 +84,13 @@ class SetPriceController extends Controller
             $zone_id = request()->zone;
             $transportType = request()->transportType;
             $zone = Zone::whereId($zone_id)->first();
-            $ids = $zone->zoneType()->pluck('type_id')->toArray();
+            $ids = $zone ? $zone->zoneType()->pluck('type_id')->toArray() : [];
 
-            $vehicleTypes = VehicleType::active()->whereNotIn('id', $ids)->where('is_taxi', $transportType)->get();
+            $vehicleTypes = VehicleType::active()
+                ->whereNotIn('id', $ids)
+                ->when($transportType && $transportType !== 'both', fn ($q) => $q->whereIn('is_taxi', [$transportType, 'both']))
+                ->when($transportType === 'both', fn ($q) => $q->where('is_taxi', 'both'))
+                ->get();
         }else{
             $vehicleTypes = VehicleType::where('id', $currentVehicleTypeId)->get();
         }
@@ -237,6 +241,7 @@ class SetPriceController extends Controller
             ->where('zone_id', $targetZoneId)
             ->where('type_id', $targetVehicleTypeId)
             ->where('transport_type', $targetTransportType)
+            ->whereNull('drop_zone')
             ->where('id', '!=', $zoneType->id)
             ->exists();
 

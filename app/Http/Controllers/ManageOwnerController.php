@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Services\FaceMatchService;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use App\Base\Services\ImageUploader\ImageUploaderContract;
 use App\Base\Libraries\QueryFilter\QueryFilterContract;
@@ -34,6 +36,9 @@ use App\Models\Request\RequestBill;
 use Illuminate\Support\Facades\Session;
 use App\Models\Request\Request as RequestRequest;
 use App\Base\Filters\Master\CommonMasterFilter;
+use App\Services\OcrSpaceService;
+use App\Services\DocumentFieldExtractorService;
+use Illuminate\Validation\Rule; // add this at the top with other imports
 
 class ManageOwnerController extends BaseController
 {
@@ -65,7 +70,12 @@ class ManageOwnerController extends BaseController
 
     public function list(QueryFilterContract $queryFilter, Request $request)
     {
-        $query = Owner::query()->orderBy('created_at','DESC');
+        $query = Owner::query()
+            ->where(function ($q) {
+                $q->whereNotIn('owner_type', ['1', 'franchiser'])
+                  ->orWhereNull('owner_type');
+            })
+            ->orderBy('created_at', 'DESC');
         $results = $queryFilter->builder($query)->customFilter(new OwnerFilter)->paginate();
 
         return response()->json([
@@ -108,7 +118,7 @@ class ManageOwnerController extends BaseController
         $countries = fractal($query, new CountryTransformer);
 
         $result = json_decode($countries->toJson(),true);
-        
+
         $default_country = Country::active()->where('code',get_settings('default_country_code_for_mobile_app'))->first();
 
 
@@ -123,7 +133,11 @@ class ManageOwnerController extends BaseController
             'default_country_id'=>$default_country_id]);
     }
     public function store(Request $request) {
-        // dd($request->all());
+        \Illuminate\Support\Facades\Log::channel('activity')->info('[ManageOwner.store] Incoming', [
+            'owner_type_raw' => $request->input('owner_type'),
+            'owner_type_type' => gettype($request->input('owner_type')),
+            'all_keys' => array_keys($request->all()),
+        ]);
         $validated = $request->validate([
             'company_name' => 'required',
             'name' => 'required',
@@ -132,8 +146,10 @@ class ManageOwnerController extends BaseController
             'mobile'=>'required|mobile_number|min:8',
             'password' => 'nullable',
             'service_location_id' => 'required',
-            'transport_type' => 'required|in:taxi,delivery,both',
+            'transport_type' => 'required',
+            'owner_type' => 'required|in:0,1',
         ]);
+        $validated['owner_type'] = (string) $request->input('owner_type');
         $validated['password'] = bcrypt($request->input('password'));
         $validated['first_name'] = bcrypt($request->input('name'));
         $token = str_random(40);
@@ -156,15 +172,22 @@ class ManageOwnerController extends BaseController
         if ($validate_exists_mobile) {
             $errors['mobile'] ='Provided mobile has already been taken';
         }
-    
+
         if(count($errors)){
             return response()->json([ 'errors'=>$errors ], 422);
         }
         $user = User::create($user_params);
         $user->attachRole(Role::OWNER);
 
-        
+        $owner_extra = $request->only(['referal_code', 'no_of_vehicle', 'package', 'share', 'tax_identification', 'can_edit_approve']);
+        $validated = array_merge($validated, $owner_extra);
+
         $owner = $user->owner()->create($validated);
+        \Illuminate\Support\Facades\Log::channel('activity')->info('[ManageOwner.store] Created', [
+            'owner_id' => $owner->id,
+            'owner_type_saved' => $owner->fresh()->owner_type,
+            'validated_owner_type' => $validated['owner_type'] ?? '<missing>',
+        ]);
 
         $owner_wallet = $owner->ownerWalletDetail()->create(['amount_added'=>0]);
         return response()->json([
@@ -172,7 +195,7 @@ class ManageOwnerController extends BaseController
         ],201);
     }
 
-    public function edit(Owner $owner) 
+    public function edit(Owner $owner)
     {
         // dd($owner);
         $location = [$owner->area];
@@ -182,7 +205,7 @@ class ManageOwnerController extends BaseController
         $countries = fractal($query, new CountryTransformer);
 
         $result = json_decode($countries->toJson(),true);
-        
+
         $default_country = Country::where('id',$owner->user->country)->first();
 
 
@@ -196,7 +219,7 @@ class ManageOwnerController extends BaseController
         'default_flag'=>$default_flag,
         'default_country_id'=>$default_country_id,'owner'=>$owner,'app_for'=>env('APP_FOR')]);
     }
-    public function update(Owner $owner, Request $request) 
+    public function update(Owner $owner, Request $request)
     {
         $validated = $request->validate([
             'company_name' => 'required',
@@ -206,8 +229,10 @@ class ManageOwnerController extends BaseController
             'mobile'=>'required|mobile_number|min:8',
             'password' => 'sometimes',
             'service_location_id' => 'required',
-            'transport_type' => 'required|in:taxi,delivery,both',
+            'transport_type' => 'required',
+            'owner_type' => 'required|in:0,1',
         ]);
+        $validated['owner_type'] = (string) $request->input('owner_type');
         if($request->input('password')){
             $validated['password'] = bcrypt($request->input('password'));
         }
@@ -233,12 +258,13 @@ class ManageOwnerController extends BaseController
         if ($validate_exists_mobile) {
             $errors['mobile'] ='Provided mobile has already been taken';
         }
-    
+
         if(count($errors)){
             return response()->json([ 'errors'=>$errors ], 422);
         }
         $owner->user->update($user_params);
-        $owner->update($validated);
+        $owner_extra = $request->only(['referal_code', 'no_of_vehicle', 'package', 'share', 'tax_identification', 'can_edit_approve']);
+        $owner->update(array_merge($validated, $owner_extra));
         return response()->json([
             'successMessage' => 'Owner Updated Successfully',
         ],201);
@@ -253,7 +279,7 @@ class ManageOwnerController extends BaseController
         $countries = fractal($query, new CountryTransformer);
 
         $result = json_decode($countries->toJson(),true);
-        
+
         $default_country = Country::where('id',$owner->user->country)->first();
 
 
@@ -296,7 +322,7 @@ class ManageOwnerController extends BaseController
     }
 
 
-    public function viewProfile(Owner $owner) 
+    public function viewProfile(Owner $owner)
     {
         $completed_ride_count = RequestRequest::whereHas('driverDetail', function ($query) use ($owner) {
             $query->where('owner_id', $owner->id);
@@ -305,7 +331,7 @@ class ManageOwnerController extends BaseController
         $canceled_ride_count = RequestRequest::whereHas('driverDetail', function ($query) use ($owner) {
             $query->where('owner_id', $owner->id);
         })->where('is_cancelled', 1)->count();
-        
+
 
         $firebaseSettings = [
             'firebase_api_key' => get_firebase_settings('firebase_api_key'),
@@ -348,11 +374,11 @@ class ManageOwnerController extends BaseController
         $total_drivers = $total_drivers->whereNotNull('owner_id')->first();
 
         $today = date('Y-m-d');
-            // card Datas 
-            
-            $driver_ids = Driver::where('owner_id', $owner->id)->with('fleetDetail')->get(); 
+            // card Datas
+
+            $driver_ids = Driver::where('owner_id', $owner->id)->with('fleetDetail')->get();
             $fleet_ids = Fleet::where('owner_id',$owner->user->id)->with('driverDetail')->get();
-        
+
             $fire_base_driver_ids = Driver::where('owner_id', $owner->id)
             ->pluck('id')
             ->map(function ($id) {
@@ -392,7 +418,7 @@ class ManageOwnerController extends BaseController
                                             IFNULL(SUM(CASE WHEN is_completed=0 AND is_cancelled=0 THEN 1 ELSE 0 END), 0) AS today_scheduled,
                                             IFNULL(SUM(CASE WHEN is_cancelled=1 THEN 1 ELSE 0 END), 0) AS today_cancelled
                                         ')
-                                        ->first();        
+                                        ->first();
 
 
             //Over All Earnings
@@ -417,20 +443,20 @@ class ManageOwnerController extends BaseController
                 $months = [];
                 $a = [];
                 $u = [];
-                $d = [];                          
+                $d = [];
                 while ($startDate->lte($endDate))
                 {
                     $from = Carbon::parse($startDate)->startOfMonth();
                     $to = Carbon::parse($startDate)->endOfMonth();
                     $shortName = $startDate->shortEnglishMonth;
                     $monthName = $startDate->monthName;
-                
+
                     // Collect cancel data directly into arrays
                     $months[] = $shortName;
                     $a[] = RequestRequest::where('owner_id', $owner->id)->whereBetween('created_at', [$from, $to])->where('cancel_method', '0')->whereIsCancelled(true)->count();
                     $u[] = RequestRequest::where('owner_id', $owner->id)->whereBetween('created_at', [$from, $to])->where('cancel_method', '1')->whereIsCancelled(true)->count();
                     $d[] = RequestRequest::where('owner_id', $owner->id)->whereBetween('created_at', [$from, $to])->where('cancel_method', '2')->whereIsCancelled(true)->count();
-                
+
                     $earningsData['earnings']['months'][] = $monthName;
                     $earningsData['earnings']['values'][] = RequestBill::whereHas('requestDetail', function ($query) use ($from,$to, $owner) {
                                         $query->where('owner_id', $owner->id)->whereBetween('trip_start_time', [$from,$to])->whereIsCompleted(true);
@@ -461,7 +487,7 @@ class ManageOwnerController extends BaseController
             )
             ->groupBy('fleets.id', 'fleets.license_number', 'vehicle_types.name')
             ->get();
-        
+
 
         // Driver earning by fleet
             // Query to calculate Fleet earnings for each fleet
@@ -485,7 +511,7 @@ class ManageOwnerController extends BaseController
 
         if(get_map_settings('map_type') == "open_street_map"){
             return Inertia::render('pages/manage_owners/open-view_profile',[
-                'owner'=>$owner, 
+                'owner'=>$owner,
                 'app_for'=>env("APP_FOR"),
                 'default_lat'=>get_settings('default_latitude'),
                 'default_lng'=>get_settings('default_longitude'),
@@ -515,7 +541,7 @@ class ManageOwnerController extends BaseController
 
         return Inertia::render('pages/manage_owners/view_profile',
             [
-                'owner'=>$owner, 
+                'owner'=>$owner,
                 'app_for'=>env("APP_FOR"),
                 'default_lat'=>get_settings('default_latitude'),
                 'default_lng'=>get_settings('default_longitude'),
@@ -547,7 +573,7 @@ class ManageOwnerController extends BaseController
         return response()->json([
             'query' => $query->items(),
             'paginator' => $query,
-        ]); 
+        ]);
     }
 
     public function fleetList(Owner $owner) {
@@ -558,7 +584,7 @@ class ManageOwnerController extends BaseController
         return response()->json([
             'query' => $query->items(),
             'paginator' => $query,
-        ]); 
+        ]);
     }
 
     // walletHistoryList
@@ -566,7 +592,7 @@ class ManageOwnerController extends BaseController
     {
 
         // dd($driver);
-        $results = $owner->ownerWalletHistoryDetail()->orderBy('created_at', 'desc')->paginate();        
+        $results = $owner->ownerWalletHistoryDetail()->orderBy('created_at', 'desc')->paginate();
         $items = fractal($results, new OwnerWalletHistoryTransformer)->toArray();
 
         return response()->json([
@@ -583,14 +609,14 @@ class ManageOwnerController extends BaseController
         ]);
 
         $owner_wallet = $owner->ownerWalletDetail;
-      
+
         if (!$owner_wallet) {
             // Create a new wallet for the driver
             $owner_wallet = $owner->ownerWalletDetail()->create([
                 // Add the necessary fields and their default values
-                'amount_added' => 0, 
-                'amount_balance' => 0, 
-                'amount_spent' => 0, 
+                'amount_added' => 0,
+                'amount_balance' => 0,
+                'amount_spent' => 0,
             ]);
         }
 
@@ -631,16 +657,16 @@ class ManageOwnerController extends BaseController
         // SendDriverWalletAmountMailNotification::dispatch($driver, $transaction_id, $currency, $amount, $owner_wallet);
         return response()->json(['message' => 'Amount adjusted successfully', 'transaction_id' => $transaction_id], 200);
     }
-    public function document(Owner $owner) 
+    public function document(Owner $owner)
     {
 
         // Fetch uploaded documents
         $ownerDocuments = $owner->ownerDocument ?: collect(); // Default to empty collection if null
         $ownerDocuments = $ownerDocuments->keyBy('document_id'); // Key by document_id for easy lookup
-    
+
         // Fetch required documents
-        $ownerNeededDocuments = OwnerNeededDocument::where('active', true)->get();
-    
+        $ownerNeededDocuments = OwnerNeededDocument::where('active', true)->where('service_location_id', $owner->service_location_id)->get();
+
         // Merge data
         $documents = $ownerNeededDocuments->map(function ($doc) use ($ownerDocuments) {
             $uploadedDoc = $ownerDocuments->get($doc->id);
@@ -665,23 +691,23 @@ class ManageOwnerController extends BaseController
         });
 
         // dd($documents);
-    
+
         return Inertia::render('pages/manage_owners/document', [
             'documents' => $documents,
             'ownerId' => $owner->id,
         ]);
 
     }
-    
+
     public function driverDocumentList(owner $owner,QueryFilterContract $queryFilter) {
 
         // Fetch uploaded documents
         $ownerDocuments = $owner->ownerDocument ?: collect(); // Default to empty collection if null
         $ownerDocuments = $ownerDocuments->keyBy('document_id'); // Key by document_id for easy lookup
-    
+
         // Fetch required documents
-        $ownerNeededDocuments = OwnerNeededDocument::where('active', true)->get();
-    
+        $ownerNeededDocuments = OwnerNeededDocument::where('active', true)->where('service_location_id', $owner->service_location_id)->get();
+
         // Merge data
 
         $documents = $ownerNeededDocuments->map(function ($doc) use ($ownerDocuments) {
@@ -706,7 +732,7 @@ class ManageOwnerController extends BaseController
                 'document_name_back' => $doc->document_name_back, // Include back name
             ];
         });
-        
+
         return response()->json([
             'results' => $documents,
         ]);
@@ -714,6 +740,7 @@ class ManageOwnerController extends BaseController
 
     public function documentUpload(OwnerNeededDocument $document, Owner $ownerId)
     {
+        $ownerId = $ownerId->load('serviceLocation');
         $uploaded = $ownerId->ownerDocument()->where('document_id', $document->id)->first();
 
 // dd($document);
@@ -721,10 +748,10 @@ class ManageOwnerController extends BaseController
     'uploaded'=>$uploaded, 'document'=>$document,]);
 
     }
-    public function documentUploadStore(Request $request, OwnerNeededDocument $document, Owner $ownerId,)
-    {
 
-        // dd($request->all());
+    public function documentUploadStore(Request $request, OwnerNeededDocument $document, Owner $ownerId, OcrSpaceService $ocr, DocumentFieldExtractorService $extractor,FaceMatchService $faceMatch)
+    {
+        $enable_user_auto_approval_document = get_settings('auto_approve_document');
         $created_params = $request->only(['identify_number']);
 
         $created_params['owner_id'] = $ownerId->id;
@@ -732,14 +759,34 @@ class ManageOwnerController extends BaseController
 
         $created_params['expiry_date'] = null;
 
-
-        if($request->expiry_date!=null)
-        {
-            $expiry_date = Carbon::parse($request->expiry_date)->toDateTimeString();
-
-            $created_params['expiry_date'] = $expiry_date;
+        $created_params['document_status'] = DriverDocumentStatus::UPLOADED_AND_WAITING_FOR_APPROVAL;
+        // Check if document exists
+        $owner_documents = OwnerDocument::where('owner_id', $ownerId->id)->where('document_id', $document->id)->first();
+        if ($owner_documents) {
+            $created_params['document_status'] = DriverDocumentStatus::REUPLOADED_AND_WAITING_FOR_APPROVAL;
         }
 
+        // ✅ Validate identify_number: required + unique (only when this document type requires it)
+        if ($document->has_identify_number) {
+            $request->validate(
+                [
+                    'identify_number' => [
+                        'required',
+                        Rule::unique('owner_documents', 'identify_number')
+                            ->ignore($owner_documents->id ?? null),
+                    ],
+                ],
+                [
+                    'identify_number.required' => 'The identify number is required.',
+                    'identify_number.unique' => 'This identify number is already used by another document.',
+                ]
+            );
+        }
+
+        if ($request->expiry_date != null) {
+            $expiry_date = Carbon::parse($request->expiry_date)->toDateTimeString();
+            $created_params['expiry_date'] = $expiry_date;
+        }
 
         if ($uploadedFile = $request->file('image')) {
             $created_params['image'] = $this->imageUploader->file($uploadedFile)
@@ -750,34 +797,268 @@ class ManageOwnerController extends BaseController
             $created_params['back_image'] = $this->imageUploader->file($uploadedFile)
                 ->saveOwnerDocument($ownerId->id);
         }
-        // dd($created_params);
 
-        // Check if document exists
-        $owner_documents = OwnerDocument::where('owner_id', $ownerId->id)->where('document_id', $document->id)->first();
+        if ($enable_user_auto_approval_document == "1") {
+            $verify_document = $this->documentAutoApprove($request, $document, $ownerId, $ocr, $extractor,$faceMatch);
+            if ($verify_document == 1) {
+                $created_params['document_status'] = 1;
+            }
+        }
 
         if ($owner_documents) {
-            $created_params['document_status'] = DriverDocumentStatus::REUPLOADED_AND_WAITING_FOR_APPROVAL;
             OwnerDocument::where('owner_id', $ownerId->id)->where('document_id', $document->id)->update($created_params);
         } else {
-            $created_params['document_status'] = DriverDocumentStatus::UPLOADED_AND_WAITING_FOR_APPROVAL;
             OwnerDocument::create($created_params);
         }
 
-
-        // Optionally, return a response
         return response()->json([
             'successMessage' => 'Owner Document uploaded successfully.',
-                'ownerId'=>$ownerId,
-                'document'=>$document
-                ], 201);
+            'ownerId' => $ownerId,
+            'document' => $document
+        ], 201);
+    }
 
+    public function documentAutoApprove($request, $document, $owner, $ocr, $extractor, $faceMatch)
+    {
+        $isAutoApprove = 0;
+
+        if (in_array($document->name, ['Owner CNIC'])) {
+            $isAutoApprove = $this->cnicAutoApprove($request, $document, $owner, $ocr, $extractor);
+        }
+
+        if (in_array($document->name, ['Police Character Certificate / Verification'])) {
+            $isAutoApprove = $this->policeClearanceAutoApprove($request, $document, $owner, $ocr, $extractor);
+        }
+
+        if (in_array($document->name, ['SECP Certificate / Incorporation Documents'])) {
+            $isAutoApprove = $this->secpCertificateAutoApprove($request, $document, $owner, $ocr, $extractor);
+        }
+
+        if (in_array($document->name, ['Proof of Address — Utility Bill', 'Utilite Bill Copy (For Adress confirmation )'])) {
+            $isAutoApprove = $this->proofAddressAutoApprove($request, $document, $owner, $ocr, $extractor);
+        }
+
+        if (in_array($document->name, ['Live Selfie / Face Verification', 'Owner/Franchiser Fresh Picture'])) {
+            $isAutoApprove = $this->selfiAutoApprove($request, $document, $owner, $faceMatch);
+        }
+
+        return $isAutoApprove;
+    }
+
+    public function selfiAutoApprove($request, $document, $owner,  $faceMatch)
+    {
+        $ownerCnic = OwnerDocument::where('owner_id', $owner->id)->where('document_status', 1)->whereHas('ownerNeededDocuments', function($n){
+            $n->where('name', 'Owner CNIC');
+        })->first();
+
+        if(!$ownerCnic || !$ownerCnic->image){
+            return 0;
+        }
+
+        $isAutoApprove = 0;
+        $owner_documents = OwnerDocument::where('owner_id', $owner->id)->where('document_id', $document->id)->first();
+
+        if ($request->hasFile('image')) {
+            $frontPath = $request->file('image')->store('api_documents', 'public');
+            $frontAbsolutePath = Storage::disk('public')->path($frontPath);
+        } else {
+            if ($owner_documents && $owner_documents->image) {
+                $frontPath = parse_url($owner_documents->image, PHP_URL_PATH);
+                $frontAbsolutePath = Storage::disk('public')->path($frontPath);
+            } else {
+                return 0;
+            }
+        }
+
+        $cnicPath = parse_url($ownerCnic->image, PHP_URL_PATH);
+        $cnicAbsolutePath = Storage::disk('public')->path($cnicPath);
+
+        $result = $faceMatch->compare($cnicAbsolutePath, $frontAbsolutePath);
+        $confidence = $result['confidence'] ?? null;
+        if (isset($result['error_message'])) {
+            return 0;
+        } elseif ($confidence !== null) {
+            if($confidence >= 75){
+                return 1;
+            }
+        }
+
+        return $isAutoApprove;
+    }
+
+
+    public function secpCertificateAutoApprove($request, $document, $owner, $ocr, $extractor)
+    {
+        $isAutoApprove = 0;
+        $owner_documents = OwnerDocument::where('owner_id', $owner->id)->where('document_id', $document->id)->first();
+
+        if ($request->hasFile('image')) {
+            $frontPath = $request->file('image')->store('api_documents', 'public');
+            $frontAbsolutePath = Storage::disk('public')->path($frontPath);
+        } else {
+            if ($owner_documents && $owner_documents->image) {
+                $frontPath = parse_url($owner_documents->image, PHP_URL_PATH);
+                $frontAbsolutePath = Storage::disk('public')->path($frontPath);
+            } else {
+                return 0;
+            }
+        }
+
+        $frontOcrText = $ocr->extractText($frontAbsolutePath);
+
+        // dd($frontOcrText);
+        if ($frontOcrText === null || $frontOcrText === '') {
+            return 0;
+        }
+
+        $frontFields = $extractor->extract($frontOcrText, $document->name);
+
+
+        if ($frontFields['identify_number'] == $request->identify_number) {
+            $isAutoApprove = 1;
+        }
+
+        return $isAutoApprove;
+    }
+
+    public function proofAddressAutoApprove($request, $document, $owner, $ocr, $extractor)
+    {
+        $isAutoApprove = 0;
+        $owner_documents = OwnerDocument::where('owner_id', $owner->id)->where('document_id', $document->id)->first();
+
+        if ($request->hasFile('image')) {
+            $frontPath = $request->file('image')->store('api_documents', 'public');
+            $frontAbsolutePath = Storage::disk('public')->path($frontPath);
+        } else {
+            if ($owner_documents && $owner_documents->image) {
+                $frontPath = parse_url($owner_documents->image, PHP_URL_PATH);
+                $frontAbsolutePath = Storage::disk('public')->path($frontPath);
+            } else {
+                return 0;
+            }
+        }
+
+        $frontOcrText = $ocr->extractText($frontAbsolutePath);
+
+        // dd($frontOcrText);
+        if ($frontOcrText === null || $frontOcrText === '') {
+            return 0;
+        }
+
+        $frontFields = $extractor->extract($frontOcrText, $document->name);
+
+
+        if ($frontFields['identify_number'] == $request->identify_number) {
+            $isAutoApprove = 1;
+        }
+
+        return $isAutoApprove;
+    }
+
+    public function cnicAutoApprove($request, $document, $owner, $ocr, $extractor)
+    {
+        $isAutoApprove = 0;
+        $today = now()->format('Y-m-d');
+        $owner_documents = OwnerDocument::where('owner_id', $owner->id)->where('document_id', $document->id)->first();
+
+        if ($request->hasFile('image')) {
+            $frontPath = $request->file('image')->store('api_documents', 'public');
+            $frontAbsolutePath = Storage::disk('public')->path($frontPath);
+        } else {
+            if ($owner_documents && $owner_documents->image) {
+                $frontPath = parse_url($owner_documents->image, PHP_URL_PATH);
+                $frontAbsolutePath = Storage::disk('public')->path($frontPath);
+            } else {
+                return 0;
+            }
+        }
+
+        $frontOcrText = $ocr->extractText($frontAbsolutePath);
+
+        // dd($frontOcrText);
+        if ($frontOcrText === null || $frontOcrText === '') {
+            return 0;
+        }
+
+        $frontFields = $extractor->extract($frontOcrText, $document->name);
+
+
+        // dd($frontFields);
+        $frontOcrTextArray = explode("\n", $frontOcrText);
+
+        // for back
+        if ($request->hasFile('back_image')) {
+            $backPath = $request->file('back_image')->store('api_documents', 'public');
+            $backAbsolutePath = Storage::disk('public')->path($backPath);
+        } else {
+            if ($owner_documents && $owner_documents->back_image) {
+                $backPath = parse_url($owner_documents->back_image, PHP_URL_PATH);
+                $backAbsolutePath = Storage::disk('public')->path($backPath);
+            } else {
+                return 0;
+            }
+        }
+
+        $backOcrText = $ocr->extractText($backAbsolutePath);
+
+        if ($backOcrText === null || $backOcrText === '') {
+            return 0;
+        }
+
+        $backFields = $extractor->extract($backOcrText, $document->name);
+
+
+        $backOcrTextArray = explode("\n", $backOcrText);
+        // dd($backFields);
+
+        if ( in_array($frontFields['identify_number'], $backOcrTextArray) && strtolower($owner->name) == strtolower($frontFields['name']) && (preg_replace('/[^0-9]/', '', $frontFields['identify_number']) == preg_replace('/[^0-9]/', '', $request->identify_number)) && ($frontFields['expiry_date'] == $request->expiry_date) && $frontFields['expiry_date'] > $today) {
+            $isAutoApprove = 1;
+        }
+
+        return $isAutoApprove;
+    }
+
+    public function policeClearanceAutoApprove($request, $document, $owner, $ocr, $extractor)
+    {
+        $isAutoApprove = 0;
+        $owner_documents = OwnerDocument::where('owner_id', $owner->id)->where('document_id', $document->id)->first();
+
+        if ($request->hasFile('image')) {
+            $frontPath = $request->file('image')->store('api_documents', 'public');
+            $frontAbsolutePath = Storage::disk('public')->path($frontPath);
+        } else {
+            if ($owner_documents && $owner_documents->image) {
+                $frontPath = parse_url($owner_documents->image, PHP_URL_PATH);
+                $frontAbsolutePath = Storage::disk('public')->path($frontPath);
+            } else {
+                return 0;
+            }
+        }
+
+        $frontOcrText = $ocr->extractText($frontAbsolutePath);
+
+        // dd($frontOcrText);
+        if ($frontOcrText === null || $frontOcrText === '') {
+            return 0;
+        }
+
+        $frontFields = $extractor->extract($frontOcrText, $document->name);
+
+
+        if ($frontFields['identify_number'] == $request->identify_number) {
+            $isAutoApprove = 1;
+        }
+
+        return $isAutoApprove;
     }
     public function updateStatus(Request $request)
     {
         // dd($request->all());
-        $neededDoc = OwnerNeededDocument::active()->count();
         $owner = Owner::with('ownerDocument')->find($request->id);
-        $uploadedDoc = $owner->ownerDocument()
+        $neededDoc = OwnerNeededDocument::active()->where('service_location_id', $owner->service_location_id)->count();
+        $uploadedDoc = $owner->ownerDocument()->whereHas('driverNeededDocuments', function ($query) use ($owner) {
+            $query->where('service_location_id', $owner->service_location_id);
+        })
             ->whereIn('document_status', [1])
             ->count();
 
@@ -804,7 +1085,7 @@ class ManageOwnerController extends BaseController
             ->where('topics', 'Driver Account Approval')
             ->first();
 
-        //    send push notification 
+        //    send push notification
         if ($notification && $notification->push_notification == 1) {
                 // Determine the user's language or default to 'en'
             $userLang = $owner->user->lang ?? 'en';
@@ -822,8 +1103,8 @@ class ManageOwnerController extends BaseController
                     ->where('notification_channel_id', $notification->id)
                     ->where('locale', 'en')
                     ->first();
-            }            
-            
+            }
+
             $title =  $translation->push_title ?? $notification->push_title;
             $body = strip_tags($translation->push_body ?? $notification->push_body);
             dispatch(new SendPushNotification($owner->user, $title, $body));
@@ -848,10 +1129,12 @@ class ManageOwnerController extends BaseController
 
         $ownerDoc->update(['document_status' => $status,"comment" => $request->reason]);
 
+        $documentStatuses = $owner->ownerDocument()->whereHas('driverNeededDocuments', function ($query) use ($owner) {
+            $query->where('service_location_id', $owner->service_location_id);
+        })
+            ->pluck('document_status');
 
-        $documentStatuses = $owner->ownerDocument->pluck('document_status');
-
-        $neededDoc = OwnerNeededDocument::active()->count();
+        $neededDoc = OwnerNeededDocument::active()->where('service_location_id', $owner->service_location_id)->count();
         $uploadedDoc = count($owner->ownerDocument);
 
         if( $neededDoc != $uploadedDoc){
@@ -863,9 +1146,9 @@ class ManageOwnerController extends BaseController
 
         if($status==1)
         {
-            $is_required = OwnerNeededDocument::active()->where('is_required', true)->pluck("id");
+            $is_required = OwnerNeededDocument::active()->where('service_location_id', $owner->service_location_id)->where('is_required', true)->pluck("id");
             $documentStatus = OwnerDocument::whereIn('document_id',$is_required)->pluck('document_status');
-       
+
             $allDocumentsApproved = $documentStatus->every(function ($value) {
                 return $value == 1;
             });
@@ -873,39 +1156,39 @@ class ManageOwnerController extends BaseController
             if ($allDocumentsApproved)
             {
                 $owner->update(['approve'=>1]);
-    
+
                 $this->database->getReference('owners/owner_' . $owner->id)
                 ->update(['approve' => 1, 'updated_at' => Database::SERVER_TIMESTAMP]);
-        
+
                 // $title = custom_trans('driver_approved', [], $owner->user->lang);
                 // $body = custom_trans('driver_approved_body', [], $owner->user->lang);
-            
+
                 // dispatch(new SendPushNotification($owner->user, $title, $body));
 
                  $notification = DB::table('notification_channels')
                 ->where('topics', 'Driver Account Approval') // Match the correct topic
                 ->first();
 
-            //    send push notification 
+            //    send push notification
                 if ($notification && $notification->push_notification == 1) {
                      // Determine the user's language or default to 'en'
                     $userLang = $owner->user->lang ?? 'en';
                     // dd($userLang);
-    
+
                     // Fetch the translation based on user language or fall back to 'en'
                     $translation = DB::table('notification_channels_translations')
                         ->where('notification_channel_id', $notification->id)
                         ->where('locale', $userLang)
                         ->first();
-    
+
                     // If no translation exists, fetch the default language (English)
                     if (!$translation) {
                         $translation = DB::table('notification_channels_translations')
                             ->where('notification_channel_id', $notification->id)
                             ->where('locale', 'en')
                             ->first();
-                    }            
-                    
+                    }
+
                     $title =  $translation->push_title ?? $notification->push_title;
                     $body = strip_tags($translation->push_body ?? $notification->push_body);
                     dispatch(new SendPushNotification($owner->user, $title, $body));
@@ -917,46 +1200,46 @@ class ManageOwnerController extends BaseController
                     'allDocumentsApproved'=>$allDocumentsApproved,
                 ]);
            }
-    
+
         }else{
             $allDocumentsDisapproved = $documentStatuses->contains(5);
-    
+
             if ($allDocumentsDisapproved){
                 $owner->update(['approve'=>0]);
-        
+
                 $this->database->getReference('owners/owner_' . $owner->id)
                 ->update(['approve' => 0, 'updated_at' => Database::SERVER_TIMESTAMP]);
-        
+
 
                 // $title = custom_trans('driver_declined_title', [], $owner->user->lang);
                 // $body = custom_trans('driver_declined_body', [], $owner->user->lang);
-            
-                // dispatch(new SendPushNotification($owner->user, $title, $body)); 
-                
+
+                // dispatch(new SendPushNotification($owner->user, $title, $body));
+
                 $notification = DB::table('notification_channels')
                 ->where('topics', 'Account Disapproval') // Match the correct topic
                 ->first();
 
-            //    send push notification 
+            //    send push notification
                 if ($notification && $notification->push_notification == 1) {
                      // Determine the user's language or default to 'en'
                     $userLang = $owner->user->lang ?? 'en';
                     // dd($userLang);
-    
+
                     // Fetch the translation based on user language or fall back to 'en'
                     $translation = DB::table('notification_channels_translations')
                         ->where('notification_channel_id', $notification->id)
                         ->where('locale', $userLang)
                         ->first();
-    
+
                     // If no translation exists, fetch the default language (English)
                     if (!$translation) {
                         $translation = DB::table('notification_channels_translations')
                             ->where('notification_channel_id', $notification->id)
                             ->where('locale', 'en')
                             ->first();
-                    }            
-                    
+                    }
+
                     $title =  $translation->push_title ?? $notification->push_title;
                     $body = strip_tags($translation->push_body ?? $notification->push_body);
                     dispatch(new SendPushNotification($owner->user, $title, $body));
@@ -971,7 +1254,7 @@ class ManageOwnerController extends BaseController
         }
 
 
-    
+
         // return response()->json([
         //     'status' => 'success',
         //     'message' => 'Owner document approved successfully.'
@@ -986,10 +1269,10 @@ class ManageOwnerController extends BaseController
         $documentStatuses = $ownerId->ownerDocument->pluck('document_status');
 
          // Handle the case where no document statuses exist
-         if ($documentStatuses->isEmpty()) {           
+         if ($documentStatuses->isEmpty()) {
             return response()->json(['message' => 'No documents found. Update not performed.']);
         }
-       
+
         $allDocumentsApproved = $documentStatuses->every(function ($value) {
             return $value == 1;
         });
@@ -998,40 +1281,40 @@ class ManageOwnerController extends BaseController
         {
             $ownerId->update(['approve'=>1]);
 
-    
+
             $this->database->getReference('owners/owner_' . $ownerId->id)
             ->update(['approve' => 1, 'updated_at' => Database::SERVER_TIMESTAMP]);
-    
+
 
         // $title = custom_trans('driver_approved', [], $ownerId->user->lang);
         // $body = custom_trans('driver_approved_body', [], $ownerId->user->lang);
-    
+
         // dispatch(new SendPushNotification($ownerId->user, $title, $body));
 
         $notification = DB::table('notification_channels')
                 ->where('topics', 'Driver Account Approval') // Match the correct topic
                 ->first();
 
-            //    send push notification 
+            //    send push notification
                 if ($notification && $notification->push_notification == 1) {
                      // Determine the user's language or default to 'en'
                     $userLang = $ownerId->user->lang ?? 'en';
                     // dd($userLang);
-    
+
                     // Fetch the translation based on user language or fall back to 'en'
                     $translation = DB::table('notification_channels_translations')
                         ->where('notification_channel_id', $notification->id)
                         ->where('locale', $userLang)
                         ->first();
-    
+
                     // If no translation exists, fetch the default language (English)
                     if (!$translation) {
                         $translation = DB::table('notification_channels_translations')
                             ->where('notification_channel_id', $notification->id)
                             ->where('locale', 'en')
                             ->first();
-                    }            
-                    
+                    }
+
                     $title =  $translation->push_title ?? $notification->push_title;
                     $body = strip_tags($translation->push_body ?? $notification->push_body);
                     dispatch(new SendPushNotification($ownerId->user, $title, $body));
@@ -1117,9 +1400,9 @@ class ManageOwnerController extends BaseController
         return response()->json([
             'results' => $results->items(),
             'paginator' => $results,
-        ]);  
-    }   
-    //WithdrawalRequestAmount 
+        ]);
+    }
+    //WithdrawalRequestAmount
     public function WithdrawalRequestAmount(QueryFilterContract $queryFilter, Owner $owner_id)
     {
         // Debugging driver_id for confirmation
@@ -1170,33 +1453,33 @@ class ManageOwnerController extends BaseController
             // $title = custom_trans('payment_credited',[],$user->lang);
             // $body = custom_trans('payment_credited_body',[],$user->lang);
             // $push_data = ['notification_enum'=>"payment_credited"];
-        
+
             // dispatch(new SendPushNotification($user, $title, $body,$push_data));
 
             $notification = DB::table('notification_channels')
                 ->where('topics', 'Driver Withdrawal Request Approval') // Match the correct topic
                 ->first();
 
-            //    send push notification 
+            //    send push notification
                 if ($notification && $notification->push_notification == 1) {
                      // Determine the user's language or default to 'en'
                     $userLang = $user->lang ?? 'en';
                     // dd($userLang);
-    
+
                     // Fetch the translation based on user language or fall back to 'en'
                     $translation = DB::table('notification_channels_translations')
                         ->where('notification_channel_id', $notification->id)
                         ->where('locale', $userLang)
                         ->first();
-    
+
                     // If no translation exists, fetch the default language (English)
                     if (!$translation) {
                         $translation = DB::table('notification_channels_translations')
                             ->where('notification_channel_id', $notification->id)
                             ->where('locale', 'en')
                             ->first();
-                    }            
-                    
+                    }
+
                     $title =  $translation->push_title ?? $notification->push_title;
                     $body = strip_tags($translation->push_body ?? $notification->push_body);
             $push_data = ['notification_enum'=>"payment_credited"];
@@ -1213,33 +1496,33 @@ class ManageOwnerController extends BaseController
             // $title = custom_trans('payment_declained',[],$user->lang);
             // $body = custom_trans('payment_declained_body',[],$user->lang);
             // $push_data = ['notification_enum'=>"payment_declained"];
-        
+
             // dispatch(new SendPushNotification($user, $title, $body,$push_data));
 
             $notification = DB::table('notification_channels')
                 ->where('topics', 'Driver Withdrawal Request Decline') // Match the correct topic
                 ->first();
 
-            //    send push notification 
+            //    send push notification
                 if ($notification && $notification->push_notification == 1) {
                      // Determine the user's language or default to 'en'
                     $userLang = $user->lang ?? 'en';
                     // dd($userLang);
-    
+
                     // Fetch the translation based on user language or fall back to 'en'
                     $translation = DB::table('notification_channels_translations')
                         ->where('notification_channel_id', $notification->id)
                         ->where('locale', $userLang)
                         ->first();
-    
+
                     // If no translation exists, fetch the default language (English)
                     if (!$translation) {
                         $translation = DB::table('notification_channels_translations')
                             ->where('notification_channel_id', $notification->id)
                             ->where('locale', 'en')
                             ->first();
-                    }            
-                    
+                    }
+
                     $title =  $translation->push_title ?? $notification->push_title;
                     $body = strip_tags($translation->push_body ?? $notification->push_body);
                      $push_data = ['notification_enum'=>"payment_declained"];
@@ -1282,13 +1565,49 @@ class ManageOwnerController extends BaseController
         // $owner = Owner::withTrashed()->whereHas('user', function ($query) {
         //     $query->belongsToRole('owner')->whereNotNull('is_deleted_at');
         // })->find($id);
-   
+
         if (!$user) {
             return response()->json(['message' => 'User not found'], 404);
         }
-    
+
         $user->update(['is_deleted_at' => null,'active'=>1]);
-    
+
         return response()->json(['message' => 'User restored successfully']);
+    }
+
+    public function franchiserlist(QueryFilterContract $queryFilter, Request $request)
+    {
+        $query = Owner::whereIn('owner_type', ['1', 'franchiser'])
+            ->orderBy('created_at', 'DESC')
+            ->withCount([
+                'drivers as total_registered_drivers',
+                'driverOwners as total_driver_owners'
+            ])
+            ->addSelect([
+                DB::raw("DATE_FORMAT(created_at, '%d-%m-%Y %H:%i:%s') as formatted_created_at"),
+                DB::raw("CAST((no_of_vehicle -
+                    COALESCE((SELECT COUNT(*) FROM drivers WHERE owners.id = drivers.owner_id AND drivers.deleted_at IS NULL), 0) -
+                    COALESCE((SELECT COUNT(*) FROM drivers WHERE owners.id = drivers.driver_owner_id AND drivers.deleted_at IS NULL), 0)
+                ) AS UNSIGNED) AS left_driver_count")
+            ]);
+
+        $results = $queryFilter->builder($query)->customFilter(new OwnerFilter)->paginate();
+
+        return response()->json([
+            'results' => $results->map(function ($owner) {
+                return array_merge($owner->toArray(), [
+                    'total_registered_drivers' => (int) $owner->total_registered_drivers,
+                    'total_driver_owners' => (int) $owner->total_driver_owners,
+                    'left_driver_count' => (int) $owner->left_driver_count,
+                    'formatted_created_at' => $owner->formatted_created_at,
+                ]);
+            }),
+            'paginator' => $results,
+        ]);
+    }
+
+    public function franchiser() {
+        $location = ServiceLocation::active()->get();
+        return Inertia::render('pages/manage_owners/franchiser',['serviceLocations' => $location,'app_for'=>env("APP_FOR"),]);
     }
 }

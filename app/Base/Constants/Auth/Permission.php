@@ -549,6 +549,10 @@ const DISPATHCER_CHAT = 'dispatcher-chat';
     const FRANCHISE_OWNER_REPORT= 'franchise-owner-report';
 
     const FRANCHISE_ADDONS = 'franchise_addons';
+
+// Franchiser Referral Settings
+    const FRANCHISER_REFERRAL_SETTINGS_VIEW = 'franchiser-referral-settings-view';
+    const FRANCHISER_REFERRAL_TRACKING_VIEW = 'franchiser-referral-tracking-view';
 //single landing page
 
    const SINGLE_LANDING_HOME = 'single_landing_page';
@@ -589,6 +593,7 @@ const DISPATHCER_CHAT = 'dispatcher-chat';
     const WHATSAPP_TEMPLATES = 'whatsapp_templates';
     const WHATSAPP_REPORTS = 'whatsapp_reports';
     const WHATSAPP_FLOW_EDITOR = 'whatsapp_flow_editor';
+    const WHATSAPP_ADDONS = 'whatsapp_addons';
 
     //popular cities
     const VIEW_POPULAR_CITIES = 'view-popular-cities';

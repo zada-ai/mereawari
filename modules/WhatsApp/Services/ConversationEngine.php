@@ -1,0 +1,469 @@
+<?php
+
+namespace Modules\WhatsApp\Services;
+
+use Illuminate\Support\Facades\Log;
+use Modules\WhatsApp\Actions\ActionRegistry;
+use Modules\WhatsApp\Jobs\SendWhatsAppMessageJob;
+use Modules\WhatsApp\Models\ConversationFlow;
+use Modules\WhatsApp\Models\ConversationStep;
+use Modules\WhatsApp\Models\WhatsAppAccount;
+use Modules\WhatsApp\Models\WhatsAppSession;
+use Modules\WhatsApp\Services\Intent\KeywordIntentDetector;
+
+class ConversationEngine
+{
+    public function __construct(
+        protected WhatsAppSessionService $sessions,
+        protected ActionRegistry $actions = new ActionRegistry,
+        protected KeywordIntentDetector $intentDetector = new KeywordIntentDetector,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $inbound
+     */
+    public function handle(WhatsAppAccount $account, WhatsAppSession $session, array $inbound): void
+    {
+        $session->loadMissing(['step.translations', 'flow', 'variables']);
+        $variables = $this->sessions->getVariables($session);
+
+        // Global keyword shortcuts. Suppressed while onboarding (choosing a language) is in
+        // progress, otherwise a first "Hi" message would immediately bounce to root and skip
+        // language selection entirely.
+        $isOnboarding = $session->flow?->code === 'onboarding';
+        $text = mb_strtolower(trim((string) data_get($inbound, 'text', '')));
+
+        // Pre-existing sessions (e.g. from before the onboarding flow existed, or an idle
+        // session returning for a new conversation) haven't picked a language yet. Route them
+        // through onboarding the next time they restart, instead of only doing this for
+        // brand-new sessions.
+        $needsLanguage = blank($session->language)
+            && ConversationFlow::query()->where('code', 'onboarding')->where('is_active', true)->exists();
+
+        if (! $isOnboarding && in_array($text, ['hi', 'hello', 'menu', 'start'], true)) {
+            $session = $this->sessions->setFlow($session, $needsLanguage ? 'onboarding' : 'root');
+        } elseif (in_array($text, ['language', 'lang', 'change language'], true)) {
+            if (ConversationFlow::query()->where('code', 'onboarding')->where('is_active', true)->exists()) {
+                $session = $this->sessions->setFlow($session, 'onboarding');
+                $this->continueFromCurrentStep($account, $session, $inbound, autoAdvanceMessages: true);
+
+                return;
+            }
+        } elseif (in_array($text, ['status', 'track', 'my ride', 'ride status'], true)) {
+            if ($this->actions->has('ride_status')) {
+                $this->runNamedAction($account, $session, 'ride_status', $inbound);
+
+                return;
+            }
+        } elseif (in_array($text, ['cancel', 'cancel ride', 'cancel trip'], true)) {
+            if ($this->actions->has('cancel_taxi_ride')) {
+                $this->runNamedAction($account, $session, 'cancel_taxi_ride', $inbound);
+
+                return;
+            }
+        } elseif (! $isOnboarding && $intent = $this->intentDetector->detect($text)) {
+            if (! $session->flow || $session->flow->code === 'root') {
+                if ($needsLanguage) {
+                    // Pick a language first; the user can re-send their request afterwards.
+                    $session = $this->sessions->setFlow($session, 'onboarding');
+                    $this->continueFromCurrentStep($account, $session, $inbound, autoAdvanceMessages: true);
+
+                    return;
+                }
+
+                $session = $this->sessions->setFlow($session, $intent);
+                $this->sessions->setVariable($session, 'intent', $intent);
+                $this->continueFromCurrentStep($account, $session, $inbound, autoAdvanceMessages: true);
+
+                return;
+            }
+        }
+
+        $step = $session->step;
+        if (! $step) {
+            $session = $this->sessions->setFlow($session, 'root');
+            $step = $session->step;
+        }
+
+        if (! $step) {
+            Log::channel('whatsapp')->warning('No conversation step for session', ['session_id' => $session->id]);
+
+            return;
+        }
+
+        // Ask / validate steps consume inbound before advancing.
+        if (in_array($step->type, ['ask', 'validate'], true)) {
+            // Soften validation: accept button replies as text for ask steps.
+            $effectiveInbound = $inbound;
+            if (! filled(data_get($effectiveInbound, 'text')) && filled(data_get($effectiveInbound, 'button_id'))) {
+                $effectiveInbound['text'] = (string) data_get($effectiveInbound, 'button_id');
+            }
+
+            if (! $this->validateInbound($step, $effectiveInbound)) {
+                $errorPrompt = $this->resolveStepContent($step, $session)['error'];
+                $this->queueReply($account, $session, $this->render($errorPrompt, $variables));
+                // Re-prompt current ask step UI (buttons / location request).
+                $this->emitCurrentStep($account, $session);
+
+                return;
+            }
+
+            $varKey = (string) data_get($step->validation_rules, 'variable', $step->key);
+            // Note: button_id/text are always non-null strings (defaulted to ''), so a plain
+            // `??` chain would incorrectly prefer an empty button_id over real typed text.
+            // Pick the first *non-blank* candidate instead, in priority order.
+            $value = data_get($effectiveInbound, 'text');
+            foreach (['location', 'button_id', 'text'] as $candidateKey) {
+                $candidate = data_get($effectiveInbound, $candidateKey);
+                if (filled($candidate)) {
+                    $value = $candidate;
+                    break;
+                }
+            }
+            $this->sessions->setVariable($session, $varKey, $value);
+            $variables[$varKey] = $value;
+
+            if ($step->next_step_key) {
+                $session = $this->sessions->advanceToStep($session, $step->next_step_key);
+                $this->continueFromCurrentStep($account, $session, $inbound);
+
+                return;
+            }
+        }
+
+        if ($step->type === 'action' && $step->action_code && $this->actions->has($step->action_code)) {
+            $this->runActionStep($account, $session, $step, $inbound, $variables);
+
+            return;
+        }
+
+        if (in_array($step->type, ['message', 'end'], true)) {
+            $this->emitCurrentStep($account, $session);
+
+            if ($step->type === 'end' || $step->action_code === 'end') {
+                $this->sessions->close($session);
+            } elseif ($step->next_step_key) {
+                $session = $this->sessions->advanceToStep($session, $step->next_step_key);
+                $this->continueFromCurrentStep($account, $session, $inbound, autoAdvanceMessages: true);
+            }
+
+            return;
+        }
+
+        // Branch on button id
+        if ($step->type === 'branch') {
+            $buttonId = (string) data_get($inbound, 'button_id', data_get($inbound, 'text', ''));
+            $target = data_get($step->branches, $buttonId) ?? $step->next_step_key;
+            if ($target) {
+                if (in_array($target, ['taxi', 'delivery', 'root'], true) && ! ConversationStep::query()->where('flow_id', $session->current_flow_id)->where('key', $target)->exists()) {
+                    $session = $this->sessions->setFlow($session, $target);
+                } else {
+                    $session = $this->sessions->advanceToStep($session, (string) $target);
+                }
+                $this->emitCurrentStep($account, $session);
+            }
+        }
+    }
+
+    /**
+     * Runs whatever step the session is currently sitting on, without any inbound message —
+     * used when something outside the normal webhook flow (e.g. WhatsAppRideNotifier switching
+     * a session into the `rating` flow after a completed ride) needs to emit the first prompt
+     * of a freshly-switched flow immediately.
+     */
+    public function resumeCurrentStep(WhatsAppAccount $account, WhatsAppSession $session): void
+    {
+        $this->continueFromCurrentStep($account, $session, [], autoAdvanceMessages: true);
+    }
+
+    /**
+     * After advancing, either run an action immediately, emit prompts, or wait.
+     *
+     * @param  array<string, mixed>  $inbound
+     */
+    protected function continueFromCurrentStep(
+        WhatsAppAccount $account,
+        WhatsAppSession $session,
+        array $inbound,
+        bool $autoAdvanceMessages = false,
+    ): void {
+        $session->loadMissing(['step.translations', 'variables']);
+        $step = $session->step;
+        if (! $step) {
+            return;
+        }
+
+        if ($step->type === 'action') {
+            $variables = $this->sessions->getVariables($session);
+            $this->runActionStep($account, $session, $step, $inbound, $variables);
+
+            return;
+        }
+
+        if (in_array($step->type, ['message', 'ask', 'end'], true)) {
+            $this->emitCurrentStep($account, $session);
+
+            if ($step->type === 'end' || $step->action_code === 'end') {
+                $this->sessions->close($session);
+
+                return;
+            }
+
+            if ($autoAdvanceMessages && $step->type === 'message' && $step->next_step_key) {
+                $session = $this->sessions->advanceToStep($session, $step->next_step_key);
+                $this->continueFromCurrentStep($account, $session, $inbound, autoAdvanceMessages: true);
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $inbound
+     * @param  array<string, mixed>  $variables
+     */
+    protected function runActionStep(
+        WhatsAppAccount $account,
+        WhatsAppSession $session,
+        ConversationStep $step,
+        array $inbound,
+        array $variables,
+    ): void {
+        $result = $this->actions->get((string) $step->action_code)->handle($session, $step, $inbound, $variables);
+
+        foreach ($result->variables as $key => $value) {
+            $this->sessions->setVariable($session, (string) $key, $value);
+            $variables[$key] = $value;
+        }
+
+        foreach ($result->replies as $reply) {
+            $this->queueReply($account, $session, $this->render($reply, $variables));
+        }
+
+        if ($result->interactive) {
+            $this->queueInteractive($account, $session, $result->interactive);
+        }
+
+        if (! $result->ok) {
+            return;
+        }
+
+        if ($result->switchFlow) {
+            $session = $this->sessions->setFlow($session, $result->switchFlow);
+            $this->continueFromCurrentStep($account, $session, $inbound, autoAdvanceMessages: true);
+
+            return;
+        }
+
+        if ($result->endSession) {
+            $this->sessions->close($session);
+
+            return;
+        }
+
+        if ($result->nextStepKey) {
+            $session = $this->sessions->advanceToStep($session, $result->nextStepKey);
+            $this->continueFromCurrentStep($account, $session, $inbound);
+        }
+    }
+
+    /**
+     * Run a named action outside the current step (keyword shortcuts).
+     *
+     * @param  array<string, mixed>  $inbound
+     */
+    protected function runNamedAction(
+        WhatsAppAccount $account,
+        WhatsAppSession $session,
+        string $code,
+        array $inbound,
+    ): void {
+        $session->loadMissing(['variables']);
+        $variables = $this->sessions->getVariables($session);
+        $stub = new ConversationStep([
+            'action_code' => $code,
+            'next_step_key' => null,
+            'action_config' => [],
+        ]);
+        $result = $this->actions->get($code)->handle($session, $stub, $inbound, $variables);
+
+        foreach ($result->variables as $key => $value) {
+            $this->sessions->setVariable($session, (string) $key, $value);
+            $variables[$key] = $value;
+        }
+
+        foreach ($result->replies as $reply) {
+            $this->queueReply($account, $session, $this->render($reply, $variables));
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $interactive
+     */
+    protected function queueInteractive(WhatsAppAccount $account, WhatsAppSession $session, array $interactive): void
+    {
+        $kind = (string) ($interactive['kind'] ?? '');
+        if ($kind === 'list') {
+            SendWhatsAppMessageJob::dispatch($account->id, $session->id, 'list', [
+                'body' => (string) ($interactive['body'] ?? 'Choose an option'),
+                'button' => (string) ($interactive['button'] ?? 'Options'),
+                'sections' => (array) ($interactive['sections'] ?? []),
+            ]);
+
+            return;
+        }
+
+        if ($kind === 'buttons') {
+            SendWhatsAppMessageJob::dispatch($account->id, $session->id, 'buttons', [
+                'body' => (string) ($interactive['body'] ?? ''),
+                'buttons' => (array) ($interactive['buttons'] ?? []),
+            ]);
+        }
+    }
+
+    public function emitCurrentStep(WhatsAppAccount $account, WhatsAppSession $session): void
+    {
+        $session->loadMissing(['step.translations', 'variables']);
+        $step = $session->step;
+        if (! $step) {
+            return;
+        }
+
+        $variables = $this->sessions->getVariables($session);
+        $content = $this->resolveStepContent($step, $session);
+        $prompt = $this->render($content['prompt'], $variables);
+
+        if ($prompt === '') {
+            return;
+        }
+
+        $buttons = $content['buttons'];
+        if (is_array($buttons) && $buttons !== []) {
+            SendWhatsAppMessageJob::dispatch($account->id, $session->id, 'buttons', [
+                'body' => $prompt,
+                'buttons' => $buttons,
+            ]);
+
+            return;
+        }
+
+        if (data_get($step->action_config, 'location_request')) {
+            SendWhatsAppMessageJob::dispatch($account->id, $session->id, 'location_request', [
+                'body' => $prompt,
+            ]);
+
+            return;
+        }
+
+        $this->queueReply($account, $session, $prompt);
+    }
+
+    /**
+     * @param  array<string, mixed>  $inbound
+     */
+    protected function validateInbound(ConversationStep $step, array $inbound): bool
+    {
+        $rules = $step->validation_rules ?? [];
+        $type = (string) data_get($rules, 'type', 'text');
+
+        return match ($type) {
+            'location' => filled(data_get($inbound, 'location.latitude')) && filled(data_get($inbound, 'location.longitude')),
+            'location_or_text' => (
+                (filled(data_get($inbound, 'location.latitude')) && filled(data_get($inbound, 'location.longitude')))
+                || filled(data_get($inbound, 'text'))
+            ),
+            'button' => filled(data_get($inbound, 'button_id')) || filled(data_get($inbound, 'text')),
+            'text' => filled(data_get($inbound, 'text')),
+            default => true,
+        };
+    }
+
+    /**
+     * Resolve the effective (localized) prompt/error/buttons for a step, given the session's
+     * language. The step's own `prompt` / `validation_rules.error` / `action_config.buttons`
+     * are the base/default-language content; a matching `ConversationStepTranslation` row
+     * (if any) overrides individual fields, falling back to the base content field-by-field
+     * so partial translations are fine.
+     *
+     * @return array{prompt: string, error: string, buttons: array<int, array<string, mixed>>|null}
+     */
+    protected function resolveStepContent(ConversationStep $step, WhatsAppSession $session): array
+    {
+        $language = (string) ($session->language ?: 'en');
+        $translation = $step->relationLoaded('translations')
+            ? $step->translationFor($language)
+            : null;
+
+        $baseButtons = data_get($step->action_config, 'buttons');
+        $baseButtons = is_array($baseButtons) ? $baseButtons : null;
+
+        return [
+            'prompt' => filled($translation?->prompt) ? $translation->prompt : (string) ($step->prompt ?? ''),
+            'error' => filled($translation?->error_message)
+                ? $translation->error_message
+                : (string) data_get($step->validation_rules, 'error', 'Invalid input. Please try again.'),
+            'buttons' => $this->mergeButtonTranslations($baseButtons, $translation?->buttons),
+        ];
+    }
+
+    /**
+     * Overlay translated button titles (matched by id) onto the base/default-language buttons,
+     * preserving the base list's ids/order as the source of truth.
+     *
+     * @param  array<int, array<string, mixed>>|null  $baseButtons
+     * @param  array<int, array<string, mixed>>|null  $translatedButtons
+     * @return array<int, array<string, mixed>>|null
+     */
+    protected function mergeButtonTranslations(?array $baseButtons, ?array $translatedButtons): ?array
+    {
+        if (! $baseButtons || ! $translatedButtons) {
+            return $baseButtons;
+        }
+
+        $titleOverridesById = [];
+        foreach ($translatedButtons as $override) {
+            $id = (string) data_get($override, 'id', '');
+            $title = data_get($override, 'title');
+            if ($id !== '' && filled($title)) {
+                $titleOverridesById[$id] = (string) $title;
+            }
+        }
+
+        if ($titleOverridesById === []) {
+            return $baseButtons;
+        }
+
+        return array_map(
+            fn (array $button) => isset($titleOverridesById[(string) ($button['id'] ?? '')])
+                ? array_merge($button, ['title' => $titleOverridesById[(string) $button['id']]])
+                : $button,
+            $baseButtons
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $variables
+     */
+    protected function render(string $template, array $variables): string
+    {
+        return preg_replace_callback('/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/', function ($matches) use ($variables) {
+            $value = $variables[$matches[1]] ?? '';
+            if (is_array($value)) {
+                return json_encode($value);
+            }
+
+            return (string) $value;
+        }, $template) ?? $template;
+    }
+
+    protected function queueReply(WhatsAppAccount $account, WhatsAppSession $session, string $body): void
+    {
+        if (trim($body) === '') {
+            return;
+        }
+
+        SendWhatsAppMessageJob::dispatch($account->id, $session->id, 'text', [
+            'body' => $body,
+        ]);
+
+        $this->sessions->log($session, 'reply_queued', ['preview' => mb_substr($body, 0, 120)]);
+    }
+}

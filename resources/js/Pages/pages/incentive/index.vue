@@ -112,7 +112,7 @@
                       <BRow class="g-2">
                         <BCol md="auto" class="ms-auto">
                           <div class="d-flex align-items-center gap-2">
-                            <BButton v-if="app_for!== 'demo'" variant="primary" @click="submitForm">{{ $t('submit') }}</BButton>
+                            <BButton v-if="app_for!== 'demo'" variant="primary" :disabled="isSubmitting" @click="submitForm">{{ $t('submit') }}</BButton>
                           </div>
                         </BCol>
                       </BRow>
@@ -190,6 +190,7 @@ export default {
     const successMessage = ref(props.successMessage || '');
     const alertMessage = ref(props.alertMessage || '');
     const errors = ref({});
+    const isSubmitting = ref(false);
     const activemode = ref('Daily');
 
     // Initialize fields with passed data if available, else set them to empty arrays
@@ -232,6 +233,7 @@ export default {
     };
 
     const submitForm = async () => {
+      if (isSubmitting.value) return;
       // Validate uniqueness of ride_count across all fields in each mode
       let hasErrors = false;
       errors.value = {}; // Clear existing errors
@@ -264,6 +266,7 @@ export default {
         zone_type_id: props.zone_type ? props.zone_type.id : null,
       };
 
+      isSubmitting.value = true;
       try {
         const response = await axios.post('/incentives/update', formData);
         successMessage.value = t('form_submitted');
@@ -273,6 +276,8 @@ export default {
           errors.value = error.response.data.errors;
         }
         alertMessage.value = t('form_submission_failed');
+      } finally {
+        isSubmitting.value = false;
       }
     };
 
@@ -287,6 +292,7 @@ export default {
       validateField,
       activemode,
       errors,
+      isSubmitting,
     };
   }
 };

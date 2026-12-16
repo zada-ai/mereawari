@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Models\Access\Role;
 use App\Models\Admin\Driver;
 use App\Models\Admin\Owner;
+use App\Models\Admin\UserDocument;
 use App\Models\Request\Request;
 use App\Models\Master\Developer;
 use App\Models\Master\PocClient;
@@ -39,6 +40,7 @@ use App\Models\Request\RecentSearch;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Payment\CardInfo;
 use App\Models\Referral;
+use App\Models\Admin\Agents;
 
 
 class User extends Authenticatable implements CanSendOTPContract
@@ -60,13 +62,42 @@ class User extends Authenticatable implements CanSendOTPContract
      */
     protected $table = 'users';
 
+    public const GENDER_ALIASES = [
+        '1' => 'male',   'male' => 'male',   'm' => 'male',
+        '2' => 'female', 'female' => 'female', 'f' => 'female',
+        '3' => 'transgender', 'transgender' => 'transgender', 'trans' => 'transgender',
+        'other' => 'other', 'others' => 'other',
+    ];
+
+    public const GENDER_ANY_TOKENS = ['both', 'any', 'all', '0', ''];
+
+    public static function resolveActorType(self $user): string
+    {
+        if ($user->hasRole(\App\Base\Constants\Auth\Role::USER)) {
+            return 'user';
+        }
+        if ($user->hasRole(\App\Base\Constants\Auth\Role::DRIVER)) {
+            return 'driver';
+        }
+        return 'owner';
+    }
+
+    public static function actorComplaintKey(self $user): array
+    {
+        return match (self::resolveActorType($user)) {
+            'user'   => ['user_id' => $user->id],
+            'driver' => ['driver_id' => $user->driver->id],
+            'owner'  => ['owner_id' => $user->owner->id],
+        };
+    }
+
     /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
     protected $fillable = [
-        'name', 'username', 'email','gender', 'password', 'mobile', 'country','zone_id', 'profile_picture', 'email_confirmed', 'mobile_confirmed', 'email_confirmation_token', 'active','fcm_token','login_by','apn_token','timezone','rating','rating_total','no_of_ratings','refferal_code','referred_by','social_nickname','social_id','social_token','social_token_secret','social_refresh_token','social_expires_in','social_avatar','social_avatar_original','social_provider','company_key','lang','current_lat','current_lng','ride_otp','stripe_customer_id','map_type','is_deleted_at','service_location_id'
+        'name', 'username', 'email','gender', 'password', 'mobile', 'country','zone_id', 'profile_picture', 'email_confirmed', 'mobile_confirmed', 'email_confirmation_token', 'active','approve','fcm_token','login_by','apn_token','timezone','rating','rating_total','no_of_ratings','refferal_code','referred_by','social_nickname','social_id','social_token','social_token_secret','social_refresh_token','social_expires_in','social_avatar','social_avatar_original','social_provider','company_key','lang','current_lat','current_lng','ride_otp','stripe_customer_id','map_type','is_deleted_at','service_location_id'
     ];
 
     /**
@@ -130,7 +161,9 @@ class User extends Authenticatable implements CanSendOTPContract
                 $default_image_path = config('base.default.admin.profile_picture');
             } elseif ($this->gender === 'female') {
                 $default_image_path = config('base.default.female-user.profile_picture');
-            }  
+            }elseif(auth()->check() && auth()->id() === $this->id && auth()->user()->agent) {
+                $default_image_path = config('base.default.agent.profile_picture');
+            }
             
             else {
                 $default_image_path = config('base.default.male-user.profile_picture');
@@ -209,6 +242,10 @@ class User extends Authenticatable implements CanSendOTPContract
     public function admin()
     {
         return $this->hasOne(AdminDetail::class, 'user_id', 'id');
+    }
+    public function agent()
+    {
+        return $this->hasOne(Agents::class, 'user_id', 'id');
     }
 
     /**
@@ -387,6 +424,21 @@ class User extends Authenticatable implements CanSendOTPContract
     {
         return $this->hasOne(Owner::class, 'user_id', 'id')->withTrashed();
     }
+
+    public function franchise()
+    {
+        return $this->hasOne(\App\Models\Admin\Franchise::class, 'user_id', 'id');
+    }
+
+    public function franchiseDetail()
+    {
+        return $this->hasOne(\App\Models\Admin\FranchiseDetail::class, 'user_id', 'id');
+    }
+
+    public function userDocumentDetail()
+    {
+        return $this->hasMany(UserDocument::class, 'user_id', 'id');
+    }
     public function getCountryNameAttribute() {
         return $this->countryDetail ? $this->countryDetail->name: null;
     }
@@ -460,21 +512,5 @@ class User extends Authenticatable implements CanSendOTPContract
     public function referrer()
     {
         return $this->belongsTo(User::class, 'referred_by','id');
-    }
-
-
-    public function agent()
-    {
-        return $this->hasOne(\App\Models\Admin\Agents::class, 'user_id', 'id');
-    }
-
-    public function franchise()
-    {
-        return $this->hasOne(\App\Models\Admin\Franchise::class, 'user_id', 'id');
-    }
-
-    public function franchiseDetail()
-    {
-        return $this->hasOne(\App\Models\Admin\FranchiseDetail::class, 'user_id', 'id');
     }
 }

@@ -24,7 +24,7 @@ class DriverNeededDocument extends Model
     protected $fillable = [
         'name', 'doc_type', 'has_identify_number','has_expiry_date','active',
         'identify_number_locale_key','document_name_front','document_name_back',
-        'account_type','image_type','is_editable','is_required'
+        'account_type','image_type','is_editable','is_required','service_location_id'
     ];
 
     /**
@@ -65,4 +65,9 @@ class DriverNeededDocument extends Model
     {
         return $this->hasOne(DriverDocument::class, 'document_id', 'id');
     }
+
+    public function serviceLocation()
+    {
+        return $this->belongsTo(ServiceLocation::class, 'service_location_id', 'id')->withTrashed();
+    }   
 }

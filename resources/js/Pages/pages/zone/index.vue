@@ -52,10 +52,12 @@ export default {
         const filter = useForm({
             status: null,
             service_location_id: null,
-            limit:10   
+            country_id: null,
+            limit:10
         });
         const results = ref([]); // Spread the results to make them reactive
         const paginator = ref({}); // Spread the results to make them reactive
+        const countries = ref([]);
         const successMessage = ref(props.successMessage || '');
         const alertMessage = ref(props.alertMessage || '');
         const modalShow = ref(false);
@@ -182,6 +184,16 @@ export default {
         };
 
 
+        const fetchCountries = async () => {
+            try {
+                const res = await axios.get('/zones/countries');
+                countries.value = res.data.countries || [];
+            } catch (err) {
+                console.error('Failed to fetch countries for zone filter', err);
+                countries.value = [];
+            }
+        };
+
         const fetchDatas = async (page = 1) => {
             try {
                 const params = filter.data();
@@ -265,11 +277,14 @@ export default {
             fetchSearch,
             clearFilter,
             fetchDatas,
+            fetchCountries,
+            countries,
             filter,
             selectedLocation,
             handlePageChanged,
             editData,
             mapData,
+            popularCitiesData,
             toggleActiveStatus,
             surgeData,
             rightOffcanvas,
@@ -277,7 +292,6 @@ export default {
             changeEntriesPerPage,
             enable_peak_zone_feature,
             handleUpdate,
-            popularCitiesData,
         };
     },
     computed: {
@@ -287,6 +301,7 @@ export default {
     mounted() {
 
         this.filter.service_location_id = this.selectedLocation;
+        this.fetchCountries();
         this.fetchDatas();
         const savedPage = localStorage.getItem("zones/fetch");
         if(savedPage){
@@ -468,7 +483,15 @@ export default {
         body-class="p-0 overflow-hidden" footer-class="border-top p-3 text-center">
             <BForm>
                 <div class="offcanvas-body">
-                   
+
+                    <div class="mb-4">
+                        <label for="country-select" class="form-label text-muted text-uppercase fw-semibold mb-3">Country</label>
+                        <select id="country-select" class="form-select" v-model="filter.country_id">
+                            <option :value="null">All countries</option>
+                            <option v-for="c in countries" :key="c.id" :value="c.id">{{ c.name }}</option>
+                        </select>
+                    </div>
+
                     <div class="mb-4">
                         <label for="status-select" class="form-label text-muted text-uppercase fw-semibold mb-3">{{ $t("status") }}</label>
                         <div>

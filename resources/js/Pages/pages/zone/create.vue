@@ -15,6 +15,22 @@
                                 </select>
                                 <span v-if="form.errors.service_location_id" class="text-danger">{{ form.errors.service_location_id }}</span>
                             </div>
+                            <div class="mb-3">
+                                <label for="city_select" class="form-label">City</label>
+                                <select
+                                    id="city_select"
+                                    class="form-select"
+                                    v-model="selectedCity"
+                                    @change="onCityDropdownChange"
+                                    :disabled="!form.service_location_id || loadingCities"
+                                >
+                                    <option value="" disabled>Select a city</option>
+                                    <option v-for="c in cities" :key="c.name" :value="c.name">{{ c.name }}</option>
+                                </select>
+                                <small v-if="loadingCities" class="text-muted">Loading cities…</small>
+                                <small v-else-if="drawingCity" class="text-muted">Drawing zone…</small>
+                                <small v-else-if="form.service_location_id && !cities.length" class="text-muted">No cities found for this country</small>
+                            </div>
                             <ul class="nav nav-tabs nav-tabs-custom nav-success nav-justified" role="tablist">
                                 <BRow v-for="language in languages" :key="language.code">
                                 <BCol lg="12">
@@ -135,7 +151,7 @@
                                 </div>
                                 </div>
                             <div class="text-end">
-                                <button type="submit" class="btn btn-primary" >{{$t("save")}}</button>
+                                <button type="submit" class="btn btn-primary" :disabled="saving">{{ saving ? $t("save") + "..." : $t("save") }}</button>
                             </div>
                             <div class="mb-3">
                                 <span v-if="form.errors.coordinates" class="text-danger">{{ form.errors.coordinates }}</span>
@@ -243,9 +259,10 @@
 import { Head, useForm, router } from '@inertiajs/vue3';
 import Layout from "@/Layouts/main.vue";
 import PageHeader from "@/Components/page-header.vue";
-import { ref, onMounted,computed } from "vue";
+import { ref, onMounted, computed, watch } from "vue";
 import { useSharedState } from '@/composables/useSharedState'; // Import the composable
 import axios from "axios";
+import Swal from "sweetalert2";
 import { useI18n } from 'vue-i18n';
 import { polygon } from 'leaflet';
 
@@ -330,43 +347,324 @@ export default {
                     console.error("Error fetching autocomplete results:", error);
                     })
         }
+        // Draw one or more polygons (rings = array of arrays of [lng, lat]) as editable google.maps.Polygons.
+        const drawPolygonRings = (rings) => {
+            rings.forEach(ring => {
+                const path = ring.map(([lng, lat]) => ({ lat, lng }));
+                const poly = new google.maps.Polygon({
+                    paths: path,
+                    fillColor: "#0000FF",
+                    fillOpacity: 0.3,
+                    strokeWeight: 1,
+                    clickable: true,
+                    editable: false,
+                    zIndex: 1,
+                    map: map.value,
+                });
+                polygons.push(poly);
+                attachClickListener(poly);
+            });
+        };
+
+        // Convert a Nominatim result whose geojson is Polygon/MultiPolygon into an array of outer rings.
+        const ringsFromGeojson = (geojson) => {
+            if (!geojson) return null;
+            if (geojson.type === 'Polygon') return [geojson.coordinates[0]];
+            if (geojson.type === 'MultiPolygon') return geojson.coordinates.map(p => p[0]);
+            return null;
+        };
+
+        // Ask OpenStreetMap Nominatim for the administrative boundary polygon of a place.
+        // Tries in order: forward search on full query, forward search on the first token,
+        // then reverse geocode at multiple zoom levels around the given point. Returns rings or null.
+        const fetchCityPolygonRings = async (query, lat, lng, countryCode = '') => {
+            // 1. Server-cached Nominatim proxy (avoids browser CORS/rate-limit & handles null lat/lng)
+            try {
+                const params = { city: query };
+                if (countryCode) params.country_code = countryCode;
+                if (lat != null && lng != null) {
+                    params.lat = lat;
+                    params.lng = lng;
+                }
+                const { data } = await axios.get('/zones/city-polygon', { params });
+                if (data && data.geojson) {
+                    const serverRings = ringsFromGeojson(data.geojson);
+                    if (serverRings && serverRings.length) return serverRings;
+                }
+                if (lat == null && data && data.lat != null) lat = data.lat;
+                if (lng == null && data && data.lng != null) lng = data.lng;
+            } catch (e) {
+                console.warn('Server city-polygon proxy failed, falling back to direct Nominatim', e);
+            }
+
+            const tryForward = async (q) => {
+                try {
+                    const url = 'https://nominatim.openstreetmap.org/search'
+                        + '?format=json&polygon_geojson=1&limit=5&q=' + encodeURIComponent(q);
+                    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    const hit = (data || []).find(
+                        r => r.geojson && (r.geojson.type === 'Polygon' || r.geojson.type === 'MultiPolygon')
+                    );
+                    return hit ? ringsFromGeojson(hit.geojson) : null;
+                } catch (e) {
+                    console.warn('Nominatim forward search failed', e);
+                    return null;
+                }
+            };
+
+            const tryReverse = async (zoom) => {
+                try {
+                    const url = 'https://nominatim.openstreetmap.org/reverse'
+                        + '?format=json&polygon_geojson=1&zoom=' + zoom
+                        + '&lat=' + lat + '&lon=' + lng;
+                    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    return ringsFromGeojson(data && data.geojson);
+                } catch (e) {
+                    console.warn('Nominatim reverse geocode failed', e);
+                    return null;
+                }
+            };
+
+            // 1. Forward search using Google's full formatted address
+            let rings = await tryForward(query);
+            if (rings) return rings;
+
+            // 2. Reverse geocode around the point. Prefer district-level (9) then broader (8).
+            //    Skipping zoom=10 (often returns a sub-city tehsil) and zoom=6 (too broad) keeps
+            //    this to at most two extra calls, well within Nominatim's 1 req/sec rate limit.
+            if (lat != null && lng != null) {
+                for (const z of [9, 8]) {
+                    rings = await tryReverse(z);
+                    if (rings) return rings;
+                }
+            }
+
+            return null;
+        };
+
         const selectSuggestion = async(suggestion) => {
 
             const headers = {
                     "X-Goog-Api-Key": props.googleMapKey,
                     "X-Goog-FieldMask": "viewport,location",
                 };
-            fetch(`https://places.googleapis.com/v1/places/${suggestion.placeId}?fields=viewport,location`, {
-                headers: headers,
-            })
-            .then((response) => response.json())
-            .then((data) => {
-                search.value = '';
-                suggestions.value = [];
+            const query = suggestion.formattedAddress;
 
-                const position = new google.maps.LatLng(data.location.latitude, data.location.longitude );
-                
-                map.value.setCenter(position);
+            // Fire the Google place details + Nominatim polygon requests in parallel.
+            let placeData = null;
+            try {
+                const resp = await fetch(
+                    `https://places.googleapis.com/v1/places/${suggestion.placeId}?fields=viewport,location`,
+                    { headers }
+                );
+                placeData = await resp.json();
+            } catch (err) {
+                console.error("Error fetching place details:", err);
+            }
 
-                if (data.viewport && data.viewport.high && data.viewport.low) {
-                    const bounds = new google.maps.LatLngBounds(
-                        new google.maps.LatLng(data.viewport.low.latitude, data.viewport.low.longitude),
-                        new google.maps.LatLng(data.viewport.high.latitude, data.viewport.high.longitude),
-                    );
-                    
-                    map.value.fitBounds(bounds);
-                }else{
-                    map.value.setZoom(15);
-                }
-            })
-            .catch((error) => {
-            console.error("Error fetching autocomplete results:", error);
-            })
+            search.value = '';
+            suggestions.value = [];
+
+            if (!placeData || !placeData.location) return;
+
+            // Clear any previously drawn polygons so a new search replaces the shape.
+            removeAllPolygons();
+
+            const position = new google.maps.LatLng(placeData.location.latitude, placeData.location.longitude);
+            map.value.setCenter(position);
+
+            // 1) Try real administrative boundary from OpenStreetMap
+            const rings = await fetchCityPolygonRings(query, placeData.location.latitude, placeData.location.longitude);
+
+            if (rings && rings.length) {
+                drawPolygonRings(rings);
+                // Fit map to drawn polygons
+                const bounds = new google.maps.LatLngBounds();
+                rings.forEach(ring => ring.forEach(([lng, lat]) => bounds.extend({ lat, lng })));
+                map.value.fitBounds(bounds);
+                return;
+            }
+
+            // 2) Fallback: draw a rectangle from Google's viewport (works for any place)
+            if (placeData.viewport && placeData.viewport.high && placeData.viewport.low) {
+                const { low, high } = placeData.viewport;
+                const rect = [[low.longitude, low.latitude],
+                              [high.longitude, low.latitude],
+                              [high.longitude, high.latitude],
+                              [low.longitude, high.latitude],
+                              [low.longitude, low.latitude]];
+                drawPolygonRings([rect]);
+                map.value.fitBounds(new google.maps.LatLngBounds(
+                    new google.maps.LatLng(low.latitude, low.longitude),
+                    new google.maps.LatLng(high.latitude, high.longitude),
+                ));
+            } else {
+                map.value.setZoom(15);
+            }
         }
 
         const fetchServiceLocations = async () => {
             const response = await axios.get('list');
             serviceLocations.value = response.data.results;
+        };
+
+        // --- Per-country cities dropdown (Create only) ---
+        const cities = ref([]);
+        const selectedCity = ref('');
+        const loadingCities = ref(false);
+        const drawingCity = ref(false);
+        const cityCache = {}; // isoCode -> cities[]
+
+        const fetchCitiesForCountry = async (isoCode) => {
+            if (!isoCode) { cities.value = []; return; }
+            if (cityCache[isoCode]) { cities.value = cityCache[isoCode]; return; }
+            // Check localStorage cache (7 days) so Overpass API rate limits don't block repeat zone creation.
+            const storageKey = 'zone_cities_v3_' + isoCode;
+            try {
+                const cached = JSON.parse(localStorage.getItem(storageKey) || 'null');
+                if (cached && Array.isArray(cached.list) && cached.list.length && (Date.now() - cached.ts) < 7 * 86400 * 1000) {
+                    cityCache[isoCode] = cached.list;
+                    cities.value = cached.list;
+                    return;
+                }
+            } catch (e) {}
+            loadingCities.value = true;
+
+            // 1. Try reliable server-cached endpoint first (avoids browser Overpass 429/504 rate limits).
+            try {
+                const srvRes = await axios.get(`/zones/cities/${encodeURIComponent(isoCode)}`);
+                const srvList = srvRes?.data?.cities || [];
+                if (Array.isArray(srvList) && srvList.length) {
+                    cityCache[isoCode] = srvList;
+                    try { localStorage.setItem(storageKey, JSON.stringify({ ts: Date.now(), list: srvList })); } catch (e) {}
+                    cities.value = srvList;
+                    loadingCities.value = false;
+                    return;
+                }
+            } catch (e) {
+                console.warn('Backend /zones/cities failed, falling back to Overpass', e);
+            }
+
+            // POST body form so long queries don't hit URL-length limits.
+            // Cities only (skip towns) to keep the payload small for big countries like IN, US, BR.
+            // `out;` (default body) is required — `out tags;` omits lat/lon on nodes, which we need.
+            const query = '[out:json][timeout:60];'
+                + 'area["ISO3166-1"="' + isoCode + '"]->.a;'
+                + '(node["place"="city"](area.a););'
+                + 'out;';
+
+            const endpoints = [
+                'https://overpass-api.de/api/interpreter',
+                'https://overpass.kumi.systems/api/interpreter',
+                'https://overpass.osm.ch/api/interpreter',
+            ];
+
+            const tryEndpoint = async (url) => {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'data=' + encodeURIComponent(query),
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const text = await res.text();
+                // Overpass returns XML/HTML on error; guard the JSON.parse.
+                if (!text || text.trimStart().startsWith('<')) {
+                    throw new Error('Non-JSON response from Overpass');
+                }
+                return JSON.parse(text);
+            };
+
+            let data = null;
+            for (const url of endpoints) {
+                try {
+                    data = await tryEndpoint(url);
+                    break;
+                } catch (err) {
+                    console.warn('Overpass endpoint failed', url, err.message);
+                }
+            }
+
+            if (!data) {
+                console.error('All Overpass endpoints failed for', isoCode);
+                cities.value = [];
+                loadingCities.value = false;
+                return;
+            }
+
+            const seen = new Set();
+            const list = (data.elements || [])
+                .filter(e => e.tags && (e.tags['name:en'] || e.tags.name) && typeof e.lat === 'number' && typeof e.lon === 'number')
+                .map(e => ({
+                    name: e.tags['name:en'] || e.tags.name,
+                    lat: e.lat,
+                    lng: e.lon,
+                    population: parseInt(e.tags.population || '0', 10) || 0,
+                }))
+                // Only real city-sounding names — drop anything OSM tagged as city but named "X District/Tehsil/Division/County".
+                .filter(c => !/\b(district|tehsil|division|county|province|state|governorate|region|prefecture)\b/i.test(c.name))
+                // De-duplicate on name (some OSM areas have multiple `place=city` nodes near each other)
+                .filter(c => {
+                    const key = c.name.toLowerCase();
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                })
+                .sort((a, b) => b.population - a.population || a.name.localeCompare(b.name));
+            cityCache[isoCode] = list;
+            if (list.length) {
+                try { localStorage.setItem(storageKey, JSON.stringify({ ts: Date.now(), list })); } catch (e) {}
+            }
+            cities.value = list;
+            loadingCities.value = false;
+        };
+
+        watch(() => form.service_location_id, (newId) => {
+            selectedCity.value = '';
+            cities.value = [];
+            // Switching service location should also wipe any city polygon already drawn.
+            if (map.value) removeAllPolygons();
+            if (!newId) return;
+            const loc = serviceLocations.value.find(l => l.id === newId);
+            if (loc && loc.country_code) fetchCitiesForCountry(loc.country_code);
+        });
+
+        const onCityDropdownChange = async () => {
+            const cityName = selectedCity.value;
+            if (!cityName) return;
+            const city = cities.value.find(c => c.name === cityName);
+            if (!city || !map.value) return;
+
+            // Clear any previously drawn polygons so switching cities replaces the shape
+            // instead of stacking multiple polygons on top of each other.
+            removeAllPolygons();
+
+            // Mirror the picked city into the search box for visual feedback
+            search.value = city.name;
+            suggestions.value = [];
+            if (city.lat != null && city.lng != null) {
+                map.value.setCenter(new google.maps.LatLng(city.lat, city.lng));
+            }
+            const loc = serviceLocations.value.find(l => l.id === form.service_location_id);
+            const countryCode = loc?.country_code || '';
+            drawingCity.value = true;
+            try {
+                const rings = await fetchCityPolygonRings(city.name, city.lat, city.lng, countryCode);
+                if (rings && rings.length) {
+                    drawPolygonRings(rings);
+                    const bounds = new google.maps.LatLngBounds();
+                    rings.forEach(ring => ring.forEach(([lng, lat]) => bounds.extend({ lat, lng })));
+                    map.value.fitBounds(bounds);
+                } else {
+                    map.value.setZoom(11);
+                }
+            } finally {
+                drawingCity.value = false;
+            }
         };
 
         
@@ -462,7 +760,14 @@ export default {
             });
             polygons = [];
         }
+        const saving = ref(false); // ZONE-SAVE-FIX: ek click = ek save
         const handleSubmit = async () => {
+            if (saving.value) return;
+            saving.value = true;
+            alertMessage.value = '';
+            try { await handleSubmitInner(); } finally { saving.value = false; }
+        };
+        const handleSubmitInner = async () => {
             const errors = validateForm();
             if (Object.keys(errors).length === 0) {
                 try {
@@ -483,11 +788,18 @@ export default {
                         coordinates: JSON.stringify(coordinates)
                     };
 
-                    const response = await axios.post('store', formData);
+                    const response = await axios.post('/zones/store', formData);
                     if (response.status === 201) {
                         successMessage.value = t('zone_created_successfully');
+                        Swal.fire({
+                            icon: 'success',
+                            title: t('success'),
+                            text: t('zone_created_successfully'),
+                            timer: 1500,
+                            showConfirmButton: false,
+                        });
                         form.reset();
-                        router.get('/zones');
+                        setTimeout(() => router.get('/zones'), 1500);
                     } else {
                         alertMessage.value = t('failed_to_create_zone');
                     }
@@ -504,12 +816,13 @@ export default {
                         }
                     }else{
                         form.errors = {};
-                        alertMessage.value =t('failed_to_create_zone_catch');
+                        alertMessage.value = (error.response && error.response.data && error.response.data.message) || t('failed_to_create_zone_catch');
                         console.error(t('error_updating_zone'), error);
                     }
                 }
             } else {
                 form.errors = errors;
+                alertMessage.value = Object.values(errors)[0] || t('please_fill_all_required_fields');
             }
         };
         const setActiveTab = (tab) => {
@@ -522,7 +835,7 @@ export default {
         });
 
         const validateForm = () => {
-            const { service_location_id, unit } = form;
+            const { service_location_id, unit, maximum_distance, maximum_outstation_distance } = form;
             const errors = {};
             if (!unit) {
                 errors.unit = t('unit_is_required');
@@ -577,6 +890,7 @@ export default {
             form,
             successMessage,
             alertMessage,
+            saving,
             handleSubmit,
             serviceLocations,
             search,
@@ -590,6 +904,11 @@ export default {
             activeTab,
             languages,
             enable_peak_zone_feature,
+            cities,
+            selectedCity,
+            loadingCities,
+            drawingCity,
+            onCityDropdownChange,
         };
     },
     computed: {

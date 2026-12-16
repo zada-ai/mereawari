@@ -85,6 +85,19 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
     
 
 
+    // Franchiser Referral Settings routes
+    Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(function () {
+        Route::group(['prefix' => 'franchiser-referral-settings', 'middleware' => 'permission:franchiser-referral-settings-view'], function () {
+            Route::get('/', [\App\Http\Controllers\SettingController::class, 'FranchiserReferralSettings'])->name('settings.franchiserIndex');
+            Route::post('/update', [\App\Http\Controllers\SettingController::class, 'updateFranchiserReferralSettings'])->name('settings.franchiserUpdate');
+            Route::post('/toggle', [\App\Http\Controllers\SettingController::class, 'updateFranchiserReferralToggle'])->name('settings.franchiserToggle');
+        });
+        Route::group(['prefix' => 'franchiser-referral-tracking', 'middleware' => 'permission:franchiser-referral-tracking-view'], function () {
+            Route::get('/', [\App\Http\Controllers\SettingController::class, 'franchiserReferralTracking'])->name('settings.franchiserTracking');
+        });
+        Route::get('/my-franchiser-referrals', [\App\Http\Controllers\OwnerDashBoardController::class, 'myFranchiserReferrals'])->name('owner.myFranchiserReferrals');
+    });
+
     Route::get('/status', function() {
         return response()->json(['status' => 'Application is running']);
     });

@@ -181,7 +181,7 @@ class GroceryProductController extends Controller
     {
         $validated = $request->validate([
             'grocery_category_id' => 'required|integer|exists:grocery_categories,id',
-            'sku' => 'required|string|max:100|unique:grocery_products,sku,'.($productId ?? 'NULL').',id,grocery_store_id,'.$storeId,
+            'sku' => 'nullable|string|max:100|unique:grocery_products,sku,'.($productId ?? 'NULL').',id,grocery_store_id,'.$storeId,
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'unit_of_measure' => 'required|string|in:'.implode(',', GroceryProduct::UNITS),
@@ -196,6 +196,10 @@ class GroceryProductController extends Controller
             'image' => 'nullable|image|max:2048',
             'remove_image' => 'nullable|boolean',
         ]);
+
+        if (empty($validated['sku'])) {
+            $validated['sku'] = 'GRC-' . strtoupper(Str::random(8));
+        }
 
         $categoryExists = GroceryCategory::query()
             ->where('grocery_store_id', $storeId)

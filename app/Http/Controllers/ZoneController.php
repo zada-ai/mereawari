@@ -53,40 +53,13 @@ class ZoneController extends Controller
     }
     public function create()
     {
+        bump_memory_for_maps();
+
         $googleMapKey =  get_map_settings('google_map_key'); // Retrieve the Google Map API key
         $settings = Setting::where('category', 'peak_zone_settings')->get()->pluck('value', 'name')->toArray();
 
-        // dd($requestData);
         $map_type = get_map_settings('map_type');
-
-        $existingZones = Zone::companyKey()->get();
-        $existing_coordinates = [];
-
-        foreach ($existingZones as $zone) {
-
-            $multiPolygon = $zone->coordinates;
-
-            if (! $multiPolygon instanceof MultiPolygon) {
-                continue;
-            }
-
-            foreach ($multiPolygon->getCoordinates() as $polygon) {
-
-                foreach ($polygon as $ring) {
-
-                    $polygonPoints = [];
-
-                    foreach ($ring as $point) {
-                        $polygonPoints[] = [
-                            'lat' => $point[1], // latitude
-                            'lng' => $point[0], // longitude
-                        ];
-                    }
-
-                    $existing_coordinates[] = $polygonPoints;
-                }
-            }
-        }
+        $existing_coordinates = Zone::flattenExistingCoordinates();
 
         // dd($existingZones,$existing_coordinates);
         if ($map_type == "open_street_map") {
@@ -194,6 +167,20 @@ class ZoneController extends Controller
 
         $created_params['name'] = $validated['languageFields']['en'];
 
+        // ZONE-DUP-FIX: same naam (same service location) ya bilkul same nakhsha ho to mana
+        $zwName = mb_strtolower(trim((string) $validated['languageFields']['en']));
+        $zwDup = Zone::companyKey()->where('service_location_id', $request->service_location_id)
+            ->whereRaw('LOWER(TRIM(name)) = ?', [$zwName])->exists();
+        if (!$zwDup) {
+            try {
+                $zwDup = Zone::companyKey()->whereRaw('ST_Equals(coordinates, ST_GeomFromText(?))', [$multi_polygon->toWkt()])->exists();
+            } catch (\Throwable $e) {
+                $zwDup = false;
+            }
+        }
+        if ($zwDup) {
+            throw ValidationException::withMessages(['zone_name' => __('This zone already exists. Please edit the existing zone instead.')]);
+        }
         $zone = Zone::create($created_params);
         foreach ($validated['languageFields'] as $code => $language) {
             $translationData[] = ['name' => $language, 'locale' => $code, 'zone_id' => $zone->id];
@@ -209,9 +196,320 @@ class ZoneController extends Controller
     }
 
 
+    // Zones under a given service location. Used by the driver create/edit page
+    // to populate the Zone dropdown after a Country/Service-Location is picked.
+    public function byServiceLocation($serviceLocationId)
+    {
+        $allowed = collect(get_user_location_ids(auth()->user()));
+        if (!$allowed->contains($serviceLocationId)) {
+            return response()->json(['zones' => []]);
+        }
+        $zones = Zone::where('service_location_id', $serviceLocationId)
+            ->where('active', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+        return response()->json(['zones' => $zones]);
+    }
+
+    // Countries that have at least one service location the current user can access.
+    // Used to populate the country filter on the zone list page.
+    public function countries()
+    {
+        $locationIds = get_user_location_ids(auth()->user());
+        $countryIds = \App\Models\Admin\ServiceLocation::whereIn('id', $locationIds)->distinct()->pluck('country');
+        $countries = \App\Models\Country::whereIn('id', $countryIds)->orderBy('name')->get(['id', 'name', 'code']);
+        return response()->json(['countries' => $countries]);
+    }
+
+    // Reliable cached city list per ISO2 country code (avoids browser Overpass 429/504 failures).
+    public function cities($isoCode)
+    {
+        $iso = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) $isoCode));
+        if (strlen($iso) !== 2) {
+            return response()->json(['cities' => []]);
+        }
+
+        $cacheKey = "zone_cities_v3_{$iso}";
+        $cities = \Illuminate\Support\Facades\Cache::remember($cacheKey, now()->addDays(30), function () use ($iso) {
+            $query = '[out:json][timeout:25];area["ISO3166-1"="' . $iso . '"]->.a;(node["place"="city"](area.a););out;';
+            $endpoints = [
+                'https://overpass-api.de/api/interpreter',
+                'https://overpass.kumi.systems/api/interpreter',
+                'https://overpass.osm.ch/api/interpreter',
+            ];
+            foreach ($endpoints as $url) {
+                try {
+                    $resp = \Illuminate\Support\Facades\Http::timeout(15)
+                        ->withHeaders(['Accept' => 'application/json', 'User-Agent' => 'MereswariAdmin/1.0'])
+                        ->asForm()
+                        ->post($url, ['data' => $query]);
+                    if ($resp->ok() && is_array($resp->json('elements'))) {
+                        $seen = [];
+                        $list = [];
+                        foreach ($resp->json('elements') as $e) {
+                            $name = $e['tags']['name:en'] ?? $e['tags']['name'] ?? null;
+                            if (!$name || !isset($e['lat'], $e['lon'])) continue;
+                            if (preg_match('/\b(district|tehsil|division|county|province|state|governorate|region|prefecture)\b/i', $name)) continue;
+                            $key = mb_strtolower($name);
+                            if (isset($seen[$key])) continue;
+                            $seen[$key] = true;
+                            $list[] = [
+                                'name' => $name,
+                                'lat' => (float) $e['lat'],
+                                'lng' => (float) $e['lon'],
+                                'population' => (int) ($e['tags']['population'] ?? 0),
+                            ];
+                        }
+                        if (!empty($list)) {
+                            usort($list, fn ($a, $b) => ($b['population'] <=> $a['population']) ?: strcasecmp($a['name'], $b['name']));
+                            return $list;
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    continue;
+                }
+            }
+
+            // Fallback: countriesnow API using ISO2 -> exact countriesnow country name map (works worldwide for 240+ countries)
+            $isoToName = \Illuminate\Support\Facades\Cache::remember('countriesnow_iso_map_v1', now()->addDays(30), function () {
+                try {
+                    $r = \Illuminate\Support\Facades\Http::timeout(10)->get('https://countriesnow.space/api/v0.1/countries/iso');
+                    if ($r->ok() && is_array($r->json('data'))) {
+                        $map = [];
+                        foreach ($r->json('data') as $row) {
+                            if (!empty($row['Iso2']) && !empty($row['name'])) {
+                                $map[strtoupper(trim($row['Iso2']))] = trim($row['name']);
+                            }
+                        }
+                        return $map;
+                    }
+                } catch (\Throwable $e) {
+                }
+                return [];
+            });
+
+            $candidateNames = array_values(array_unique(array_filter([
+                $isoToName[$iso] ?? null,
+                \App\Models\Country::where('code', $iso)->value('name'),
+            ])));
+
+            foreach ($candidateNames as $countryName) {
+                try {
+                    $resp = \Illuminate\Support\Facades\Http::timeout(12)
+                        ->post('https://countriesnow.space/api/v0.1/countries/cities', ['country' => $countryName]);
+                    if ($resp->ok() && is_array($resp->json('data')) && count($resp->json('data')) > 0) {
+                        return collect($resp->json('data'))
+                            ->unique()
+                            ->sort()
+                            ->values()
+                            ->map(fn ($name) => ['name' => $name, 'lat' => null, 'lng' => null, 'population' => 0])
+                            ->all();
+                    }
+                } catch (\Throwable $e) {
+                }
+            }
+
+            // Static fallback for core operating countries if external APIs are blocked
+            $fallbacks = [
+                'PK' => [
+                    ['name' => 'Karachi', 'lat' => 24.8607, 'lng' => 67.0011],
+                    ['name' => 'Lahore', 'lat' => 31.5204, 'lng' => 74.3587],
+                    ['name' => 'Islamabad', 'lat' => 33.6844, 'lng' => 73.0479],
+                    ['name' => 'Rawalpindi', 'lat' => 33.5651, 'lng' => 73.0169],
+                    ['name' => 'Faisalabad', 'lat' => 31.4504, 'lng' => 73.1350],
+                    ['name' => 'Multan', 'lat' => 30.1575, 'lng' => 71.5249],
+                    ['name' => 'Peshawar', 'lat' => 34.0151, 'lng' => 71.5249],
+                    ['name' => 'Quetta', 'lat' => 30.1798, 'lng' => 66.9750],
+                    ['name' => 'Gujranwala', 'lat' => 32.1877, 'lng' => 74.1945],
+                    ['name' => 'Sialkot', 'lat' => 32.4945, 'lng' => 74.5229],
+                    ['name' => 'Bahawalpur', 'lat' => 29.3956, 'lng' => 71.6836],
+                    ['name' => 'Rahim Yar Khan', 'lat' => 28.4212, 'lng' => 70.2989],
+                    ['name' => 'Sargodha', 'lat' => 32.0836, 'lng' => 72.6711],
+                    ['name' => 'Hyderabad', 'lat' => 25.3960, 'lng' => 68.3578],
+                    ['name' => 'Sukkur', 'lat' => 27.7052, 'lng' => 68.8574],
+                    ['name' => 'Abbottabad', 'lat' => 34.1688, 'lng' => 73.2215],
+                    ['name' => 'Mardan', 'lat' => 34.1986, 'lng' => 72.0404],
+                    ['name' => 'Sahiwal', 'lat' => 30.6682, 'lng' => 73.1114],
+                    ['name' => 'Gujrat', 'lat' => 32.5731, 'lng' => 74.0750],
+                    ['name' => 'Okara', 'lat' => 30.8138, 'lng' => 73.4534],
+                    ['name' => 'Kasur', 'lat' => 31.1179, 'lng' => 74.4408],
+                    ['name' => 'Sheikhupura', 'lat' => 31.7167, 'lng' => 73.9850],
+                    ['name' => 'Jhelum', 'lat' => 32.9425, 'lng' => 73.7257],
+                    ['name' => 'Larkana', 'lat' => 27.5590, 'lng' => 68.2120],
+                    ['name' => 'Mirpur Khas', 'lat' => 25.5276, 'lng' => 69.0159],
+                    ['name' => 'Dera Ghazi Khan', 'lat' => 30.0489, 'lng' => 70.6455],
+                    ['name' => 'Jhang', 'lat' => 31.2681, 'lng' => 72.3181],
+                    ['name' => 'Chiniot', 'lat' => 31.7200, 'lng' => 72.9789],
+                    ['name' => 'Wah Cantt', 'lat' => 33.7715, 'lng' => 72.7511],
+                    ['name' => 'Mianwali', 'lat' => 32.5839, 'lng' => 71.5370],
+                ],
+                'GB' => [
+                    ['name' => 'London', 'lat' => 51.5074, 'lng' => -0.1278],
+                    ['name' => 'Manchester', 'lat' => 53.4808, 'lng' => -2.2426],
+                    ['name' => 'Birmingham', 'lat' => 52.4862, 'lng' => -1.8904],
+                    ['name' => 'Leeds', 'lat' => 53.8008, 'lng' => -1.5491],
+                    ['name' => 'Glasgow', 'lat' => 55.8642, 'lng' => -4.2518],
+                    ['name' => 'Liverpool', 'lat' => 53.4084, 'lng' => -2.9916],
+                    ['name' => 'Bristol', 'lat' => 51.4545, 'lng' => -2.5879],
+                    ['name' => 'Edinburgh', 'lat' => 55.9533, 'lng' => -3.1883],
+                ],
+                'ZA' => [
+                    ['name' => 'Johannesburg', 'lat' => -26.2041, 'lng' => 28.0473],
+                    ['name' => 'Cape Town', 'lat' => -33.9249, 'lng' => 18.4241],
+                    ['name' => 'Durban', 'lat' => -29.8587, 'lng' => 31.0218],
+                    ['name' => 'Pretoria', 'lat' => -25.7479, 'lng' => 28.2293],
+                ],
+            ];
+            return $fallbacks[$iso] ?? [];
+        });
+
+        if (empty($cities)) {
+            \Illuminate\Support\Facades\Cache::forget($cacheKey);
+        }
+
+        return response()->json(['cities' => $cities]);
+    }
+
+    public function cityPolygon(Request $request)
+    {
+        $city = trim((string) $request->query('city', ''));
+        $iso = strtolower(preg_replace('/[^A-Za-z]/', '', (string) $request->query('country_code', '')));
+        $lat = $request->query('lat');
+        $lng = $request->query('lng');
+
+        if ($city === '' && ($lat === null || $lng === null)) {
+            return response()->json(['geojson' => null, 'lat' => null, 'lng' => null]);
+        }
+
+        $cacheKey = 'zone_city_poly_v2_' . md5(strtolower($city) . '|' . $iso . '|' . $lat . '|' . $lng);
+
+        $result = \Illuminate\Support\Facades\Cache::remember($cacheKey, now()->addDays(30), function () use ($city, $iso, $lat, $lng) {
+            $headers = [
+                'Accept' => 'application/json',
+                'User-Agent' => 'MereswariAdmin/1.0 (https://business.mereswari.com)',
+            ];
+
+            $foundLat = is_numeric($lat) ? (float) $lat : null;
+            $foundLng = is_numeric($lng) ? (float) $lng : null;
+            $bboxFallback = null;
+
+            // 1. Forward search with polygon_geojson=1 (try with countrycodes first, then city + country name)
+            if ($city !== '') {
+                $countryName = strlen($iso) === 2 ? \App\Models\Country::where('code', strtoupper($iso))->value('name') : null;
+                $queries = [
+                    array_filter([
+                        'format' => 'json',
+                        'polygon_geojson' => 1,
+                        'limit' => 5,
+                        'q' => $city,
+                        'countrycodes' => strlen($iso) === 2 ? $iso : null,
+                    ]),
+                ];
+                if ($countryName && stripos($city, $countryName) === false) {
+                    $queries[] = [
+                        'format' => 'json',
+                        'polygon_geojson' => 1,
+                        'limit' => 5,
+                        'q' => $city . ', ' . $countryName,
+                    ];
+                }
+                foreach ($queries as $params) {
+                    try {
+                        $resp = \Illuminate\Support\Facades\Http::timeout(15)
+                            ->withHeaders($headers)
+                            ->get('https://nominatim.openstreetmap.org/search', $params);
+                        if ($resp->ok() && is_array($resp->json())) {
+                            $items = $resp->json();
+                            foreach ($items as $item) {
+                                $geo = $item['geojson'] ?? null;
+                                if (is_array($geo) && in_array($geo['type'] ?? '', ['Polygon', 'MultiPolygon'], true)) {
+                                    return [
+                                        'geojson' => $geo,
+                                        'lat' => isset($item['lat']) ? (float) $item['lat'] : $foundLat,
+                                        'lng' => isset($item['lon']) ? (float) $item['lon'] : $foundLng,
+                                    ];
+                                }
+                            }
+                            if (!empty($items[0])) {
+                                if ($foundLat === null && isset($items[0]['lat'])) $foundLat = (float) $items[0]['lat'];
+                                if ($foundLng === null && isset($items[0]['lon'])) $foundLng = (float) $items[0]['lon'];
+                                if ($bboxFallback === null && !empty($items[0]['boundingbox']) && count($items[0]['boundingbox']) === 4) {
+                                    $bboxFallback = array_map('floatval', $items[0]['boundingbox']);
+                                }
+                            }
+                        }
+                    } catch (\Throwable $e) {
+                    }
+                }
+            }
+
+            // 2. Reverse geocode at zoom 9 (district) then 8 (broader)
+            if ($foundLat !== null && $foundLng !== null) {
+                foreach ([9, 8] as $zoom) {
+                    try {
+                        $resp = \Illuminate\Support\Facades\Http::timeout(15)
+                            ->withHeaders($headers)
+                            ->get('https://nominatim.openstreetmap.org/reverse', [
+                                'format' => 'json',
+                                'polygon_geojson' => 1,
+                                'zoom' => $zoom,
+                                'lat' => $foundLat,
+                                'lon' => $foundLng,
+                            ]);
+                        if ($resp->ok()) {
+                            $geo = $resp->json('geojson');
+                            if (is_array($geo) && in_array($geo['type'] ?? '', ['Polygon', 'MultiPolygon'], true)) {
+                                return [
+                                    'geojson' => $geo,
+                                    'lat' => $foundLat,
+                                    'lng' => $foundLng,
+                                ];
+                            }
+                        }
+                    } catch (\Throwable $e) {
+                    }
+                }
+            }
+
+            // 3. Bounding-box fallback polygon if Nominatim only returned a point/bbox
+            if ($bboxFallback !== null) {
+                [$south, $north, $west, $east] = $bboxFallback;
+                return [
+                    'geojson' => [
+                        'type' => 'Polygon',
+                        'coordinates' => [[
+                            [$west, $south],
+                            [$east, $south],
+                            [$east, $north],
+                            [$west, $north],
+                            [$west, $south],
+                        ]],
+                    ],
+                    'lat' => $foundLat,
+                    'lng' => $foundLng,
+                ];
+            }
+
+            return ['geojson' => null, 'lat' => $foundLat, 'lng' => $foundLng];
+        });
+
+        // Do not keep empty geojson cached for 30 days
+        if (empty($result['geojson'])) {
+            \Illuminate\Support\Facades\Cache::forget($cacheKey);
+        }
+
+        return response()->json($result);
+    }
+
     public function list()
     {
         $results = get_user_locations(auth()->user());
+        // Attach country ISO code so the Zone Create page can populate a per-country city dropdown.
+        $countryCodes = \App\Models\Country::whereIn('id', collect($results)->pluck('country'))->pluck('code', 'id');
+        $results = collect($results)->map(function ($location) use ($countryCodes) {
+            $location->country_code = $countryCodes[$location->country] ?? null;
+            return $location;
+        });
         return response()->json(['results' => $results]);
     }
     public function edit($id)

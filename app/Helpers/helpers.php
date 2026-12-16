@@ -61,6 +61,144 @@ if (!function_exists('array_except')) {
     }
 }
 
+if (!function_exists('get_active_zones_for_location')) {
+    function get_active_zones_for_location(string $serviceLocationId): \Illuminate\Database\Eloquent\Collection
+    {
+        return \App\Base\Filters\Admin\ZoneFilter::forMobileApi($serviceLocationId)->get(['id', 'name']);
+    }
+}
+
+if (!function_exists('driver_zone_filter_column')) {
+    function driver_zone_filter_column(): string
+    {
+        return (new \App\Models\Admin\Driver)->getTable() . '.zone_id';
+    }
+}
+
+if (!function_exists('ride_debug_channel')) {
+    function ride_debug_channel(): string
+    {
+        return 'activity';
+    }
+}
+
+if (!function_exists('ride_step_prefix')) {
+    function ride_step_prefix(int $step): string
+    {
+        return \App\Http\Controllers\Api\V1\BaseController::rideStepTag($step);
+    }
+}
+
+if (!function_exists('banner_promo_disk')) {
+    function banner_promo_disk(): string
+    {
+        return 'public';
+    }
+}
+
+if (!function_exists('banner_promo_folder')) {
+    function banner_promo_folder(): string
+    {
+        return 'banner_promotions';
+    }
+}
+
+if (!function_exists('store_banner_promo_image')) {
+    function store_banner_promo_image($file): string
+    {
+        return $file->store(banner_promo_folder(), banner_promo_disk());
+    }
+}
+
+if (!function_exists('h3_sms_endpoint')) {
+    function h3_sms_endpoint(): string
+    {
+        return 'https://secure.h3techs.com/sms/api/send';
+    }
+}
+
+if (!function_exists('h3_sms_credentials')) {
+    function h3_sms_credentials(): array
+    {
+        return [
+            'email' => get_sms_settings('h3_email'),
+            'key'   => get_sms_settings('h3_key'),
+            'mask'  => get_sms_settings('h3_mask'),
+        ];
+    }
+}
+
+if (!function_exists('send_h3_sms')) {
+    function send_h3_sms(string $to, string $message): ?string
+    {
+        $creds = h3_sms_credentials();
+        $body = http_build_query([
+            'email'   => $creds['email'],
+            'key'     => $creds['key'],
+            'mask'    => $creds['mask'],
+            'to'      => $to,
+            'message' => $message,
+        ]);
+        $ch = curl_init(h3_sms_endpoint());
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $response = curl_exec($ch);
+        curl_close($ch);
+        return $response === false ? null : (string) $response;
+    }
+}
+
+if (!function_exists('recent_verified_otp_window_minutes')) {
+    function recent_verified_otp_window_minutes(): int
+    {
+        return 10;
+    }
+}
+
+if (!function_exists('minimum_wallet_amount_for_recharge')) {
+    function minimum_wallet_amount_for_recharge()
+    {
+        return get_settings(\App\Base\Constants\Setting\Settings::MINIMUM_AMOUNT_ADDED_TO_WALLET);
+    }
+}
+
+if (!function_exists('bump_memory_for_maps')) {
+    function bump_memory_for_maps(): void
+    {
+        ini_set('memory_limit', map_render_memory_limit());
+    }
+}
+
+if (!function_exists('map_render_memory_limit')) {
+    function map_render_memory_limit(): string
+    {
+        return '256M';
+    }
+}
+
+if (!function_exists('save_payment_gateway_setting')) {
+    function save_payment_gateway_setting(string $name, $value): void
+    {
+        \App\Models\ThirdPartySetting::updateOrCreate(
+            ['name' => $name, 'module' => 'payment'],
+            ['value' => $value]
+        );
+    }
+}
+
+if (!function_exists('stripe_minimum_pkr_amount')) {
+    function stripe_minimum_pkr_amount(): float
+    {
+        $configured = get_payment_settings('stripe_min_pkr_amount');
+        if ($configured && is_numeric($configured)) {
+            return (float) $configured;
+        }
+        // Stripe requires ~£0.30 minimum per charge. £0.30 ≈ 120 PKR (buffer for FX drift).
+        return 120.0;
+    }
+}
+
 if (!function_exists('uuid')) {
     /**
      * Generate Uuid string.
@@ -596,8 +734,28 @@ if (!function_exists('get_sms_settings')) {
 if (!function_exists('get_active_sms_settings')) {
     function get_active_sms_settings()
     {
+        $zoneId = null;
+        if (class_exists(\App\ZoneWise\ZoneContext::class)) {
+            $zoneId = \App\ZoneWise\ZoneContext::get()->settingsZone();
+        }
 
-        return ThirdPartySetting::where('module', 'sms')->where('value', "1")->pluck('name')->first();
+        if ($zoneId) {
+            $val = ThirdPartySetting::where('zone_id', $zoneId)->where('module', 'sms')->where('value', "1")
+                ->where('name', 'like', 'enable\_%')->where('name', '!=', 'enable_firebase_otp_control')
+                ->orderByRaw("name = 'enable_firebase_otp' DESC")->pluck('name')->first();
+            if ($val) {
+                return $val;
+            }
+        }
+
+        return ThirdPartySetting::where(function($q) {
+            $q->whereNull('zone_id')->orWhere('zone_id', '');
+        })->where('module', 'sms')->where('value', "1")
+            ->where('name', 'like', 'enable\_%')->where('name', '!=', 'enable_firebase_otp_control')
+            ->orderByRaw("name = 'enable_firebase_otp' DESC")->pluck('name')->first()
+        ?? ThirdPartySetting::where('module', 'sms')->where('value', "1")
+            ->where('name', 'like', 'enable\_%')->where('name', '!=', 'enable_firebase_otp_control')
+            ->orderByRaw("name = 'enable_firebase_otp' DESC")->pluck('name')->first();
     }
 }
 if (!function_exists('db_setting')) {

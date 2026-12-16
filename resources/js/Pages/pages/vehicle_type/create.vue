@@ -174,6 +174,23 @@
                   </div>
                 </div>
 
+                  <div class="col-sm-6">
+                    <div class="mb-3">
+                      <label for="weekly_banner_promotion_amount" class="form-label">{{$t("weekly_banner_promotion_amount")}}</label>
+                      <input type="number" step="0.01" class="form-control" :placeholder="$t('enter_weekly_banner_promotion_amount')" id="weekly_banner_promotion_amount"
+                        v-model="form.weekly_banner_promotion_amount" />
+                      <span v-for="(error, index) in errors.weekly_banner_promotion_amount" :key="index" class="text-danger">{{ error }}</span>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="mb-3">
+                      <label for="monthly_banner_promotion_amount" class="form-label">{{$t("monthly_banner_promotion_amount")}}</label>
+                      <input type="number" step="0.01" class="form-control" :placeholder="$t('enter_monthly_banner_promotion_amount')" id="monthly_banner_promotion_amount"
+                        v-model="form.monthly_banner_promotion_amount" />
+                      <span v-for="(error, index) in errors.monthly_banner_promotion_amount" :key="index" class="text-danger">{{ error }}</span>
+                    </div>
+                  </div>
+
                   <div class="col-lg-12">
                     <div class="text-end">
                       <button type="submit" class="btn btn-primary"> {{ vehicleType ?  $t('update') : $t('save') }}</button>
@@ -323,6 +340,8 @@ export default {
       icon: props.vehicleType ? props.vehicleType.icon || "" : "",
       map_icon: props.vehicleType ? props.vehicleType.map_icon || "" : "",
       supported_vehicles: props.vehicleType ? props.vehicleType.sub_vehicle || [] : [],
+      weekly_banner_promotion_amount: props.vehicleType ? props.vehicleType.weekly_banner_promotion_amount || 0 : 0,
+      monthly_banner_promotion_amount: props.vehicleType ? props.vehicleType.monthly_banner_promotion_amount || 0 : 0,
 
     });
     

@@ -169,4 +169,36 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         Route::post('/update', [IncentiveController::class, 'update'])->name('incentives.update');
     });
      Route::get('/download-driver-report/{driver}', [DriverManagementController::class, 'DownloadDriverReport'])->name('driver.DownloadDriverReport');
+
+    // Mock location detections
+    Route::middleware(['permission:view-approval-pending-drivers'])->get('/mock-location-detections', [\App\Http\Controllers\MockLocationDetectionController::class, 'index'])->name('mock-location-detections');
+
+    // Franchise driver routes
+    Route::get('/franchiser-driver/create', [DriverManagementController::class, 'franchiseapprovedDriverIndex'])->name('driver-add');
+    Route::post('/storedriver', [DriverManagementController::class, 'storedriver'])->name('store-franchiser');
+    Route::get('/approved-franchise-driver', [DriverManagementController::class, 'franchiseapprovedDriverIndex'])->name('franchise.approveddriver.Index');
+    Route::get('/unapproved-franchise-driver', [DriverManagementController::class, 'pendingDriverIndex'])->name('unpendingdriver.indexIndex');
+
+    // Recharge request drivers / customers / owners
+    Route::group(['prefix' => 'recharge-request-drivers'], function () {
+        Route::get('/', [DriverManagementController::class, 'driverRechargeRequest'])->name('rechargerequest.index');
+        Route::get('list', [DriverManagementController::class, 'index']);
+        Route::post('update-status', [DriverManagementController::class, 'updateStatus']);
+    });
+
+    // Driver banner promotion
+    Route::group(['prefix' => 'driver-banner-promotion'], function () {
+        Route::get('/', [DriverManagementController::class, 'driverBannerPromotionView'])->name('bannerpromotion.index');
+        Route::get('list', [DriverManagementController::class, 'driverBannerPromotionList']);
+        Route::post('update-status', [DriverManagementController::class, 'bannerPromotionupdateStatus']);
+        Route::post('update-daily-status', [DriverManagementController::class, 'updateDailyBannerStatus']);
+        Route::post('edit-submission-date', [DriverManagementController::class, 'editBannerSubmissionDate']);
+    });
+
+    // Franchise wallet requests
+    Route::get('/franchise-wallet-requests', [DriverManagementController::class, 'myRequests']);
+    Route::get('/franchises-wallet-requests', [DriverManagementController::class, 'myRequests']);
+    Route::post('/wallet-requests', [DriverManagementController::class, 'storeWalletRequest']);
+    Route::get('/approved-drivers/zones-for-filter/{serviceLocationId}', [DriverManagementController::class, 'zonesForFilter'])->name('approveddriver.zonesForFilter');
+    Route::middleware('remove_empty_query')->get('/approved-drivers/fracniseolist', [DriverManagementController::class, 'frachiselist'])->name('approveddriver.franchiseList');
 });

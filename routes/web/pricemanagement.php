@@ -19,6 +19,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         Route::post('/store', [ZoneController::class, 'store'])->name('zone.store');
         Route::get('/fetch', [ZoneController::class, 'fetch'])->name('zone.fetch'); //table fetch
         Route::middleware('remove_empty_query')->get('/list', [ZoneController::class, 'list'])->name('zone.list'); //service location list
+        Route::get('/countries', [ZoneController::class, 'countries'])->name('zone.countries'); //countries with zones
+        Route::get('/cities/{isoCode}', [ZoneController::class, 'cities'])->name('zone.cities');
+        Route::get('/city-polygon', [ZoneController::class, 'cityPolygon'])->name('zone.cityPolygon');
+        Route::get('/by-service-location/{serviceLocation}', [ZoneController::class, 'byServiceLocation'])->name('zone.byServiceLocation');
         Route::middleware(['permission:edit-price'])->get('/edit/{id}', [ZoneController::class, 'edit'])->name('zone.edit');
         Route::post('/update/{zone}', [ZoneController::class, 'update'])->name('zone.update');
         Route::put('/isactive/{id}', [ZoneController::class, 'isActive']);
