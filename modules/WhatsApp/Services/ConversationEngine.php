@@ -33,6 +33,28 @@ class ConversationEngine
         $hasActiveRide = filled(data_get($session->meta, 'active_request_id'));
         $isRideMgmtKeyword = in_array($text, ['status', 'track', 'my ride', 'ride status', 'cancel', 'cancel ride', 'cancel trip'], true);
 
+        // Allow user inside an active bot session to leave booking and talk to human support
+        // on the same WhatsApp number.
+        $exitKeywords = ['support', 'help', 'agent', 'human', 'exit', 'leave', 'stop', 'talk to support', 'customer support'];
+        if ($botActive && in_array($text, $exitKeywords, true)) {
+            $meta = is_array($session->meta) ? $session->meta : [];
+            $meta['bot_triggered'] = false;
+            $session->update([
+                'status' => 'human_handoff',
+                'meta' => $meta,
+            ]);
+            $this->sessions->log($session, 'human_handoff_requested', ['text' => $text]);
+
+            $appName = trim((string) (function_exists('get_settings') ? get_settings('app_name') : '')) ?: config('app.name', 'MereSwari');
+            $this->queueReply(
+                $account,
+                $session,
+                "You have exited the ride booking bot. Our {$appName} support team will assist you here shortly. (Type \"Book Ride\" anytime to start booking again.)"
+            );
+
+            return;
+        }
+
         // Stay completely silent for normal WhatsApp chat unless the user explicitly triggers
         // the bot ("book ride" / "taxi booking"), is already inside an active bot session,
         // or is managing an active ride.
