@@ -26,6 +26,25 @@ class ConversationEngine
     {
         $session->loadMissing(['step.translations', 'flow', 'variables']);
 
+        $text = mb_strtolower(trim((string) data_get($inbound, 'text', '')));
+        $triggerKeywords = ['book ride', 'taxi booking', 'book a ride', 'book taxi', 'ride booking'];
+        $isTriggerKeyword = in_array($text, $triggerKeywords, true);
+        $botActive = (bool) data_get($session->meta, 'bot_triggered', false);
+        $hasActiveRide = filled(data_get($session->meta, 'active_request_id'));
+        $isRideMgmtKeyword = in_array($text, ['status', 'track', 'my ride', 'ride status', 'cancel', 'cancel ride', 'cancel trip'], true);
+
+        // Stay completely silent for normal WhatsApp chat unless the user explicitly triggers
+        // the bot ("book ride" / "taxi booking"), is already inside an active bot session,
+        // or is managing an active ride.
+        if (! $botActive && ! $isTriggerKeyword && ! ($hasActiveRide && $isRideMgmtKeyword)) {
+            Log::channel('whatsapp')->info('Ignored non-trigger WhatsApp message', [
+                'session_id' => $session->id,
+                'phone' => $session->phone,
+            ]);
+
+            return;
+        }
+
         // Require an existing registered app user before allowing WhatsApp ride booking.
         $registeredUserId = $session->user_id ?: $this->sessions->resolveRegisteredUserId($session->phone);
         if (! $registeredUserId) {
@@ -59,17 +78,27 @@ class ConversationEngine
 
             return;
         }
+
+        $sessionUpdates = [];
         if (! $session->user_id) {
-            $session->update(['user_id' => $registeredUserId]);
+            $sessionUpdates['user_id'] = $registeredUserId;
+        }
+        if ($isTriggerKeyword && ! $botActive) {
+            $meta = is_array($session->meta) ? $session->meta : [];
+            $meta['bot_triggered'] = true;
+            $sessionUpdates['meta'] = $meta;
+            $botActive = true;
+        }
+        if ($sessionUpdates !== []) {
+            $session->update($sessionUpdates);
         }
 
         $variables = $this->sessions->getVariables($session);
 
         // Global keyword shortcuts. Suppressed while onboarding (choosing a language) is in
-        // progress, otherwise a first "Hi" message would immediately bounce to root and skip
+        // progress, otherwise a first trigger message would immediately bounce to root and skip
         // language selection entirely.
         $isOnboarding = $session->flow?->code === 'onboarding';
-        $text = mb_strtolower(trim((string) data_get($inbound, 'text', '')));
 
         // Pre-existing sessions (e.g. from before the onboarding flow existed, or an idle
         // session returning for a new conversation) haven't picked a language yet. Route them
@@ -78,7 +107,7 @@ class ConversationEngine
         $needsLanguage = blank($session->language)
             && ConversationFlow::query()->where('code', 'onboarding')->where('is_active', true)->exists();
 
-        if (! $isOnboarding && in_array($text, ['hi', 'hello', 'menu', 'start'], true)) {
+        if (! $isOnboarding && ($isTriggerKeyword || in_array($text, ['menu', 'start'], true))) {
             $session = $this->sessions->setFlow($session, $needsLanguage ? 'onboarding' : 'root');
         } elseif (in_array($text, ['language', 'lang', 'change language'], true)) {
             if (ConversationFlow::query()->where('code', 'onboarding')->where('is_active', true)->exists()) {
@@ -215,6 +244,12 @@ class ConversationEngine
      */
     public function resumeCurrentStep(WhatsAppAccount $account, WhatsAppSession $session): void
     {
+        $meta = is_array($session->meta) ? $session->meta : [];
+        if (empty($meta['bot_triggered'])) {
+            $meta['bot_triggered'] = true;
+            $session->update(['meta' => $meta]);
+        }
+
         $this->continueFromCurrentStep($account, $session, [], autoAdvanceMessages: true);
     }
 
