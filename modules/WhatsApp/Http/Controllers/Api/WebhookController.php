@@ -83,6 +83,13 @@ class WebhookController extends Controller
      */
     public function handlePingzaar(Request $request): Response
     {
+        // DEBUG: log every raw hit so we can see if Pingzaar reaches us and in what shape.
+        Log::channel('whatsapp')->info('Pingzaar webhook RAW HIT', [
+            'method' => $request->method(),
+            'keys' => array_keys($request->all()),
+            'raw' => mb_substr((string) json_encode($request->all()), 0, 1500),
+        ]);
+
         $addonRaw = get_settings(config('whatsapp.setting_key', 'whatsapp-addon'));
         $addonEnabled = (int) $addonRaw === 1;
 
