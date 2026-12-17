@@ -25,6 +25,27 @@ class ConversationEngine
     public function handle(WhatsAppAccount $account, WhatsAppSession $session, array $inbound): void
     {
         $session->loadMissing(['step.translations', 'flow', 'variables']);
+
+        // Require an existing registered app user before allowing WhatsApp ride booking.
+        $registeredUserId = $session->user_id ?: $this->sessions->resolveRegisteredUserId($session->phone);
+        if (! $registeredUserId) {
+            Log::channel('whatsapp')->info('Rejected unregistered WhatsApp user', [
+                'session_id' => $session->id,
+                'phone' => $session->phone,
+            ]);
+
+            $this->queueReply(
+                $account,
+                $session,
+                'Sorry, your WhatsApp number is not registered with MereSwari. Please register on the MereSwari app first, then message us again to book a ride.'
+            );
+
+            return;
+        }
+        if (! $session->user_id) {
+            $session->update(['user_id' => $registeredUserId]);
+        }
+
         $variables = $this->sessions->getVariables($session);
 
         // Global keyword shortcuts. Suppressed while onboarding (choosing a language) is in

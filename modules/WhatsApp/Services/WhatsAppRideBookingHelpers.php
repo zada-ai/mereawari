@@ -65,44 +65,38 @@ trait WhatsAppRideBookingHelpers
     public function resolveOrCreateUser(string $phone, ?string $name = null): User
     {
         $normalized = preg_replace('/\D+/', '', $phone) ?? $phone;
+        [, $localMobile] = $this->splitPhoneCountry($normalized);
+
+        $candidates = array_values(array_unique(array_filter([
+            $normalized,
+            '+'.$normalized,
+            ltrim($normalized, '0'),
+            $localMobile,
+            $localMobile !== '' ? '0'.ltrim($localMobile, '0') : null,
+        ])));
 
         $user = User::query()
             ->belongsToRole('user')
-            ->where(function ($q) use ($normalized) {
-                $q->where('mobile', $normalized)
-                    ->orWhere('mobile', ltrim($normalized, '0'))
-                    ->orWhere('mobile', '+'.$normalized);
-            })
+            ->whereIn('mobile', $candidates)
             ->first();
 
-        if ($user) {
-            if ($name && blank($user->name)) {
-                $user->name = $name;
-                $user->save();
-            }
-            if (blank($user->ride_otp)) {
-                $user->ride_otp = rand(1111, 9999);
-                $user->save();
-            }
+        if (! $user) {
+            Log::channel('whatsapp')->warning('Blocked WhatsApp booking for unregistered number', [
+                'mobile' => $normalized,
+                'local_guess' => $localMobile,
+            ]);
 
-            return $user;
+            throw new RuntimeException('Your WhatsApp number is not registered. Please register on the MereSwari app first to book a ride.');
         }
 
-        [$country, $localMobile] = $this->splitPhoneCountry($normalized);
-
-        $user = User::query()->create([
-            'name' => $name ?: 'WhatsApp User',
-            'mobile' => $normalized,
-            'country' => $country?->id,
-            'ride_otp' => rand(1111, 9999),
-        ]);
-        $user->attachRole('user');
-
-        Log::channel('whatsapp')->info('Created user from WhatsApp', [
-            'user_id' => $user->id,
-            'mobile' => $normalized,
-            'local_guess' => $localMobile,
-        ]);
+        if ($name && blank($user->name)) {
+            $user->name = $name;
+            $user->save();
+        }
+        if (blank($user->ride_otp)) {
+            $user->ride_otp = rand(1111, 9999);
+            $user->save();
+        }
 
         return $user;
     }

@@ -232,12 +232,47 @@ class WhatsAppSessionService
         ]);
     }
 
+    public function resolveRegisteredUserId(string $phone): ?int
+    {
+        return $this->findUserId($this->normalizePhone($phone));
+    }
+
     protected function findUserId(string $phone): ?int
     {
+        $digits = $this->normalizePhone($phone);
+        if ($digits === '') {
+            return null;
+        }
+
+        $candidates = array_values(array_unique(array_filter([
+            $digits,
+            '+'.$digits,
+            ltrim($digits, '0'),
+        ])));
+
+        // Also match local mobile without country dial code (e.g. 923001234567 -> 3001234567, 03001234567)
+        $countries = \App\Models\Country::query()
+            ->whereNotNull('dial_code')
+            ->get(['dial_code'])
+            ->sortByDesc(fn ($c) => strlen(preg_replace('/\D+/', '', (string) $c->dial_code) ?? ''));
+
+        foreach ($countries as $country) {
+            $code = preg_replace('/\D+/', '', (string) $country->dial_code) ?? '';
+            if ($code !== '' && str_starts_with($digits, $code)) {
+                $local = substr($digits, strlen($code));
+                if ($local !== '') {
+                    $candidates[] = $local;
+                    $candidates[] = '0'.ltrim($local, '0');
+                }
+                break;
+            }
+        }
+
+        $candidates = array_values(array_unique(array_filter($candidates)));
+
         $user = User::query()
-            ->where('mobile', $phone)
-            ->orWhere('mobile', ltrim($phone, '0'))
-            ->orWhere('mobile', '+'.$phone)
+            ->belongsToRole('user')
+            ->whereIn('mobile', $candidates)
             ->first();
 
         return $user?->id;
