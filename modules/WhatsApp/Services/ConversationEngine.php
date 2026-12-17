@@ -34,10 +34,27 @@ class ConversationEngine
                 'phone' => $session->phone,
             ]);
 
+            $appName = trim((string) (function_exists('get_settings') ? get_settings('app_name') : '')) ?: config('app.name', 'MereSwari');
+            $androidUrl = trim((string) (function_exists('get_settings') ? get_settings('android_user') : ''));
+            $iosUrl = trim((string) (function_exists('get_settings') ? get_settings('ios_user') : ''));
+
+            $links = [];
+            if (str_starts_with($androidUrl, 'http')) {
+                $links[] = "Android App: {$androidUrl}";
+            }
+            if (str_starts_with($iosUrl, 'http')) {
+                $links[] = "iOS App: {$iosUrl}";
+            }
+            if ($links === []) {
+                $links[] = 'Register here: '.rtrim((string) config('app.url'), '/');
+            }
+
             $this->queueReply(
                 $account,
                 $session,
-                'Sorry, your WhatsApp number is not registered with MereSwari. Please register on the MereSwari app first, then message us again to book a ride.'
+                "Welcome to {$appName}!\n\n"
+                ."Your WhatsApp number is not registered yet. Please download and register on the {$appName} app first, then message us again on WhatsApp to book your ride:\n\n"
+                .implode("\n", $links)
             );
 
             return;
