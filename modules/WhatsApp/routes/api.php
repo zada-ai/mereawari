@@ -15,4 +15,7 @@ Route::prefix('api/v1/whatsapp')
         Route::post('/webhook', [WebhookController::class, 'handle'])
             ->middleware('whatsapp_meta_signature')
             ->name('whatsapp.api.webhook.handle');
+
+        Route::post('/webhook/pingzaar', [WebhookController::class, 'handlePingzaar'])
+            ->name('whatsapp.api.webhook.pingzaar');
     });

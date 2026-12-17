@@ -25,6 +25,7 @@ class ConfigurationController extends Controller
             'app_for' => config('whatsapp.app_for'),
             'addon_enabled' => $this->config->isAddonEnabled(),
             'webhook_url' => $this->config->webhookUrl(),
+            'pingzaar_webhook_url' => $this->config->pingzaarWebhookUrl(),
             'account' => $this->config->accountForDisplay($account->exists ? $account : null),
         ]);
     }
@@ -57,6 +58,19 @@ class ConfigurationController extends Controller
             }
         }
 
+        // Save dual-provider (Meta + Pingzaar) settings inside meta JSON
+        $meta = is_array($account->meta) ? $account->meta : [];
+        $meta['provider'] = $data['provider'] ?? ($meta['provider'] ?? 'meta');
+        $meta['pingzaar_account'] = trim((string) ($data['pingzaar_account'] ?? ($meta['pingzaar_account'] ?? '')));
+        $meta['pingzaar_base_url'] = trim((string) ($data['pingzaar_base_url'] ?? ($meta['pingzaar_base_url'] ?? 'https://wa.pingzaar.com/api/send/whatsapp'))) ?: 'https://wa.pingzaar.com/api/send/whatsapp';
+        if (filled($data['pingzaar_secret'] ?? null)) {
+            $meta['pingzaar_secret'] = trim((string) $data['pingzaar_secret']);
+        }
+        if (filled($data['pingzaar_webhook_secret'] ?? null)) {
+            $meta['pingzaar_webhook_secret'] = trim((string) $data['pingzaar_webhook_secret']);
+        }
+        $account->meta = $meta;
+
         $account->save();
 
         return response()->json([
@@ -64,6 +78,7 @@ class ConfigurationController extends Controller
             'account' => $this->config->accountForDisplay($account->fresh()),
             'addon_enabled' => $this->config->isAddonEnabled(),
             'webhook_url' => $this->config->webhookUrl(),
+            'pingzaar_webhook_url' => $this->config->pingzaarWebhookUrl(),
         ], 201);
     }
 }

@@ -27,6 +27,11 @@ class UpdateWhatsAppConfigurationRequest extends FormRequest
             'verify_token' => ['nullable', 'string', 'max:255'],
             'mode' => ['required', 'in:test,production'],
             'is_active' => ['required', 'boolean'],
+            'provider' => ['nullable', 'in:meta,pingzaar,both'],
+            'pingzaar_secret' => ['nullable', 'string', 'max:512'],
+            'pingzaar_account' => ['nullable', 'string', 'max:255'],
+            'pingzaar_base_url' => ['nullable', 'url', 'max:512'],
+            'pingzaar_webhook_secret' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

@@ -77,4 +77,175 @@ class WebhookController extends Controller
 
         return response('EVENT_RECEIVED', 200);
     }
+
+    /**
+     * Receive inbound Pingzaar WhatsApp webhook events and normalize into Meta payload format.
+     */
+    public function handlePingzaar(Request $request): Response
+    {
+        $addonRaw = get_settings(config('whatsapp.setting_key', 'whatsapp-addon'));
+        $addonEnabled = (int) $addonRaw === 1;
+
+        if (! $addonEnabled) {
+            Log::channel('whatsapp')->warning('Pingzaar webhook accepted but addon disabled');
+
+            return response('EVENT_RECEIVED', 200);
+        }
+
+        $account = $this->accounts->active();
+
+        if (! $account || ! $account->is_active) {
+            Log::channel('whatsapp')->warning('Pingzaar webhook accepted but account inactive');
+
+            return response('EVENT_RECEIVED', 200);
+        }
+
+        $expectedSecret = trim((string) data_get($account->meta, 'pingzaar_webhook_secret', ''));
+        if ($expectedSecret !== '') {
+            $provided = (string) (
+                $request->query('secret')
+                ?: $request->header('X-Pingzaar-Secret')
+                ?: $request->input('secret', '')
+            );
+            if ($provided === '' || ! hash_equals($expectedSecret, $provided)) {
+                Log::channel('whatsapp')->warning('Pingzaar webhook secret mismatch');
+
+                return response('Forbidden', 403);
+            }
+        }
+
+        $payload = $request->all();
+
+        // Ignore outbound / echo events if flagged
+        if (
+            filter_var(data_get($payload, 'fromMe', data_get($payload, 'data.fromMe', false)), FILTER_VALIDATE_BOOLEAN)
+            || filter_var(data_get($payload, 'from_me', data_get($payload, 'data.from_me', false)), FILTER_VALIDATE_BOOLEAN)
+            || strtolower((string) data_get($payload, 'direction', data_get($payload, 'data.direction', ''))) === 'outbound'
+        ) {
+            return response('EVENT_RECEIVED', 200);
+        }
+
+        $rawFrom = (string) (
+            data_get($payload, 'data.phone')
+            ?? data_get($payload, 'data.from')
+            ?? data_get($payload, 'data.sender')
+            ?? data_get($payload, 'data.wid')
+            ?? data_get($payload, 'phone')
+            ?? data_get($payload, 'from')
+            ?? data_get($payload, 'sender')
+            ?? data_get($payload, 'wa_id')
+            ?? ''
+        );
+
+        // Strip WhatsApp JID suffix (@s.whatsapp.net / @c.us) and non-digits
+        $rawFrom = preg_replace('/@.*$/', '', $rawFrom) ?? $rawFrom;
+        $from = preg_replace('/\D+/', '', $rawFrom) ?? '';
+
+        if ($from === '') {
+            Log::channel('whatsapp')->info('Pingzaar webhook ignored (no sender phone)', ['keys' => array_keys($payload)]);
+
+            return response('EVENT_RECEIVED', 200);
+        }
+
+        $senderName = (string) (
+            data_get($payload, 'data.name')
+            ?? data_get($payload, 'data.pushName')
+            ?? data_get($payload, 'name')
+            ?? data_get($payload, 'pushName')
+            ?? data_get($payload, 'sender_name')
+            ?? $from
+        );
+
+        $msgId = (string) (
+            data_get($payload, 'data.id')
+            ?? data_get($payload, 'id')
+            ?? data_get($payload, 'message_id')
+            ?? data_get($payload, 'uid')
+            ?? ('pz_in_'.uniqid())
+        );
+
+        $lat = data_get($payload, 'data.latitude')
+            ?? data_get($payload, 'latitude')
+            ?? data_get($payload, 'lat')
+            ?? data_get($payload, 'location.latitude')
+            ?? data_get($payload, 'data.location.latitude');
+        $lng = data_get($payload, 'data.longitude')
+            ?? data_get($payload, 'longitude')
+            ?? data_get($payload, 'lng')
+            ?? data_get($payload, 'lon')
+            ?? data_get($payload, 'location.longitude')
+            ?? data_get($payload, 'data.location.longitude');
+
+        $text = (string) (
+            data_get($payload, 'data.message')
+            ?? data_get($payload, 'data.text')
+            ?? data_get($payload, 'data.body')
+            ?? data_get($payload, 'message')
+            ?? data_get($payload, 'text')
+            ?? data_get($payload, 'body')
+            ?? data_get($payload, 'content')
+            ?? ''
+        );
+
+        if (is_numeric($lat) && is_numeric($lng)) {
+            $msgObj = [
+                'from' => $from,
+                'id' => $msgId,
+                'timestamp' => (string) time(),
+                'type' => 'location',
+                'location' => [
+                    'latitude' => (float) $lat,
+                    'longitude' => (float) $lng,
+                    'name' => (string) (data_get($payload, 'location.name', data_get($payload, 'data.location.name', ''))),
+                    'address' => (string) (data_get($payload, 'location.address', data_get($payload, 'data.location.address', $text))),
+                ],
+            ];
+        } else {
+            if (trim($text) === '') {
+                Log::channel('whatsapp')->info('Pingzaar webhook ignored (empty message)', ['from' => $from]);
+
+                return response('EVENT_RECEIVED', 200);
+            }
+
+            $msgObj = [
+                'from' => $from,
+                'id' => $msgId,
+                'timestamp' => (string) time(),
+                'type' => 'text',
+                'text' => ['body' => $text],
+            ];
+        }
+
+        $normalized = [
+            'object' => 'whatsapp_business_account',
+            'entry' => [[
+                'id' => $account->business_account_id ?: 'pingzaar',
+                'changes' => [[
+                    'field' => 'messages',
+                    'value' => [
+                        'messaging_product' => 'whatsapp',
+                        'metadata' => [
+                            'display_phone_number' => $account->display_phone_number,
+                            'phone_number_id' => $account->phone_number_id ?: 'pingzaar',
+                        ],
+                        'contacts' => [[
+                            'profile' => ['name' => $senderName],
+                            'wa_id' => $from,
+                        ]],
+                        'messages' => [$msgObj],
+                    ],
+                ]],
+            ]],
+        ];
+
+        ProcessWhatsAppWebhookJob::dispatch($account->id, $normalized);
+
+        Log::channel('whatsapp')->info('Pingzaar webhook queued for processing', [
+            'account_id' => $account->id,
+            'from' => $from,
+            'type' => $msgObj['type'],
+        ]);
+
+        return response('EVENT_RECEIVED', 200);
+    }
 }

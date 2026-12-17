@@ -12,6 +12,7 @@ export default {
     app_for: String,
     addon_enabled: { type: Boolean, default: false },
     webhook_url: { type: String, default: '' },
+    pingzaar_webhook_url: { type: String, default: '' },
     account: { type: Object, required: true },
   },
   setup(props) {
@@ -19,11 +20,13 @@ export default {
     const successMessage = ref('');
     const alertMessage = ref('');
     const webhookUrl = ref(props.webhook_url);
+    const pingzaarWebhookUrl = ref(props.pingzaar_webhook_url);
     const accountState = ref({ ...props.account });
-    const showWhatsAppHints = ref(true);
+    const showWhatsAppHints = ref(false);
 
     const form = ref({
       addon_enabled: !!props.addon_enabled,
+      provider: props.account.provider || 'meta',
       name: props.account.name || 'Default',
       business_account_id: props.account.business_account_id || '',
       phone_number_id: props.account.phone_number_id || '',
@@ -33,12 +36,25 @@ export default {
       verify_token: '',
       mode: props.account.mode || 'test',
       is_active: !!props.account.is_active,
+      pingzaar_account: props.account.pingzaar_account || '',
+      pingzaar_base_url: props.account.pingzaar_base_url || 'https://wa.pingzaar.com/api/send/whatsapp',
+      pingzaar_secret: '',
+      pingzaar_webhook_secret: '',
     });
 
     const copyWebhook = async () => {
       try {
         await navigator.clipboard.writeText(webhookUrl.value);
-        Swal.fire('Copied', 'Webhook URL copied to clipboard', 'success');
+        Swal.fire('Copied', 'Meta Webhook URL copied to clipboard', 'success');
+      } catch (e) {
+        Swal.fire('Error', 'Unable to copy', 'error');
+      }
+    };
+
+    const copyPingzaarWebhook = async () => {
+      try {
+        await navigator.clipboard.writeText(pingzaarWebhookUrl.value);
+        Swal.fire('Copied', 'Pingzaar Webhook URL copied to clipboard', 'success');
       } catch (e) {
         Swal.fire('Error', 'Unable to copy', 'error');
       }
@@ -57,9 +73,12 @@ export default {
         successMessage.value = data.successMessage || 'Saved';
         if (data.account) accountState.value = data.account;
         if (data.webhook_url) webhookUrl.value = data.webhook_url;
+        if (data.pingzaar_webhook_url) pingzaarWebhookUrl.value = data.pingzaar_webhook_url;
         form.value.access_token = '';
         form.value.app_secret = '';
         form.value.verify_token = '';
+        form.value.pingzaar_secret = '';
+        form.value.pingzaar_webhook_secret = '';
       } catch (error) {
         alertMessage.value = error.response?.data?.alertMessage
           || error.response?.data?.message
@@ -75,9 +94,11 @@ export default {
       successMessage,
       alertMessage,
       webhookUrl,
+      pingzaarWebhookUrl,
       accountState,
       showWhatsAppHints,
       copyWebhook,
+      copyPingzaarWebhook,
       save,
     };
   },
@@ -313,65 +334,111 @@ sudo supervisorctl start laravel-worker:*</pre>
             </div>
 
             <div class="mb-3">
+              <label class="form-label fw-semibold">WhatsApp API Provider</label>
+              <select class="form-select" v-model="form.provider">
+                <option value="meta">Meta WhatsApp Cloud API (Official)</option>
+                <option value="pingzaar">Pingzaar WhatsApp API</option>
+                <option value="both">Both (Meta Primary + Pingzaar Fallback)</option>
+              </select>
+              <div class="form-text">
+                Use <strong>Meta</strong> for official Cloud API, <strong>Pingzaar</strong> for Pingzaar WhatsApp Gateway, or <strong>Both</strong> so Meta sends first and Pingzaar acts as automatic fallback.
+              </div>
+            </div>
+
+            <div class="mb-3">
               <label class="form-label">Account Name</label>
               <input type="text" class="form-control" v-model="form.name">
             </div>
 
-            <div class="row">
-              <div class="col-md-6 mb-3">
-                <label class="form-label">Business Account ID</label>
-                <input type="text" class="form-control" v-model="form.business_account_id" autocomplete="off">
-                <div class="form-text">WhatsApp Business Account ID (WABA) from API Setup.</div>
-              </div>
-              <div class="col-md-6 mb-3">
-                <label class="form-label">Phone Number ID</label>
-                <input type="text" class="form-control" v-model="form.phone_number_id" autocomplete="off">
-                <div class="form-text">Graph API phone number ID — not the display number.</div>
-              </div>
-            </div>
-
             <div class="mb-3">
               <label class="form-label">Display Phone Number</label>
-              <input type="text" class="form-control" v-model="form.display_phone_number" placeholder="+91...">
-              <div class="form-text">E.164 format for admin reference (e.g. +919876543210).</div>
+              <input type="text" class="form-control" v-model="form.display_phone_number" placeholder="+92...">
+              <div class="form-text">E.164 format for admin reference (e.g. +923001234567).</div>
             </div>
 
-            <div class="mb-3">
-              <label class="form-label">Mode</label>
-              <select class="form-select" v-model="form.mode">
-                <option value="test">Test</option>
-                <option value="production">Production</option>
-              </select>
-              <div class="form-text">
-                <strong>Test</strong> — Meta sandbox + temporary API Setup token (~24h expiry).
-                <strong>Production</strong> — verified business number + permanent system user token.
+            <div v-if="form.provider === 'pingzaar' || form.provider === 'both'" class="p-3 mb-4 border rounded bg-light">
+              <h6 class="fw-semibold mb-3">Pingzaar WhatsApp API Credentials</h6>
+
+              <div class="mb-3">
+                <label class="form-label">Pingzaar Account ID</label>
+                <input type="text" class="form-control" v-model="form.pingzaar_account" autocomplete="off"
+                  placeholder="Pingzaar WhatsApp Account ID (leave blank to reuse SMS Settings)">
+                <div class="form-text">Your Pingzaar linked WhatsApp account ID. If left blank, falls back to <code>pingzaar_wa_account</code> in Third-Party SMS Settings.</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Pingzaar API Secret</label>
+                <input type="password" class="form-control" v-model="form.pingzaar_secret" autocomplete="new-password"
+                  :placeholder="accountState.pingzaar_secret_set ? (accountState.pingzaar_secret_masked || '•••• set — leave blank to keep') : 'Paste Pingzaar API Secret'">
+                <div class="form-text">Leave blank to keep existing secret (or fallback to <code>pingzaar_wa_secret</code> in SMS Settings).</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Pingzaar API Endpoint URL</label>
+                <input type="url" class="form-control" v-model="form.pingzaar_base_url" placeholder="https://wa.pingzaar.com/api/send/whatsapp">
+              </div>
+
+              <div class="mb-0">
+                <label class="form-label">Pingzaar Inbound Webhook Secret (Optional)</label>
+                <input type="password" class="form-control" v-model="form.pingzaar_webhook_secret" autocomplete="new-password"
+                  :placeholder="accountState.pingzaar_webhook_secret_set ? (accountState.pingzaar_webhook_secret_masked || '•••• set — leave blank to keep') : 'Optional secret for inbound webhook'">
+                <div class="form-text">If set, append <code>?secret=YOUR_SECRET</code> to Pingzaar Webhook URL or pass header <code>X-Pingzaar-Secret</code>.</div>
               </div>
             </div>
 
-            <hr>
+            <div v-if="form.provider === 'meta' || form.provider === 'both'">
+              <h6 class="fw-semibold mb-3">Meta WhatsApp Cloud API Credentials</h6>
 
-            <div class="mb-3">
-              <label class="form-label">Permanent Access Token</label>
-              <input type="password" class="form-control" v-model="form.access_token" autocomplete="new-password"
-                :placeholder="accountState.access_token_set ? (accountState.access_token_masked || '•••• set — leave blank to keep') : 'Paste token'">
-              <div class="form-text">
-                <strong>Sandbox:</strong> temporary token from API Setup (expires ~24h).
-                <strong>Production:</strong> system user token — does not expire. Stored encrypted; leave blank to keep existing.
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Business Account ID</label>
+                  <input type="text" class="form-control" v-model="form.business_account_id" autocomplete="off">
+                  <div class="form-text">WhatsApp Business Account ID (WABA) from API Setup.</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Phone Number ID</label>
+                  <input type="text" class="form-control" v-model="form.phone_number_id" autocomplete="off">
+                  <div class="form-text">Graph API phone number ID — not the display number.</div>
+                </div>
               </div>
-            </div>
 
-            <div class="mb-3">
-              <label class="form-label">App Secret (webhook signature)</label>
-              <input type="password" class="form-control" v-model="form.app_secret" autocomplete="new-password"
-                :placeholder="accountState.app_secret_set ? (accountState.app_secret_masked || '•••• set — leave blank to keep') : 'Meta App Secret'">
-              <div class="form-text">App → Settings → Basic → App Secret. Validates inbound <code>X-Hub-Signature-256</code>.</div>
-            </div>
+              <div class="mb-3">
+                <label class="form-label">Mode</label>
+                <select class="form-select" v-model="form.mode">
+                  <option value="test">Test</option>
+                  <option value="production">Production</option>
+                </select>
+                <div class="form-text">
+                  <strong>Test</strong> — Meta sandbox + temporary API Setup token (~24h expiry).
+                  <strong>Production</strong> — verified business number + permanent system user token.
+                </div>
+              </div>
 
-            <div class="mb-3">
-              <label class="form-label">Verify Token</label>
-              <input type="password" class="form-control" v-model="form.verify_token" autocomplete="new-password"
-                :placeholder="accountState.verify_token_set ? (accountState.verify_token_masked || '•••• set — leave blank to keep') : 'Custom verify token'">
-              <div class="form-text">Custom string you set in Meta webhook Configuration — must match exactly.</div>
+              <hr>
+
+              <div class="mb-3">
+                <label class="form-label">Permanent Access Token</label>
+                <input type="password" class="form-control" v-model="form.access_token" autocomplete="new-password"
+                  :placeholder="accountState.access_token_set ? (accountState.access_token_masked || '•••• set — leave blank to keep') : 'Paste token'">
+                <div class="form-text">
+                  <strong>Sandbox:</strong> temporary token from API Setup (expires ~24h).
+                  <strong>Production:</strong> system user token — does not expire. Stored encrypted; leave blank to keep existing.
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">App Secret (webhook signature)</label>
+                <input type="password" class="form-control" v-model="form.app_secret" autocomplete="new-password"
+                  :placeholder="accountState.app_secret_set ? (accountState.app_secret_masked || '•••• set — leave blank to keep') : 'Meta App Secret'">
+                <div class="form-text">App → Settings → Basic → App Secret. Validates inbound <code>X-Hub-Signature-256</code>.</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Verify Token</label>
+                <input type="password" class="form-control" v-model="form.verify_token" autocomplete="new-password"
+                  :placeholder="accountState.verify_token_set ? (accountState.verify_token_masked || '•••• set — leave blank to keep') : 'Custom verify token'">
+                <div class="form-text">Custom string you set in Meta webhook Configuration — must match exactly.</div>
+              </div>
             </div>
 
             <button type="button" class="btn btn-primary" :disabled="saving" @click="save">
@@ -385,7 +452,7 @@ sudo supervisorctl start laravel-worker:*</pre>
       <div class="col-lg-4">
         <div class="card">
           <div class="card-header">
-            <h5 class="card-title mb-0">Webhook URL</h5>
+            <h5 class="card-title mb-0">Meta Webhook URL</h5>
           </div>
           <div class="card-body">
             <p class="text-muted small">Paste this URL in Meta Developer Console → WhatsApp → Configuration.</p>
@@ -397,6 +464,24 @@ sudo supervisorctl start laravel-worker:*</pre>
               <li>GET verifies with your Verify Token</li>
               <li>POST requires valid <code>X-Hub-Signature-256</code></li>
               <li>Outbound replies need a queue worker — on server use Supervisor (<code>supervisorctl restart laravel-worker:*</code>)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Pingzaar Webhook URL</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted small">Paste this URL in your Pingzaar Dashboard → WhatsApp → Webhooks for inbound ride booking messages.</p>
+            <div class="input-group">
+              <input type="text" class="form-control" :value="pingzaarWebhookUrl" readonly>
+              <button class="btn btn-outline-secondary" type="button" @click="copyPingzaarWebhook">Copy</button>
+            </div>
+            <ul class="mt-3 small text-muted mb-0">
+              <li>Accepts POST JSON/form payloads from Pingzaar</li>
+              <li>Optional security: set Inbound Webhook Secret and append <code>?secret=...</code></li>
+              <li>Automatically routes into the same WhatsApp Booking Agent</li>
             </ul>
           </div>
         </div>

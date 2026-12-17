@@ -41,6 +41,11 @@ class WhatsAppConfigService
         return rtrim((string) config('app.url'), '/').config('whatsapp.webhook_path', '/api/v1/whatsapp/webhook');
     }
 
+    public function pingzaarWebhookUrl(): string
+    {
+        return rtrim((string) config('app.url'), '/').'/api/v1/whatsapp/webhook/pingzaar';
+    }
+
     public function activeAccount(): ?WhatsAppAccount
     {
         return $this->accounts->active();
@@ -54,6 +59,9 @@ class WhatsAppConfigService
     public function accountForDisplay(?WhatsAppAccount $account = null): array
     {
         $account ??= $this->accounts->firstOrNewDefault();
+        $meta = is_array($account->meta) ? $account->meta : [];
+        $pzSecret = (string) ($meta['pingzaar_secret'] ?? '');
+        $pzWebhookSecret = (string) ($meta['pingzaar_webhook_secret'] ?? '');
 
         return [
             'id' => $account->id,
@@ -69,6 +77,13 @@ class WhatsAppConfigService
             'access_token_masked' => $this->mask($account->access_token),
             'app_secret_masked' => $this->mask($account->app_secret),
             'verify_token_masked' => $this->mask($account->verify_token),
+            'provider' => $meta['provider'] ?? 'meta',
+            'pingzaar_account' => $meta['pingzaar_account'] ?? '',
+            'pingzaar_base_url' => $meta['pingzaar_base_url'] ?? 'https://wa.pingzaar.com/api/send/whatsapp',
+            'pingzaar_secret_set' => $pzSecret !== '',
+            'pingzaar_secret_masked' => $this->mask($pzSecret),
+            'pingzaar_webhook_secret_set' => $pzWebhookSecret !== '',
+            'pingzaar_webhook_secret_masked' => $this->mask($pzWebhookSecret),
         ];
     }
 
