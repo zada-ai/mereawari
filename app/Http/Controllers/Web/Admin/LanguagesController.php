@@ -526,16 +526,25 @@ foreach ($default_lang_data as $key => $current_value) {
             $translated_lang_data = json_decode(File::get($target_lang_path), true) ?: [];
         }
 
-        // Only translate keys that are missing or still identical to English (untranslated).
+        // Only translate keys whose value is a non-empty string and still untranslated.
+        // Some locale files contain nested arrays/objects — copy those through untouched
+        // (never cast an array to string, that throws "Array to string conversion").
         $pending = [];
         foreach ($default_lang_data as $key => $english) {
-            if (! array_key_exists($key, $translated_lang_data)) {
-                $translated_lang_data[$key] = (string) $english;
+            if (! is_string($english)) {
+                if (! array_key_exists($key, $translated_lang_data)) {
+                    $translated_lang_data[$key] = $english;
+                }
+                continue;
             }
 
-            $current = $translated_lang_data[$key] ?? null;
-            if ($current === null || $current === '' || (string) $current === (string) $english) {
-                $pending[$key] = (string) $english;
+            if (! array_key_exists($key, $translated_lang_data) || ! is_string($translated_lang_data[$key])) {
+                $translated_lang_data[$key] = $english;
+            }
+
+            $current = $translated_lang_data[$key];
+            if ($current === '' || $current === $english) {
+                $pending[$key] = $english;
             }
         }
 
@@ -544,23 +553,28 @@ foreach ($default_lang_data as $key => $current_value) {
         $sinceSave   = 0;
 
         foreach (array_chunk($pending, $concurrency, true) as $chunk) {
-            $responses = \Illuminate\Support\Facades\Http::pool(function ($pool) use ($chunk, $code) {
-                $requests = [];
-                foreach ($chunk as $key => $english) {
-                    $requests[] = $pool->as((string) $key)
-                        ->timeout(15)
-                        ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
-                        ->get('https://translate.googleapis.com/translate_a/single', [
-                            'client' => 'gtx',
-                            'sl'     => 'auto',
-                            'tl'     => $code,
-                            'dt'     => 't',
-                            'q'      => $english,
-                        ]);
-                }
+            try {
+                $responses = \Illuminate\Support\Facades\Http::pool(function ($pool) use ($chunk, $code) {
+                    $requests = [];
+                    foreach ($chunk as $key => $english) {
+                        $requests[] = $pool->as((string) $key)
+                            ->timeout(15)
+                            ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                            ->get('https://translate.googleapis.com/translate_a/single', [
+                                'client' => 'gtx',
+                                'sl'     => 'auto',
+                                'tl'     => $code,
+                                'dt'     => 't',
+                                'q'      => $english,
+                            ]);
+                    }
 
-                return $requests;
-            });
+                    return $requests;
+                });
+            } catch (\Throwable $e) {
+                // Whole pool failed — leave this chunk's keys as English (still pending), continue.
+                $responses = [];
+            }
 
             foreach ($chunk as $key => $english) {
                 $translated = $english;
