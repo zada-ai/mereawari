@@ -483,9 +483,19 @@ foreach ($default_lang_data as $key => $current_value) {
 
         $key_value = $request->key_value;
 
+        $default_lang_path = public_path('lang/en/'.$group.'.json');
         $translated_lang_path = public_path('lang/'.$code.'/'.$group.'.json');
 
-        $translated_lang_data = json_decode(File::get($translated_lang_path), true);
+        File::ensureDirectoryExists(dirname($translated_lang_path));
+        if (! file_exists($translated_lang_path)) {
+            if (file_exists($default_lang_path)) {
+                File::copy($default_lang_path, $translated_lang_path);
+            } else {
+                File::put($translated_lang_path, '{}');
+            }
+        }
+
+        $translated_lang_data = json_decode(File::get($translated_lang_path), true) ?: [];
 
         $result = $this->googleTranslate($keyword,$code);
 
@@ -518,6 +528,12 @@ foreach ($default_lang_data as $key => $current_value) {
 
         $default_lang_path = public_path('lang/en/'.$group.'.json');
         $target_lang_path  = public_path('lang/'.$code.'/'.$group.'.json');
+
+        if (! file_exists($default_lang_path)) {
+            return response()->json(['success' => false, 'message' => 'Default English file not found for group: '.$group], 404);
+        }
+
+        File::ensureDirectoryExists(dirname($target_lang_path));
 
         $default_lang_data = json_decode(File::get($default_lang_path), true) ?: [];
 
