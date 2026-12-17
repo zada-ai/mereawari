@@ -91,6 +91,10 @@ class ConversationEngine
             return;
         }
 
+        // Support numbered text replies (e.g. "1", "2") and option titles for non-interactive
+        // gateways like Pingzaar where interactive lists/buttons are rendered as numbered text.
+        $inbound = $this->resolveNumberedReply($session, $step, $inbound, $variables);
+
         // Ask / validate steps consume inbound before advancing.
         if (in_array($step->type, ['ask', 'validate'], true)) {
             // Soften validation: accept button replies as text for ask steps.
@@ -302,21 +306,106 @@ class ConversationEngine
     {
         $kind = (string) ($interactive['kind'] ?? '');
         if ($kind === 'list') {
+            $sections = (array) ($interactive['sections'] ?? []);
+            $options = [];
+            foreach ($sections as $section) {
+                foreach ((array) ($section['rows'] ?? []) as $row) {
+                    $id = (string) ($row['id'] ?? '');
+                    $title = (string) ($row['title'] ?? '');
+                    if ($id !== '' || $title !== '') {
+                        $options[] = ['id' => $id, 'title' => $title];
+                    }
+                }
+            }
+            $this->sessions->setVariable($session, '_last_options', $options);
+
             SendWhatsAppMessageJob::dispatch($account->id, $session->id, 'list', [
                 'body' => (string) ($interactive['body'] ?? 'Choose an option'),
                 'button' => (string) ($interactive['button'] ?? 'Options'),
-                'sections' => (array) ($interactive['sections'] ?? []),
+                'sections' => $sections,
             ]);
 
             return;
         }
 
         if ($kind === 'buttons') {
+            $buttons = (array) ($interactive['buttons'] ?? []);
+            $options = [];
+            foreach ($buttons as $btn) {
+                $id = (string) ($btn['id'] ?? '');
+                $title = (string) ($btn['title'] ?? '');
+                if ($id !== '' || $title !== '') {
+                    $options[] = ['id' => $id, 'title' => $title];
+                }
+            }
+            $this->sessions->setVariable($session, '_last_options', $options);
+
             SendWhatsAppMessageJob::dispatch($account->id, $session->id, 'buttons', [
                 'body' => (string) ($interactive['body'] ?? ''),
-                'buttons' => (array) ($interactive['buttons'] ?? []),
+                'buttons' => $buttons,
             ]);
         }
+    }
+
+    /**
+     * Map numbered text replies ("1", "2") or option titles back to interactive button/list IDs.
+     *
+     * @param  array<string, mixed>  $inbound
+     * @param  array<string, mixed>  $variables
+     * @return array<string, mixed>
+     */
+    protected function resolveNumberedReply(
+        WhatsAppSession $session,
+        ConversationStep $step,
+        array $inbound,
+        array $variables,
+    ): array {
+        if (filled(data_get($inbound, 'button_id')) || ! filled(data_get($inbound, 'text'))) {
+            return $inbound;
+        }
+
+        $validationType = (string) data_get($step->validation_rules, 'type', 'text');
+        $acceptsChoice = $step->type === 'branch'
+            || $step->type === 'action'
+            || (in_array($step->type, ['ask', 'validate'], true) && $validationType === 'button');
+
+        if (! $acceptsChoice) {
+            return $inbound;
+        }
+
+        $options = $variables['_last_options'] ?? [];
+        if (! is_array($options) || $options === []) {
+            return $inbound;
+        }
+
+        $trimmed = trim((string) data_get($inbound, 'text', ''));
+        if ($trimmed === '') {
+            return $inbound;
+        }
+
+        // 1. Numeric choice ("1", "2", ...)
+        if (ctype_digit($trimmed)) {
+            $idx = ((int) $trimmed) - 1;
+            if (isset($options[$idx]) && filled($options[$idx]['id'] ?? null)) {
+                $inbound['button_id'] = (string) $options[$idx]['id'];
+
+                return $inbound;
+            }
+        }
+
+        // 2. Exact title or ID match (case-insensitive)
+        $lower = mb_strtolower($trimmed);
+        foreach ($options as $opt) {
+            $optId = (string) ($opt['id'] ?? '');
+            $optTitle = (string) ($opt['title'] ?? '');
+            if ($optId !== '' && ($lower === mb_strtolower($optId) || $lower === mb_strtolower($optTitle))) {
+                $inbound['button_id'] = $optId;
+
+                return $inbound;
+            }
+        }
+
+        return $inbound;
     }
 
     public function emitCurrentStep(WhatsAppAccount $account, WhatsAppSession $session): void
@@ -337,6 +426,16 @@ class ConversationEngine
 
         $buttons = $content['buttons'];
         if (is_array($buttons) && $buttons !== []) {
+            $options = [];
+            foreach ($buttons as $btn) {
+                $id = (string) ($btn['id'] ?? '');
+                $title = (string) ($btn['title'] ?? '');
+                if ($id !== '' || $title !== '') {
+                    $options[] = ['id' => $id, 'title' => $title];
+                }
+            }
+            $this->sessions->setVariable($session, '_last_options', $options);
+
             SendWhatsAppMessageJob::dispatch($account->id, $session->id, 'buttons', [
                 'body' => $prompt,
                 'buttons' => $buttons,
