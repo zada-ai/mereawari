@@ -505,38 +505,97 @@ foreach ($default_lang_data as $key => $current_value) {
     * */ 
    public function autoTranslateAll($id, Request $request)
    {
+        // Large locale files (user_app has 2600+ keys) cannot be translated one HTTP
+        // call per key inside a single web request without timing out. We translate
+        // concurrently in small pools, save progress to disk incrementally, skip keys
+        // that are already translated (so the action is RESUMABLE — clicking again
+        // continues where it left off), and keep running even if the browser aborts.
+        @set_time_limit(0);
+        @ignore_user_abort(true);
 
-        $code = Languages::where('id',$id)->pluck('code')->first();
-
+        $code = Languages::where('id', $id)->pluck('code')->first();
         $group = $request->group;
 
         $default_lang_path = public_path('lang/en/'.$group.'.json');
-       
-        $default_lang_data = json_decode(File::get($default_lang_path), true);
+        $target_lang_path  = public_path('lang/'.$code.'/'.$group.'.json');
 
-        $target_lang_path = public_path('lang/'.$code.'/'.$group.'.json');
+        $default_lang_data = json_decode(File::get($default_lang_path), true) ?: [];
 
-        $translated_lang_data = json_decode(File::get($target_lang_path), true);
-
-
-        foreach ($default_lang_data as $key => $translation) {
-
-            $keyword = $default_lang_data[$key];
-
-            $result = $this->googleTranslate($keyword,$code);
-
-            $translated_lang_data[$key] = $result;
-
-
+        $translated_lang_data = [];
+        if (file_exists($target_lang_path)) {
+            $translated_lang_data = json_decode(File::get($target_lang_path), true) ?: [];
         }
 
-        $encodedData = json_encode($translated_lang_data, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE);
-        // dd($encodedData);
-        
+        // Only translate keys that are missing or still identical to English (untranslated).
+        $pending = [];
+        foreach ($default_lang_data as $key => $english) {
+            if (! array_key_exists($key, $translated_lang_data)) {
+                $translated_lang_data[$key] = (string) $english;
+            }
 
-        File::put($target_lang_path, $encodedData); 
+            $current = $translated_lang_data[$key] ?? null;
+            if ($current === null || $current === '' || (string) $current === (string) $english) {
+                $pending[$key] = (string) $english;
+            }
+        }
 
+        $concurrency = 15;
+        $saveEvery   = 100;
+        $sinceSave   = 0;
 
+        foreach (array_chunk($pending, $concurrency, true) as $chunk) {
+            $responses = \Illuminate\Support\Facades\Http::pool(function ($pool) use ($chunk, $code) {
+                $requests = [];
+                foreach ($chunk as $key => $english) {
+                    $requests[] = $pool->as((string) $key)
+                        ->timeout(15)
+                        ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                        ->get('https://translate.googleapis.com/translate_a/single', [
+                            'client' => 'gtx',
+                            'sl'     => 'auto',
+                            'tl'     => $code,
+                            'dt'     => 't',
+                            'q'      => $english,
+                        ]);
+                }
+
+                return $requests;
+            });
+
+            foreach ($chunk as $key => $english) {
+                $translated = $english;
+                $resp = $responses[(string) $key] ?? null;
+
+                try {
+                    if ($resp && ! ($resp instanceof \Throwable) && $resp->ok()) {
+                        $data = $resp->json();
+                        if (is_array($data) && isset($data[0]) && is_array($data[0])) {
+                            $buffer = '';
+                            foreach ($data[0] as $segment) {
+                                if (isset($segment[0]) && is_string($segment[0])) {
+                                    $buffer .= $segment[0];
+                                }
+                            }
+                            if ($buffer !== '') {
+                                $translated = $buffer;
+                            }
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    // Keep English fallback; this key stays "pending" for the next run.
+                }
+
+                $translated_lang_data[$key] = $translated;
+                $sinceSave++;
+            }
+
+            if ($sinceSave >= $saveEvery) {
+                File::put($target_lang_path, json_encode($translated_lang_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+                $sinceSave = 0;
+            }
+        }
+
+        File::put($target_lang_path, json_encode($translated_lang_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
         return $this->loadTranslation($id);
 
