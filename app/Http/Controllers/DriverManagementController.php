@@ -217,6 +217,12 @@ class DriverManagementController extends BaseController
         $created_params['custom_model'] = $request->vehicle_model;
         $created_params['zone_id'] = $request->input('zone_id') ?: null;
 
+        // Auto-assign logged-in Owner/Franchiser as driver_owner_id, or use selected dropdown value for admin
+        if (auth()->user() && auth()->user()->hasRole('owner') && auth()->user()->owner) {
+            $created_params['driver_owner_id'] = auth()->user()->owner->id;
+        } elseif ($request->filled('driver_owner_id')) {
+            $created_params['driver_owner_id'] = $request->input('driver_owner_id');
+        }
 
         // Hash the password
         $created_params['password'] = bcrypt($request->input('password'));
@@ -225,9 +231,7 @@ class DriverManagementController extends BaseController
         $created_params['active'] = false;
 
         // Handle the profile picture upload
-        // if ($uploadedFile = $this->getValidatedUpload('profile_picture', $request)) {
-        //     $profile_picture = $this->imageUploader->file($uploadedFile)->saveProfilePicture();
-        // }
+        $profile_picture = null;
         if ($uploadedFile = $request->file('profile_picture')) {
             $profile_picture = $this->imageUploader->file($uploadedFile)
                 ->saveProfilePicture();

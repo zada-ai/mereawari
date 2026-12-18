@@ -159,6 +159,15 @@ class FleetDriverController extends BaseController
 
     public function store(Request $request)
     {
+        // Auto-fill owner_id & service_location_id when logged in as an Owner
+        if (auth()->user() && auth()->user()->owner()->exists()) {
+            $ownOwner = auth()->user()->owner;
+            $request->merge([
+                'owner_id' => $ownOwner->id,
+                'service_location_id' => $request->input('service_location_id') ?: $ownOwner->service_location_id,
+            ]);
+        }
+
         // Validate the incoming request
         $created_params = $request->validate([
             'name' => 'required',
