@@ -13,6 +13,10 @@ export default {
     logs: { type: Array, default: () => [] },
     stores_by_vertical: { type: Object, default: () => ({}) },
     verticals: { type: Object, default: () => ({}) },
+    default_vertical: { type: String, default: 'grocery' },
+    default_store_id: { type: [Number, String], default: '' },
+    is_admin: { type: Boolean, default: true },
+    back_url: { type: String, default: '' },
     api_base_url: { type: String, default: '' },
   },
   setup(props) {
@@ -21,11 +25,11 @@ export default {
 
     const form = ref({
       name: '',
-      vertical: 'grocery',
-      store_id: '',
+      vertical: props.default_vertical || 'grocery',
+      store_id: props.default_store_id || '',
       jk_business_id: '',
       jk_location_id: '',
-      jk_webhook_url: '',
+      jk_webhook_url: 'https://business.jadidkhata.com/api/mereswari/orders',
       auto_create_categories: true,
     });
 
@@ -132,7 +136,12 @@ export default {
 <template>
   <Layout>
     <Head title="Jadid Khata POS Integration" />
-    <PageHeader title="Jadid Khata POS Integration" pageTitle="Integrations" />
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <PageHeader title="Jadid Khata POS Integration" pageTitle="Integrations" />
+      <a v-if="!is_admin && back_url" :href="back_url" class="btn btn-sm btn-soft-secondary">
+        &larr; Back to Store Portal
+      </a>
+    </div>
 
     <div v-if="revealedCreds" class="alert alert-success border-success">
       <div class="d-flex justify-content-between align-items-start mb-2">

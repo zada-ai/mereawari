@@ -97,8 +97,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         });
         Route::get('/my-franchiser-referrals', [\App\Http\Controllers\OwnerDashBoardController::class, 'myFranchiserReferrals'])->name('owner.myFranchiserReferrals');
 
-        // Jadid Khata POS Integration Admin UI
-        Route::prefix('jadid-khata-connections')->middleware('permission:general-settings-view')->group(function () {
+        // Jadid Khata POS Integration (Super Admin monitors all; Store Owners manage their own stores)
+        Route::prefix('jadid-khata-connections')->group(function () {
             Route::get('/', [\App\Http\Controllers\Web\Admin\JadidKhataConnectionController::class, 'index'])->name('jadid-khata.index');
             Route::post('/', [\App\Http\Controllers\Web\Admin\JadidKhataConnectionController::class, 'store'])->name('jadid-khata.store');
             Route::patch('/{connection}', [\App\Http\Controllers\Web\Admin\JadidKhataConnectionController::class, 'update'])->name('jadid-khata.update');

@@ -212,6 +212,7 @@ export default {
         { href: '/pharmacy-delivery/store/payout', label: 'Payout', icon: 'ri-bank-card-line', enabled: this.canEditPayout },
         { href: '/pharmacy-delivery/store/documents', label: 'Documents', icon: 'ri-file-list-3-line', enabled: this.canManageOwnerDocuments || this.canManageBranchDocuments },
         { href: '/pharmacy-delivery/store/team', label: 'Team', icon: 'ri-team-line', enabled: this.canManageStaff },
+        { href: '/jadid-khata-connections', label: 'Jadid Khata POS', icon: 'ri-links-line', enabled: true },
       ];
     },
     mobileNavItems() {

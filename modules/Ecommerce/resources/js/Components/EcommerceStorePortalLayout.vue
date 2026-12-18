@@ -57,6 +57,7 @@ export default {
         { href: '/ecommerce/store/payout', label: 'Payout', icon: 'ri-bank-card-line', enabled: Boolean(p.canEditPayout) },
         { href: '/ecommerce/store/documents', label: 'Documents', icon: 'ri-file-list-3-line', enabled: Boolean(p.canManageOwnerDocuments || p.canManageBranchDocuments) },
         { href: '/ecommerce/store/team', label: 'Team', icon: 'ri-team-line', enabled: Boolean(p.canManageStaff) },
+        { href: '/jadid-khata-connections', label: 'Jadid Khata POS', icon: 'ri-links-line', enabled: true },
       ];
     },
     mobileNavItems() {

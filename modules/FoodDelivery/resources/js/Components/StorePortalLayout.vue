@@ -206,6 +206,7 @@ export default {
         { href: '/food-delivery/store/profile', label: 'Profile', icon: 'ri-settings-3-line', enabled: this.canManageBranchProfile && Boolean(this.currentStore) },
         { href: '/food-delivery/store/documents', label: 'Documents', icon: 'ri-file-list-3-line', enabled: this.canManageOwnerDocuments || this.canManageBranchDocuments },
         { href: '/food-delivery/store/team', label: 'Team', icon: 'ri-team-line', enabled: this.canManageStaff },
+        { href: '/jadid-khata-connections', label: 'Jadid Khata POS', icon: 'ri-links-line', enabled: true },
       ];
     },
     firebaseConfigResolved() {
