@@ -39,6 +39,7 @@ export default {
     default_country_id: Number, // Ensure this is provided from the parent component or initialized    
     preferences: Object,
     franchise_owner: Array,
+    logged_in_franchise: { type: Object, default: null },
     
   },
   setup(props) {
@@ -51,7 +52,7 @@ export default {
 
     const form = useForm({
       name: props.driver ? props.driver.name || "" : "",
-      service_location_id: props.driver ? props.driver.service_location_id || "" : "",
+      service_location_id: props.driver ? props.driver.service_location_id || "" : (props.logged_in_franchise?.service_location_id || ""),
       mobile: props.driver ? props.driver.mobile || "" : "",
       email: props.driver ? props.driver.email || "" : "",
       gender: props.driver ? props.driver.gender || "" : "",
@@ -67,7 +68,7 @@ export default {
       password: props.driver ? props.driver.password || "" : "",
       confirm_password: props.driver ? props.driver.password || "" : "",
       preference: props.driver ? props.driver.preference || [] : [],
-      franchise_owner_id: props.driver ? props.driver.franchise_owner_id || "" : "",
+      franchise_owner_id: props.logged_in_franchise?.id || (props.driver ? props.driver.franchise_owner_id || "" : ""),
     });
     const validationRules = {
       name: { required: true },
@@ -126,7 +127,11 @@ onMounted(() => {
   });
 
   watch(() => form.service_location_id, (newServiceLocationId, oldServiceLocationId) => {
-    // Reset vehicle type when transport type changes
+    if (props.logged_in_franchise?.id) {
+      form.franchise_owner_id = props.logged_in_franchise.id;
+      return;
+    }
+    // Reset franchise owner when service location changes (admin view)
     form.franchise_owner_id = "";
     fetchFranchiseOwners();
   });
@@ -318,7 +323,7 @@ onMounted(() => {
                       <span v-for="(error, index) in errors.service_location_id" :key="index" class="text-danger">{{ error }}</span>
                     </div>
                   </div>
-                  <div class="col-sm-6">
+                  <div class="col-sm-6" v-if="!logged_in_franchise">
                     <div class="mb-3">
                       <label for="franchise_owner_id" class="form-label">{{$t("select_franchise_owner")}}
                         <span class="text-danger">*</span>

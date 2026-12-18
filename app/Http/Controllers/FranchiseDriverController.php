@@ -125,6 +125,18 @@ class FranchiseDriverController extends BaseController
             $preferences = Preference::orderBy('created_at','DESC')->active()->get();
         }
 
+        $loggedInFranchise = null;
+        if (auth()->user() && auth()->user()->hasRole('franchise_owner')) {
+            $ownFranchise = Franchise::where('user_id', auth()->id())->first();
+            if ($ownFranchise) {
+                $loggedInFranchise = [
+                    'id' => $ownFranchise->id,
+                    'name' => $ownFranchise->name,
+                    'service_location_id' => $ownFranchise->service_location_id,
+                ];
+            }
+        }
+
         return Inertia::render('pages/franchise_drivers/approved_drivers/create', [
             'serviceLocations'=> $serviceLocations,
             'vehicleTypes'=> $vehicleTypes,
@@ -135,11 +147,20 @@ class FranchiseDriverController extends BaseController
             'default_flag'=>$default_flag,
             'default_country_id'=>$default_country_id,
             'preferences' => $preferences,
-            'franchise_owner'=> $franchise_owner
+            'franchise_owner'=> $franchise_owner,
+            'logged_in_franchise' => $loggedInFranchise,
         ]);
     }
     public function store(Request $request)
     {
+        // Auto-assign logged-in franchise owner when a franchise creates a driver
+        if (auth()->user() && auth()->user()->hasRole('franchise_owner')) {
+            $ownFranchise = Franchise::where('user_id', auth()->id())->first();
+            if ($ownFranchise) {
+                $request->merge(['franchise_owner_id' => $ownFranchise->id]);
+            }
+        }
+
         // Validate the incoming request
         $created_params = $request->validate([
             'name' => 'required',
@@ -162,8 +183,9 @@ class FranchiseDriverController extends BaseController
         // Hash the password
         $created_params['password'] = bcrypt($request->input('password'));
     
-        // Set other parameters
-        $created_params['active'] = true;
+        // Newly created drivers start offline until they go online in the Driver app
+        $created_params['active'] = false;
+        $profile_picture = null;
         if ($uploadedFile = $request->file('profile_picture')) {
             $profile_picture = $this->imageUploader->file($uploadedFile)
                 ->saveProfilePicture();
@@ -207,8 +229,10 @@ class FranchiseDriverController extends BaseController
         $driver->driverWallet()->create(['amount_added'=>0]);
         $driver->user->rewardPoint()->create(['amount'=>0]);
 
-        foreach (json_decode($request->preference) as $key => $price) {
-            $driver->preference()->create([ 'preference_id' => $price['preference_id'],]);
+        foreach ((json_decode($request->preference, true) ?: []) as $price) {
+            if (! empty($price['preference_id'])) {
+                $driver->preference()->create(['preference_id' => $price['preference_id']]);
+            }
         }
 
        // Create drivers vehicle data 
@@ -285,6 +309,18 @@ class FranchiseDriverController extends BaseController
         }
 
 
+        $loggedInFranchise = null;
+        if (auth()->user() && auth()->user()->hasRole('franchise_owner')) {
+            $ownFranchise = Franchise::where('user_id', auth()->id())->first();
+            if ($ownFranchise) {
+                $loggedInFranchise = [
+                    'id' => $ownFranchise->id,
+                    'name' => $ownFranchise->name,
+                    'service_location_id' => $ownFranchise->service_location_id,
+                ];
+            }
+        }
+
 // dd($driver->getProfilePictureAttribute());
         return Inertia::render(
             'pages/franchise_drivers/approved_drivers/create', ['countries'=>$result['data'],
@@ -297,7 +333,8 @@ class FranchiseDriverController extends BaseController
             'preferences' => $preferences,
             'app_for'=>env("APP_FOR"),
             'selected_vehicle_type'=>$selected_vehicle_type,
-            'default_country_id'=>$default_country_id]
+            'default_country_id'=>$default_country_id,
+            'logged_in_franchise' => $loggedInFranchise]
         );
     }
 

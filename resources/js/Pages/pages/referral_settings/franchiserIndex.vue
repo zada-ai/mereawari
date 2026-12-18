@@ -72,7 +72,7 @@ export default {
 
         if (response.status === 200) {
           successMessage.value = t('referral_settings_updated_successfully');
-          router.get('/franchiser-referral-settings');
+          router.get(window.location.pathname + window.location.search);
         } else {
           alertMessage.value = t('failed_to_update_referral_settings');
         }
