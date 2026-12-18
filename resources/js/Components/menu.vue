@@ -1125,6 +1125,12 @@ export default {
             </ul>
           </div>
         </li>
+        <li class="nav-item" v-if="permissions.includes('general-settings-view')">
+          <Link href="/jadid-khata-connections" class="nav-link menu-link">
+            <i class="ri-links-line"></i>
+            <span>Jadid Khata POS</span>
+          </Link>
+        </li>
         <li class="nav-item" v-if="showWhatsAppMenu">
           <a class="nav-link menu-link" href="#whatsapp" data-bs-toggle="collapse" role="button"
             aria-expanded="false" aria-controls="whatsapp">

@@ -96,6 +96,15 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
             Route::get('/', [\App\Http\Controllers\SettingController::class, 'franchiserReferralTracking'])->name('settings.franchiserTracking');
         });
         Route::get('/my-franchiser-referrals', [\App\Http\Controllers\OwnerDashBoardController::class, 'myFranchiserReferrals'])->name('owner.myFranchiserReferrals');
+
+        // Jadid Khata POS Integration Admin UI
+        Route::prefix('jadid-khata-connections')->middleware('permission:general-settings-view')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Web\Admin\JadidKhataConnectionController::class, 'index'])->name('jadid-khata.index');
+            Route::post('/', [\App\Http\Controllers\Web\Admin\JadidKhataConnectionController::class, 'store'])->name('jadid-khata.store');
+            Route::patch('/{connection}', [\App\Http\Controllers\Web\Admin\JadidKhataConnectionController::class, 'update'])->name('jadid-khata.update');
+            Route::post('/{connection}/rotate', [\App\Http\Controllers\Web\Admin\JadidKhataConnectionController::class, 'rotateSecret'])->name('jadid-khata.rotate');
+            Route::delete('/{connection}', [\App\Http\Controllers\Web\Admin\JadidKhataConnectionController::class, 'destroy'])->name('jadid-khata.destroy');
+        });
     });
 
     // Public Franchiser QR / Driver registration link (guest-accessible)
