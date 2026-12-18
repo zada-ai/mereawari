@@ -1475,9 +1475,24 @@ class SettingController extends BaseController
         $enable_franchiser_referral_condition_by_earning_value = $enable_franchiser_referral_condition_by_earning && $enable_franchiser_referral_condition_by_earning->value === "1";
         $enable_franchiser_referral_earnings_value = $enable_franchiser_referral_earnings && $enable_franchiser_referral_earnings->value === "1";
 
-        // Get currency settings
+        // Resolve currency from selected zone's ServiceLocation when a zone is selected (ZoneWise)
         $currency_code = get_settings('currency_code');
         $currency_symbol = get_settings('currency_symbol');
+        $zwZoneId = trim((string) request()->query('zone_id', ''));
+        if ($zwZoneId === '' && class_exists(\App\ZoneWise\ZoneContext::class)) {
+            $zwZoneId = (string) (\App\ZoneWise\ZoneContext::get()->editZone() ?? '');
+        }
+        if ($zwZoneId !== '') {
+            $zwZone = \App\Models\Admin\Zone::with('serviceLocation')->find($zwZoneId);
+            if ($zwZone && $zwZone->serviceLocation) {
+                if (! empty($zwZone->serviceLocation->currency_code)) {
+                    $currency_code = $zwZone->serviceLocation->currency_code;
+                }
+                if (! empty($zwZone->serviceLocation->currency_symbol)) {
+                    $currency_symbol = $zwZone->serviceLocation->currency_symbol;
+                }
+            }
+        }
 
         return Inertia::render('pages/referral_settings/franchiserIndex', [
             'enable_franchiser_referral_earnings' => $enable_franchiser_referral_earnings_value,
@@ -1620,9 +1635,24 @@ class SettingController extends BaseController
             ];
         });
 
-        // Get currency settings
+        // Resolve currency from selected zone's ServiceLocation when a zone is selected (ZoneWise)
         $currency_code = get_settings('currency_code');
         $currency_symbol = get_settings('currency_symbol');
+        $zwZoneId = trim((string) request()->query('zone_id', ''));
+        if ($zwZoneId === '' && class_exists(\App\ZoneWise\ZoneContext::class)) {
+            $zwZoneId = (string) (\App\ZoneWise\ZoneContext::get()->editZone() ?? '');
+        }
+        if ($zwZoneId !== '') {
+            $zwZone = \App\Models\Admin\Zone::with('serviceLocation')->find($zwZoneId);
+            if ($zwZone && $zwZone->serviceLocation) {
+                if (! empty($zwZone->serviceLocation->currency_code)) {
+                    $currency_code = $zwZone->serviceLocation->currency_code;
+                }
+                if (! empty($zwZone->serviceLocation->currency_symbol)) {
+                    $currency_symbol = $zwZone->serviceLocation->currency_symbol;
+                }
+            }
+        }
 
         return Inertia::render('pages/referral_settings/franchiserTracking', [
             'franchisers' => $franchiserStats,
