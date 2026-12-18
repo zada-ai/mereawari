@@ -2667,7 +2667,15 @@ class DriverManagementController extends BaseController
         // New drivers start offline until they toggle online in the Driver app
         $created_params['active'] = false;
 
+        if ($this->checkEmailExists($request->email)) {
+            return redirect()->back()->withInput()->with('error', 'Provided email has already been taken.');
+        }
+        if ($this->checkMobileExists($request->mobile)->getData()->exists) {
+            return redirect()->back()->withInput()->with('error', 'Provided mobile number has already been taken.');
+        }
+
         // Handle the profile picture upload
+        $profile_picture = null;
         if ($uploadedFile = $request->file('profile_picture')) {
             $profile_picture = $this->imageUploader->file($uploadedFile)
                 ->saveProfilePicture();

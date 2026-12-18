@@ -98,6 +98,10 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
         Route::get('/my-franchiser-referrals', [\App\Http\Controllers\OwnerDashBoardController::class, 'myFranchiserReferrals'])->name('owner.myFranchiserReferrals');
     });
 
+    // Public Franchiser QR / Driver registration link (guest-accessible)
+    Route::get('/franchiser-driver/create', [\App\Http\Controllers\DashBoardController::class, 'drivercreate'])->name('driver-add');
+    Route::post('/storedriver', [\App\Http\Controllers\DriverManagementController::class, 'storedriver'])->name('store-franchiser');
+
     Route::get('/status', function() {
         return response()->json(['status' => 'Application is running']);
     });

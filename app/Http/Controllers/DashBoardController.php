@@ -800,4 +800,34 @@ class DashBoardController extends BaseController
 
         return response()->json(['activities' => array_values($events)]);
     }
+
+    public function drivercreate(\Illuminate\Http\Request $request)
+    {
+        $ownerId = $request->query('ref');
+
+        $owner = \App\Models\Admin\Owner::with('user')->where('id', $ownerId)->first();
+        if (! $owner) {
+            return response('Invalid or expired franchiser referral link.', 404);
+        }
+
+        $serviceLocations = \App\Models\Admin\ServiceLocation::active()->get();
+        $vehicleTypes = \App\Models\Admin\VehicleType::where('active', true)->get();
+        $driver = null;
+
+        $countries = \App\Models\Country::active()->get();
+        $default_country = \App\Models\Country::active()
+            ->where('code', get_settings('default_country_code_for_mobile_app'))
+            ->first();
+
+        return view('driver_create', [
+            'serviceLocations' => $serviceLocations,
+            'vehicleTypes' => $vehicleTypes,
+            'driver' => $driver,
+            'owner' => $owner,
+            'countries' => $countries,
+            'default_dial_code' => $default_country->dial_code ?? '',
+            'default_flag' => $default_country->flag ?? '',
+            'default_country_id' => $default_country->id ?? null,
+        ]);
+    }
 }

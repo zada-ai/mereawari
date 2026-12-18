@@ -63,8 +63,10 @@ export default {
         const deleteItemId = ref(null);
         const { t } = useI18n();
 
+        const windowOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+
         const copyToClipboard = (id) => {
-        const qrLink = `https://mereswari.com/franchiser-driver/create?ref=${id}`;
+        const qrLink = `${windowOrigin}/franchiser-driver/create?ref=${id}`;
 
         navigator.clipboard.writeText(qrLink).then(() => {
             alert("QR Code link copied to clipboard!");
@@ -73,7 +75,8 @@ export default {
         });
         };
         const downloadQR = (id) => {
-            const imageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://mereswari.com/franchiser-driver/create?ref=${id}`;
+            const targetUrl = `${windowOrigin}/franchiser-driver/create?ref=${id}`;
+            const imageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(targetUrl)}`;
 
             const img = new Image();
             img.crossOrigin = "anonymous"; // Bypass CORS issues
@@ -247,7 +250,8 @@ export default {
             editData,
             viewOwnerDocument,
             rightOffcanvas,
-            editPassData
+            editPassData,
+            windowOrigin
         };
     },
     computed: {
@@ -319,7 +323,7 @@ export default {
                                         <td>{{ result.company_name }}</td>
                                         <td>
                                             <img 
-                                              :src="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://mereswari.com/franchiser-driver/create?ref=' + result.id" 
+                                              :src="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(windowOrigin + '/franchiser-driver/create?ref=' + result.id)" 
                                               :alt="'QR Code for ' + result.id" 
                                               ref="qrImage"
                                             />

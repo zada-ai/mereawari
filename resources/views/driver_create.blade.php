@@ -60,7 +60,7 @@
                                     <label class="form-label">Mobile <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <button class="btn btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                            <span class="ms-2 country-codeno">+92</span>
+                                            <span class="ms-2 country-codeno">{{ $default_dial_code ?: '+92' }}</span>
                                         </button>
                                         <input type="text" class="form-control" name="mobile" placeholder="Enter Number">
                                     </div>
@@ -82,7 +82,7 @@
                             </div>
 
                     
-                        <input type="hidden" name="country" value="{{ $owner->user->country }}">
+                        <input type="hidden" name="country" value="{{ optional($owner->user)->country ?? $default_country_id }}">
                             <div class="col-sm-6">
                                 <div class="mb-3">
                                     <label for="email" class="form-label">Email <span class="text-danger">*</span></label>

@@ -173,9 +173,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
     // Mock location detections
     Route::middleware(['permission:view-approval-pending-drivers'])->get('/mock-location-detections', [\App\Http\Controllers\MockLocationDetectionController::class, 'index'])->name('mock-location-detections');
 
-    // Franchise driver routes
-    Route::get('/franchiser-driver/create', [DriverManagementController::class, 'franchiseapprovedDriverIndex'])->name('driver-add');
-    Route::post('/storedriver', [DriverManagementController::class, 'storedriver'])->name('store-franchiser');
+    // Franchise driver routes (public /franchiser-driver/create and /storedriver live in routes/web.php)
     Route::get('/approved-franchise-driver', [DriverManagementController::class, 'franchiseapprovedDriverIndex'])->name('franchise.approveddriver.Index');
     Route::get('/unapproved-franchise-driver', [DriverManagementController::class, 'pendingDriverIndex'])->name('unpendingdriver.indexIndex');
 
