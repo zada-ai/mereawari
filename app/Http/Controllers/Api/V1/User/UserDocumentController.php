@@ -98,7 +98,12 @@ class UserDocumentController extends OnlineOfflineController
 
         $created_params['document_status'] =DriverDocumentStatus::UPLOADED_AND_WAITING_FOR_APPROVAL;
 
-        $document_exists = $user->userDocumentDetail()->where('document_id', $request->document_id)->exists();
+        $existing_doc = $user->userDocumentDetail()->where('document_id', $request->document_id)->first();
+        $document_exists = (bool) $existing_doc;
+
+        if ($request->filled('identify_number') && \App\Support\UniqueIdentityGuard::identifyNumberExists('user_documents', $request->input('identify_number'), $existing_doc->id ?? null)) {
+            $this->throwCustomException('This CNIC / ID number is already registered with another user.');
+        }
 
         if ($document_exists) {
             $created_params['document_status'] =DriverDocumentStatus::REUPLOADED_AND_WAITING_FOR_APPROVAL;

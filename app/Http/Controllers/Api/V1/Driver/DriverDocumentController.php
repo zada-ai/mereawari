@@ -191,6 +191,9 @@ class DriverDocumentController extends OnlineOfflineController
             if ($document_exists) {
                 $created_params['document_status'] = DriverDocumentStatus::REUPLOADED_AND_WAITING_FOR_APPROVAL;
             }
+            if ($request->filled('identify_number') && \App\Support\UniqueIdentityGuard::identifyNumberExists('driver_documents', $request->input('identify_number'), $document_exists->id ?? null)) {
+                $this->throwCustomException('This CNIC / Vehicle Registration number is already registered with another driver.');
+            }
             $driver_id = auth()->user()->driver->id;
 
             $driver = auth()->user()->driver;

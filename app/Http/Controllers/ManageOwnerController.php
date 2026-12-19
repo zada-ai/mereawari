@@ -785,6 +785,11 @@ class ManageOwnerController extends BaseController
                     'identify_number.unique' => 'This identify number is already used by another document.',
                 ]
             );
+            if (\App\Support\UniqueIdentityGuard::identifyNumberExists('owner_documents', $request->input('identify_number'), $owner_documents->id ?? null)) {
+                return response()->json([
+                    'errors' => ['identify_number' => ['This CNIC / ID number is already registered with another owner.']],
+                ], 422);
+            }
         }
 
         if ($request->expiry_date != null) {

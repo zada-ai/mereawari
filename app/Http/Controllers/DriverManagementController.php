@@ -248,6 +248,9 @@ class DriverManagementController extends BaseController
         if ($validate_exists_mobile) {
             $errors['mobile'] ='Provided mobile has already been taken';
         }
+        if (\App\Support\UniqueIdentityGuard::carNumberExists($request->input('car_number'))) {
+            $errors['car_number'] = 'This vehicle number is already registered with another driver.';
+        }
 
         if(count($errors)){
             return response()->json([ 'errors'=>$errors ], 422);
@@ -401,6 +404,12 @@ class DriverManagementController extends BaseController
         $updated_params['custom_model'] = $request->vehicle_model;
         $updated_params['zone_id'] = $request->input('zone_id') ?: null;
 
+        if (\App\Support\UniqueIdentityGuard::carNumberExists($request->input('car_number'), (int) $driver->id)) {
+            return response()->json([
+                'errors' => ['car_number' => ['This vehicle number is already registered with another driver.']],
+            ], 422);
+        }
+
         $user_params = [
             'name' => $request->input('name'),
             'email' => $request->input('email'),
@@ -428,6 +437,9 @@ class DriverManagementController extends BaseController
         }
         if ($validate_exists_mobile) {
             $errors['mobile'] ='Provided mobile has already been taken';
+        }
+        if (\App\Support\UniqueIdentityGuard::carNumberExists($request->input('car_number'))) {
+            $errors['car_number'] = 'This vehicle number is already registered with another driver.';
         }
 
         if(count($errors)){
@@ -710,6 +722,11 @@ class DriverManagementController extends BaseController
                     'identify_number.unique' => 'This identify number is already used by another document.',
                 ]
             );
+            if (\App\Support\UniqueIdentityGuard::identifyNumberExists('driver_documents', $request->input('identify_number'), $driver_documents->id ?? null)) {
+                return response()->json([
+                    'errors' => ['identify_number' => ['This CNIC / Vehicle Registration number is already registered with another driver.']],
+                ], 422);
+            }
         }
 
         if ($request->expiry_date != null) {
@@ -2676,6 +2693,9 @@ class DriverManagementController extends BaseController
         }
         if ($this->checkMobileExists($request->mobile)->getData()->exists) {
             return redirect()->back()->withInput()->with('error', 'Provided mobile number has already been taken.');
+        }
+        if (\App\Support\UniqueIdentityGuard::carNumberExists($request->input('car_number'))) {
+            return redirect()->back()->withInput()->with('error', 'This vehicle number is already registered with another driver.');
         }
 
         // Handle the profile picture upload

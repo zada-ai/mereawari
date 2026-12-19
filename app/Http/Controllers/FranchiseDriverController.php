@@ -201,6 +201,9 @@ class FranchiseDriverController extends BaseController
         if ($validate_exists_mobile) {
             $errors['mobile'] ='Provided mobile has already been taken';
         }
+        if (\App\Support\UniqueIdentityGuard::carNumberExists($request->input('car_number'))) {
+            $errors['car_number'] = 'This vehicle number is already registered with another driver.';
+        }
     
         if(count($errors)){
             return response()->json([ 'errors'=>$errors ], 422);
@@ -386,6 +389,9 @@ class FranchiseDriverController extends BaseController
         }
         if ($validate_exists_mobile) {
             $errors['mobile'] ='Provided mobile has already been taken';
+        }
+        if (\App\Support\UniqueIdentityGuard::carNumberExists($request->input('car_number'), (int) $driver->id)) {
+            $errors['car_number'] = 'This vehicle number is already registered with another driver.';
         }
     
         if(count($errors)){

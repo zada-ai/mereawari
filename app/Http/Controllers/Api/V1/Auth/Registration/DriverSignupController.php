@@ -116,6 +116,10 @@ class DriverSignupController extends LoginController
             $this->throwCustomException('Provided mobile has already been taken');
         }
 
+        if ($request->filled('car_number') && \App\Support\UniqueIdentityGuard::carNumberExists($request->input('car_number'))) {
+            $this->throwCustomException('This vehicle number is already registered with another driver.');
+        }
+
         // Server-side proof that the caller owns the mobile number being registered.
         if (!app(OtpVerificationService::class)->verifyMobileForRequest($request, (string) $mobile)) {
             $this->throwCustomException('Mobile number is not verified. Please verify the OTP first.');
@@ -270,6 +274,10 @@ class DriverSignupController extends LoginController
 
         if ($validate_exists_mobile) {
             $this->throwCustomException('Provided mobile has already been taken');
+        }
+
+        if ($request->filled('car_number') && \App\Support\UniqueIdentityGuard::carNumberExists($request->input('car_number'))) {
+            $this->throwCustomException('This vehicle number is already registered with another driver.');
         }
 
         return $this->respondSuccess(null, 'mobile_validated');
@@ -520,6 +528,10 @@ if ($request->has('mobile') && $request->has('email')) {
 
         if ($validate_exists_mobile) {
             $this->throwCustomException('Provided mobile has already been taken');
+        }
+
+        if ($request->filled('car_number') && \App\Support\UniqueIdentityGuard::carNumberExists($request->input('car_number'))) {
+            $this->throwCustomException('This vehicle number is already registered with another driver.');
         }
 
         // Server-side proof that the caller owns the mobile number being registered.
