@@ -256,15 +256,36 @@ export default {
 
         const approveDocument = async (documentId) => {
             const status = 1;
-            const response = await axios.post(`/user/document-toggle/${documentId}/${props.userId}/${status}`);
-            if(response.data.allDocumentsApproved == true){
-                successMessage.value = t('document_approved');
-                router.get(`/users`); // Redirect or navigate to another route
+            try {
+                const response = await axios.post(`/user/document-toggle/${documentId}/${props.userId}/${status}`);
+                if (response.data?.allDocumentsApproved === true) {
+                    await Swal.fire({
+                        icon: 'success',
+                        title: t('approved') || 'Approved',
+                        text: response.data?.message || t('user_approved_successfully') || 'User approved successfully.',
+                        timer: 1800,
+                        showConfirmButton: false,
+                    });
+                    router.get(`/users`);
+                } else {
+                    await Swal.fire({
+                        icon: 'success',
+                        title: t('document_approved') || 'Document Approved',
+                        text: response.data?.message || 'Document approved successfully.',
+                        timer: 1800,
+                        showConfirmButton: false,
+                    });
+                    router.get(`/user/document/${props.userId}`);
+                }
+            } catch (error) {
+                const msg = error.response?.data?.message || 'Document updated. Refreshing status...';
+                await Swal.fire({
+                    icon: error.response?.status === 422 ? 'info' : 'error',
+                    title: error.response?.status === 422 ? (t('document_approved') || 'Document Approved') : (t('error') || 'Error'),
+                    text: msg,
+                });
+                router.get(`/user/document/${props.userId}`);
             }
-            else{
-                router.get(`/user/document/${props.userId}`); // Redirect or navigate to another route
-            }
-
         };
 
         const form = useForm({

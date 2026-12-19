@@ -556,10 +556,11 @@ class UserDocumentController extends Controller
         // }
         if ($neededDoc != $uploadedDoc) {
             return response()->json([
-                'status' => 'failure',
-                'message' => 'Required documents are missing.',
+                'status' => 'partial',
+                'allDocumentsApproved' => false,
+                'message' => 'Document updated. Some required documents are still pending upload.',
                 'redirect' => 'approved-users/document/'.$user->id
-            ], 422);
+            ], 200);
         }
 
         if($status==1)
