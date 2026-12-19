@@ -111,6 +111,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session')])->group(fun
     Route::get('/franchiser-driver/create', [\App\Http\Controllers\DashBoardController::class, 'drivercreate'])->name('driver-add');
     Route::post('/storedriver', [\App\Http\Controllers\DriverManagementController::class, 'storedriver'])->name('store-franchiser');
 
+    // Public Front-End Original Store Self-Registration Form (controlled by per-module Admin settings toggles)
+    Route::get('/register-store', function () {
+        return view('store_register');
+    })->name('store.self-register');
+
     Route::get('/status', function() {
         return response()->json(['status' => 'Application is running']);
     });

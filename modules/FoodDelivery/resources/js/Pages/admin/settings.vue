@@ -408,10 +408,18 @@ export default {
                 </div>
                 <div class="settings-row">
                   <div class="settings-row-label">
-                    <label>Store self-registration</label>
-                    <small class="text-muted">Not available in MVP — onboard restaurants from Admin → Stores. Self-signup will ship in a later release.</small>
+                    <label for="allow_store_self_registration">Store self-registration</label>
+                    <small class="text-muted">Allow restaurants to register directly from the public front-end form (<a href="/register-store?vertical=food_delivery" target="_blank">/register-store?vertical=food_delivery</a>).</small>
                   </div>
-                  <span class="badge bg-secondary-subtle text-secondary">Coming soon</span>
+                  <div class="form-check form-switch mb-0">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      id="allow_store_self_registration"
+                      v-model="form.allow_store_self_registration"
+                      :disabled="app_for === 'demo'"
+                    />
+                  </div>
                 </div>
               </div>
 

@@ -42,8 +42,27 @@ class RegisterController extends Controller
         'ecommerce' => 'ecommerce',
     ];
 
+    private const SELF_REG_SETTING_KEYS = [
+        'food_delivery' => 'allow_store_self_registration',
+        'grocery' => 'allow_grocery_store_self_registration',
+        'pharmacy' => 'allow_pharmacy_store_self_registration',
+        'ecommerce' => 'allow_ecommerce_store_self_registration',
+    ];
+
+    public static function isVerticalSelfRegistrationEnabled(string $vertical): bool
+    {
+        $key = self::SELF_REG_SETTING_KEYS[$vertical] ?? null;
+        if (! $key || ! function_exists('get_settings')) {
+            return true;
+        }
+
+        $val = get_settings($key);
+
+        return in_array((string) $val, ['1', 'true', 'on'], true) || $val === true || $val === 1;
+    }
+
     /**
-     * Public dropdown options for the mobile Vendor Registration form.
+     * Public dropdown options for the mobile & web Vendor Registration form.
      * GET /api/v1/store-portal/register-options
      */
     public function options(): JsonResponse
@@ -74,10 +93,10 @@ class RegisterController extends Controller
         return response()->json([
             'success' => true,
             'verticals' => [
-                ['key' => 'food_delivery', 'label' => 'Food Delivery'],
-                ['key' => 'grocery', 'label' => 'Grocery'],
-                ['key' => 'pharmacy', 'label' => 'Pharmacy'],
-                ['key' => 'ecommerce', 'label' => 'Ecommerce'],
+                ['key' => 'food_delivery', 'label' => 'Food Delivery', 'enabled' => self::isVerticalSelfRegistrationEnabled('food_delivery')],
+                ['key' => 'grocery', 'label' => 'Grocery', 'enabled' => self::isVerticalSelfRegistrationEnabled('grocery')],
+                ['key' => 'pharmacy', 'label' => 'Pharmacy', 'enabled' => self::isVerticalSelfRegistrationEnabled('pharmacy')],
+                ['key' => 'ecommerce', 'label' => 'Ecommerce', 'enabled' => self::isVerticalSelfRegistrationEnabled('ecommerce')],
             ],
             'countries' => $countries,
             'service_locations' => $serviceLocations,
@@ -113,6 +132,13 @@ class RegisterController extends Controller
                 'message' => 'Invalid vertical. Allowed: food_delivery, grocery, pharmacy, ecommerce.',
                 'errors' => ['vertical' => ['Allowed values: food_delivery, grocery, pharmacy, ecommerce.']],
             ], 422);
+        }
+
+        if (! self::isVerticalSelfRegistrationEnabled($vertical)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Store self-registration is currently disabled for this module by administrator.',
+            ], 403);
         }
 
         $validated = $request->validate([
