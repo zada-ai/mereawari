@@ -122,6 +122,11 @@ export default {
             {{ loading ? 'Signing in…' : 'Sign in to portal' }}
           </SpButton>
         </form>
+
+        <div class="text-center mt-3 pt-3 border-top" style="font-size: 0.92rem;">
+          <span class="text-muted">Not yet registered?</span>
+          <a href="/register-store" class="fw-semibold ms-1 text-primary text-decoration-none">Register your store &rarr;</a>
+        </div>
       </div>
     </section>
   </div>

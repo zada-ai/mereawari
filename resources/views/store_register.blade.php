@@ -6,6 +6,15 @@
     <title>Store Registration — {{ get_settings('app_name') ?: config('app.name', 'MereSwari') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @php
+        $googleMapKey = '';
+        if (function_exists('get_map_settings')) {
+            $googleMapKey = trim((string) (get_map_settings('google_map_key') ?: get_map_settings('google_map_key_for_distance_matrix')));
+        }
+    @endphp
+    @if($googleMapKey !== '')
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ urlencode($googleMapKey) }}&libraries=places" async defer></script>
+    @endif
     <style>
         body { background: #f4f6f9; }
         .reg-card { max-width: 780px; margin: 32px auto; border: 0; border-radius: 14px; box-shadow: 0 8px 30px rgba(15,23,42,0.08); }
@@ -20,7 +29,10 @@
                 <h4 class="mb-1 fw-bold">Register Your Store</h4>
                 <div class="small opacity-75">Create your official Store Owner account &amp; Store branch directly on {{ get_settings('app_name') ?: config('app.name', 'MereSwari') }}</div>
             </div>
-            <a href="/" class="btn btn-sm btn-outline-light">&larr; Home</a>
+            <div class="d-flex gap-2">
+                <a href="/store/login" class="btn btn-sm btn-light fw-semibold">Store Login</a>
+                <a href="/" class="btn btn-sm btn-outline-light">&larr; Home</a>
+            </div>
         </div>
 
         <div class="card-body p-4">
@@ -90,8 +102,9 @@
                         <select id="zone_id" class="form-select"></select>
                     </div>
                     <div class="col-md-12">
-                        <label class="form-label fw-semibold">Full Store Address <span class="text-danger">*</span></label>
-                        <input type="text" id="address" class="form-control" required placeholder="Shop #, Street, Area, City">
+                        <label class="form-label fw-semibold">Full Store Address (Google Verified) <span class="text-danger">*</span></label>
+                        <input type="text" id="address" class="form-control" required placeholder="Start typing your store address and select from Google suggestions..." autocomplete="off">
+                        <div class="form-text" id="addressHint">Select your exact address from Google suggestions to auto-fill verified coordinates.</div>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Latitude</label>
@@ -194,6 +207,38 @@
 
     form.classList.remove('d-none');
 
+    // Initialize Google Places Autocomplete for verified store address + coordinates
+    const initGooglePlaces = () => {
+        const addrInput = document.getElementById('address');
+        if (!addrInput || !window.google || !window.google.maps || !window.google.maps.places) {
+            return false;
+        }
+        const autocomplete = new window.google.maps.places.Autocomplete(addrInput, {
+            fields: ['formatted_address', 'geometry', 'name'],
+        });
+        autocomplete.addListener('place_changed', () => {
+            const place = autocomplete.getPlace();
+            if (place && place.geometry && place.geometry.location) {
+                addrInput.value = place.formatted_address || place.name || addrInput.value;
+                document.getElementById('latitude').value = place.geometry.location.lat().toFixed(6);
+                document.getElementById('longitude').value = place.geometry.location.lng().toFixed(6);
+                const hint = document.getElementById('addressHint');
+                if (hint) {
+                    hint.textContent = 'Google address verified and coordinates filled.';
+                    hint.className = 'form-text text-success fw-semibold';
+                }
+            }
+        });
+        return true;
+    };
+    if (!initGooglePlaces()) {
+        let tries = 0;
+        const timer = setInterval(() => {
+            tries++;
+            if (initGooglePlaces() || tries >= 25) clearInterval(timer);
+        }, 300);
+    }
+
     document.getElementById('btnGps').addEventListener('click', () => {
         if (!navigator.geolocation) {
             Swal.fire('Not Supported', 'GPS is not available in this browser.', 'warning');
@@ -250,11 +295,18 @@
                 return;
             }
 
-            await Swal.fire({
+            const result = await Swal.fire({
                 icon: 'success',
-                title: 'Store Registered!',
-                text: data.message || 'Your store account has been created successfully. Once approved by Admin, you can log in to your Store Portal.',
+                title: 'Store Registered Successfully!',
+                text: data.message || 'Your store account has been created. Log in to your Store Portal to get started.',
+                confirmButtonText: 'Go to Store Login →',
+                showCancelButton: true,
+                cancelButtonText: 'Stay Here',
             });
+            if (result.isConfirmed) {
+                window.location.href = '/store/login';
+                return;
+            }
             form.reset();
             syncDial();
             populateZones();
