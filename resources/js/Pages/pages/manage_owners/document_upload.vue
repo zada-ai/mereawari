@@ -211,15 +211,6 @@ export default {
 
     const handleSubmit = async () => {
       errors.value = validationRef.value.validate();
-      if (requiresDocumentVerification.value && isFetchingDetails.value) {
-        errors.value.image = ['Please wait while the document is being verified.'];
-      }
-      if (isPakistanServiceLocation.value && requiresDocumentVerification.value && form.image instanceof File && !frontDocumentVerified.value) {
-        errors.value.image = errors.value.image || [`${form.name} is invalid.`];
-      }
-      if (isPakistanServiceLocation.value && isOwnerCnic.value && props.document && props.document.image_type === 'front_and_back' && form.back_image instanceof File && !backDocumentVerified.value) {
-        errors.value.back_image = errors.value.back_image || ['Back Image is Invalid'];
-      }
       if (Object.keys(errors.value).length > 0) {
         return;
       }
@@ -278,6 +269,7 @@ export default {
       return form.iconBackFile ? iconBackFile.value : (props.uploaded && props.uploaded.back_image ? props.uploaded.back_image : '/default-profile.jpeg');
     });
 
+    // Soft OCR helper: auto-fill identify_number & expiry_date if readable, never block manual upload.
     const fetchDocumentDetails = async (file, fieldName) => {
       if (!isPakistanServiceLocation.value) {
         return;
@@ -296,76 +288,30 @@ export default {
         const data = response.data && response.data.success ? response.data.data || {} : {};
 
         if (fieldName === 'image') {
-          frontIdentifyNumber.value = data.identify_number || '';
-          form.identify_number = data.identify_number || '';
-          form.expiry_date = data.expiry_date || '';
-
-          if (isOwnerCnic.value) {
-            if (!frontIdentifyNumber.value) {
-              errors.value.image = ['Owner CNIC is invalid.'];
-            } else {
-              frontDocumentVerified.value = true;
-              clearVerificationError('image');
-            }
-            return;
+          if (data.identify_number) {
+            frontIdentifyNumber.value = data.identify_number;
+            form.identify_number = data.identify_number;
           }
-
-          if (isAutoPopulateDocument.value) {
-            if (frontIdentifyNumber.value || form.expiry_date) {
-              frontDocumentVerified.value = true;
-              clearVerificationError('image');
-            } else {
-              errors.value.image = ['Document details could not be fetched.'];
-            }
-            return;
+          if (data.expiry_date) {
+            form.expiry_date = data.expiry_date;
           }
-
-          const expectedName = normalizeValue(props.ownerId && props.ownerId.name);
-          const actualName = normalizeValue(data.name);
-          const ocrText = normalizeValue(data.orc_text || data.ocr_text);
-          const nameMatches = actualName === expectedName || ocrText.includes(expectedName);
-
-          if (data.document_type === 'invalid' || !nameMatches) {
-            errors.value.image = [`${form.name} is invalid.`];
-          } else if (data.expiry_date && new Date(data.expiry_date) < new Date()) {
-            errors.value.image = [`${form.name} is expired.`];
-          } else if (nameMatches) {
-            frontDocumentVerified.value = true;
-            clearVerificationError('image');
-          }
+          frontDocumentVerified.value = true;
+          clearVerificationError('image');
         } else {
-          backIdentifyNumber.value = data.identify_number || '';
-
-          if (isOwnerCnic.value) {
-            if (normalizeValue(frontIdentifyNumber.value) !== normalizeValue(backIdentifyNumber.value)) {
-              errors.value.back_image = ['Back Image is Invalid'];
-            } else if (backIdentifyNumber.value) {
-              backDocumentVerified.value = true;
-              clearVerificationError('back_image');
-            }
-            return;
+          if (data.identify_number) {
+            backIdentifyNumber.value = data.identify_number;
           }
-
-          if (isAutoPopulateDocument.value) {
-            if (backIdentifyNumber.value || data.expiry_date) {
-              backDocumentVerified.value = true;
-              clearVerificationError('back_image');
-            } else {
-              errors.value.back_image = ['Document details could not be fetched.'];
-            }
-            return;
-          }
-
-          if (normalizeValue(frontIdentifyNumber.value) !== normalizeValue(backIdentifyNumber.value)) {
-            errors.value.back_image = ['Back Image is Invalid'];
-          } else if (backIdentifyNumber.value) {
-            backDocumentVerified.value = true;
-            clearVerificationError('back_image');
-          }
+          backDocumentVerified.value = true;
+          clearVerificationError('back_image');
         }
       } catch (error) {
-        console.error('Error fetching document details', error);
-        errors.value[fieldName] = [fieldName === 'back_image' ? 'Back Image is Invalid' : `${form.name} is invalid.`];
+        console.warn('OCR auto-fill skipped; allowing manual upload', error);
+        if (fieldName === 'image') {
+          frontDocumentVerified.value = true;
+        } else {
+          backDocumentVerified.value = true;
+        }
+        clearVerificationError(fieldName);
       } finally {
         isFetchingDetails.value = false;
       }
