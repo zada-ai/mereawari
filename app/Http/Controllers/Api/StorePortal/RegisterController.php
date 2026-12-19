@@ -342,16 +342,20 @@ class RegisterController extends Controller
         $companyName = $validated['company_name'] ?? $validated['store_name'];
 
         if ($vertical === 'food_delivery') {
-            $autoApprove = (int) get_settings('food_auto_approve_store_owner') === 1;
+            $autoApproveOwner = (int) get_settings('food_auto_approve_store_owner') === 1;
+            $autoApproveBranch = $autoApproveOwner || (int) get_settings('food_auto_approve_store_branch') === 1;
             $owner = FoodStoreOwner::create([
                 'user_id' => $user->id,
                 'company_name' => $companyName,
-                'approve' => $autoApprove,
+                'approve' => $autoApproveOwner,
                 'active' => true,
-                'status' => $autoApprove ? 'approved' : 'pending',
+                'status' => $autoApproveOwner ? 'approved' : 'pending',
             ]);
 
             $store = FoodStore::create(array_merge($commonStore, [
+                'approve' => $autoApproveBranch,
+                'active' => $autoApproveBranch,
+                'status' => $autoApproveBranch ? 'approved' : 'pending',
                 'slug' => FoodStore::uniqueSlug($validated['store_name']),
                 'landmark' => $validated['landmark'] ?? null,
                 'phone' => $validated['store_phone'] ?? $validated['mobile'],
@@ -374,16 +378,20 @@ class RegisterController extends Controller
         }
 
         if ($vertical === 'grocery') {
-            $autoApprove = (int) get_settings('grocery_auto_approve_store_owner') === 1;
+            $autoApproveOwner = (int) get_settings('grocery_auto_approve_store_owner') === 1;
+            $autoApproveBranch = $autoApproveOwner || (int) get_settings('grocery_auto_approve_store_branch') === 1;
             $owner = GroceryStoreOwner::create([
                 'user_id' => $user->id,
                 'company_name' => $companyName,
-                'approve' => $autoApprove,
+                'approve' => $autoApproveOwner,
                 'active' => true,
-                'status' => $autoApprove ? 'approved' : 'pending',
+                'status' => $autoApproveOwner ? 'approved' : 'pending',
             ]);
 
             $store = GroceryStore::create(array_merge($commonStore, [
+                'approve' => $autoApproveBranch,
+                'active' => $autoApproveBranch,
+                'status' => $autoApproveBranch ? 'approved' : 'pending',
                 'slug' => GroceryStore::uniqueSlug($validated['store_name']),
                 'delivery_radius_km' => $validated['delivery_radius_km'] ?? 10,
                 'delivery_fee_type' => 'flat',
@@ -403,16 +411,20 @@ class RegisterController extends Controller
         }
 
         if ($vertical === 'pharmacy') {
-            $autoApprove = (int) get_settings('pharmacy_auto_approve_store_owner') === 1;
+            $autoApproveOwner = (int) get_settings('pharmacy_auto_approve_store_owner') === 1;
+            $autoApproveBranch = $autoApproveOwner || (int) get_settings('pharmacy_auto_approve_store_branch') === 1;
             $owner = PharmacyStoreOwner::create([
                 'user_id' => $user->id,
                 'company_name' => $companyName,
-                'approve' => $autoApprove,
+                'approve' => $autoApproveOwner,
                 'active' => true,
-                'status' => $autoApprove ? 'approved' : 'pending',
+                'status' => $autoApproveOwner ? 'approved' : 'pending',
             ]);
 
             $store = PharmacyStore::create(array_merge($commonStore, [
+                'approve' => $autoApproveBranch,
+                'active' => $autoApproveBranch,
+                'status' => $autoApproveBranch ? 'approved' : 'pending',
                 'slug' => PharmacyStore::uniqueSlug($validated['store_name']),
                 'delivery_radius_km' => $validated['delivery_radius_km'] ?? 10,
                 'delivery_fee_type' => 'flat',
@@ -432,16 +444,20 @@ class RegisterController extends Controller
         }
 
         // ecommerce
-        $autoApprove = (int) get_settings('ecommerce_auto_approve_store_owner') === 1;
+        $autoApproveOwner = (int) get_settings('ecommerce_auto_approve_store_owner') === 1;
+        $autoApproveBranch = $autoApproveOwner || (int) get_settings('ecommerce_auto_approve_store_branch') === 1;
         $owner = EcommerceStoreOwner::create([
             'user_id' => $user->id,
             'company_name' => $companyName,
-            'approve' => $autoApprove,
+            'approve' => $autoApproveOwner,
             'active' => true,
-            'status' => $autoApprove ? 'approved' : 'pending',
+            'status' => $autoApproveOwner ? 'approved' : 'pending',
         ]);
 
         $store = EcommerceStore::create(array_merge($commonStore, [
+            'approve' => $autoApproveBranch,
+            'active' => $autoApproveBranch,
+            'status' => $autoApproveBranch ? 'approved' : 'pending',
             'slug' => EcommerceStore::uniqueSlug($validated['store_name']),
         ]));
 

@@ -136,11 +136,16 @@ export default {
 <template>
   <Layout>
     <Head title="Jadid Khata POS Integration" />
-    <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
       <PageHeader title="Jadid Khata POS Integration" pageTitle="Integrations" />
-      <a v-if="!is_admin && back_url" :href="back_url" class="btn btn-sm btn-soft-secondary">
-        &larr; Back to Store Portal
-      </a>
+      <div v-if="!is_admin" class="d-flex gap-2">
+        <a v-if="back_url" :href="back_url" class="btn btn-sm btn-soft-secondary">
+          &larr; Back to Store Portal
+        </a>
+        <button type="button" class="btn btn-sm btn-soft-danger" @click="$inertia.post('/logout')">
+          Sign Out
+        </button>
+      </div>
     </div>
 
     <div v-if="revealedCreds" class="alert alert-success border-success">
