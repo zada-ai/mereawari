@@ -128,6 +128,9 @@ headerLogoUrl() {
                     <li class="nav-item">
                         <Link class="nav-link" :class="{ 'active': currentTab === '/contact' }" href="#contact">{{ headers.contact }}</Link>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/register-store">Register Store</a>
+                    </li>
                 </ul>
                 <div class="flex-shrink-0 me-3 d-none d-lg-block">
                     <ModuleLauncher variant="dark" />

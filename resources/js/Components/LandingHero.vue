@@ -49,7 +49,7 @@ const openLauncher = () => {
               {{ extra.cta_primary }}
               <i class="ri-arrow-right-line"></i>
             </button>
-            <a v-if="settings.vendor_url && extra.cta_vendor" :href="settings.vendor_url" class="landing-hero__btn landing-hero__btn--ghost">
+            <a v-if="settings.vendor_url && extra.cta_vendor" :href="settings.vendor_url === '/apply/vendor' ? '/register-store' : settings.vendor_url" class="landing-hero__btn landing-hero__btn--ghost">
               <i class="ri-store-2-line"></i>{{ extra.cta_vendor }}
             </a>
             <a v-if="settings.rider_url && extra.cta_rider" :href="settings.rider_url" class="landing-hero__btn landing-hero__btn--ghost">
