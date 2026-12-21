@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Mishwari Integration')
+@section('title', 'Mushwari Integration')
 
 @section('content')
 <section class="content-header">
-    <h1>Mishwari Store Sync <small>Categories, Products &amp; Stock Sync</small></h1>
+    <h1>Mushwari Store Sync <small>Categories, Products &amp; Stock Sync</small></h1>
 </section>
 
 <section class="content">
@@ -17,7 +17,7 @@
                     @csrf
                     <div class="box-body">
                         <div class="form-group">
-                            <label>Mishwari Sync API Base URL <span class="text-danger">*</span></label>
+                            <label>Mushwari Sync API Base URL <span class="text-danger">*</span></label>
                             <input type="url" name="api_base_url" class="form-control" required
                                 value="{{ old('api_base_url', $connection->api_base_url ?? 'https://business.mereswari.com/api/v1/integrations/jadid-khata') }}">
                         </div>
@@ -56,7 +56,7 @@
                         <div class="checkbox">
                             <label>
                                 <input type="checkbox" name="auto_sync_enabled" value="1" {{ old('auto_sync_enabled', $connection->auto_sync_enabled ?? true) ? 'checked' : '' }}>
-                                Auto-sync Categories, Products &amp; Stock changes to Mishwari in real time
+                                Auto-sync Categories, Products &amp; Stock changes to Mushwari in real time
                             </label>
                         </div>
                     </div>
@@ -93,7 +93,7 @@
 
                     <hr>
                     <div class="form-group">
-                        <label>Incoming Order Webhook URL (paste into Mishwari → Jadid Khata POS)</label>
+                        <label>Incoming Order Webhook URL (paste into Mushwari → Jadid Khata POS)</label>
                         <input type="text" class="form-control" value="{{ $incomingWebhookUrl }}" readonly onclick="this.select()">
                     </div>
                 </div>
@@ -101,7 +101,7 @@
 
             <div class="box box-default">
                 <div class="box-header with-border">
-                    <h3 class="box-title">Recent Mishwari Orders Received ({{ count($orders) }})</h3>
+                    <h3 class="box-title">Recent Mushwari Orders Received ({{ count($orders) }})</h3>
                 </div>
                 <div class="box-body table-responsive no-padding">
                     <table class="table table-hover table-condensed">
