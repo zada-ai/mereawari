@@ -449,7 +449,7 @@ class JadidKhataSyncService
         $discountPrice = isset($item['discount_price']) && $item['discount_price'] !== '' ? (float) $item['discount_price'] : null;
         $stockQty = max(0, (int) ($item['stock_qty'] ?? 0));
         $active = array_key_exists('active', $item) ? (bool) $item['active'] : true;
-        $isAvailable = array_key_exists('is_available', $item) ? (bool) $item['is_available'] : ($active && $stockQty > 0);
+        $isAvailable = array_key_exists('is_available', $item) ? (bool) $item['is_available'] : $active;
         $description = isset($item['description']) ? (string) $item['description'] : null;
         $sortOrder = (int) ($item['sort_order'] ?? 0);
         $sku = trim((string) ($item['sku'] ?? ''));
@@ -625,7 +625,7 @@ class JadidKhataSyncService
                 'price' => $sellPrice,
                 'compare_at_price' => $compareAt,
                 'stock_qty' => $stockQty,
-                'is_active' => $active && $isAvailable,
+                'is_active' => $active,
                 'sort_order' => 0,
             ];
 

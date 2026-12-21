@@ -266,7 +266,7 @@ class MereswariSyncService
             'unit_of_measure' => $unitName ?: 'pcs',
             'unit_value' => 1,
             'active' => ! (bool) ($product->is_inactive ?? false),
-            'is_available' => ! (bool) ($product->is_inactive ?? false) && ($product->enable_stock ? $stock > 0 : true),
+            'is_available' => ! (bool) ($product->is_inactive ?? false),
         ];
     }
 

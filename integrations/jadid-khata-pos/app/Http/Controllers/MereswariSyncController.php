@@ -81,7 +81,7 @@ class MereswariSyncController extends Controller
 
         return redirect()->route('mereswari.index')->with('status', [
             'success' => 1,
-            'msg' => 'MereSwari connection settings saved successfully.',
+            'msg' => 'Mishwari connection settings saved successfully.',
         ]);
     }
 
@@ -93,7 +93,7 @@ class MereswariSyncController extends Controller
         if (! $connection) {
             return redirect()->route('mereswari.index')->with('status', [
                 'success' => 0,
-                'msg' => 'Please save MereSwari connection credentials first.',
+                'msg' => 'Please save Mishwari connection credentials first.',
             ]);
         }
 
@@ -109,7 +109,7 @@ class MereswariSyncController extends Controller
         return redirect()->route('mereswari.index')->with('status', [
             'success' => $ok ? 1 : 0,
             'msg' => $ok
-                ? "Connected to MereSwari Store: {$storeName} ({$vertical})."
+                ? "Connected to Mishwari Store: {$storeName} ({$vertical})."
                 : ('Connection failed: '.($res['message'] ?? 'Check API Key & Secret')),
         ]);
     }
@@ -124,7 +124,7 @@ class MereswariSyncController extends Controller
         if (! $connection || ! $connection->is_active) {
             return redirect()->route('mereswari.index')->with('status', [
                 'success' => 0,
-                'msg' => 'No active MereSwari connection found.',
+                'msg' => 'No active Mishwari connection found.',
             ]);
         }
 
